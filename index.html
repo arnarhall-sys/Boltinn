@@ -118,6 +118,18 @@ tr.fav td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .bar .tr{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);gap:2px}
 .bar .tr i{display:block;background:var(--acc)}.bar .tr i+i{background:#6c7d73}
 .lu{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.poss{padding:16px 14px 10px}.poss .pl2{display:flex;justify-content:space-between;font:700 30px/1 "Barlow Condensed",sans-serif;margin-bottom:8px}
+.poss .pb{display:flex;height:14px;border-radius:7px;overflow:hidden;gap:3px}.poss .pb i{background:var(--acc)}.poss .pb i+i{background:#6c7d73}
+.poss small{display:block;text-align:center;color:var(--mute);font-size:12.5px;margin-top:6px}
+.cm{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:14.5px;line-height:1.4}
+.cm:first-child{border-top:0}.cm .t{color:var(--mute);font-weight:600;font-size:13px;text-align:right;padding-top:1px}
+.cm.key{background:color-mix(in srgb,var(--acc) 10%,transparent)}.cm.key b{color:var(--acc2)}
+.cm .k{margin-right:4px}
+.rt{display:inline-grid;place-items:center;min-width:34px;height:22px;padding:0 5px;border-radius:6px;font:700 13px/1 Inter,sans-serif;color:#fff;background:#6c7d73}
+.rt.g{background:#18b563}.rt.e{background:#0f8a4a}.rt.ok{background:#c9a400}.rt.b{background:#e0663a}
+.pp .rt{position:absolute;bottom:-4px;left:-14px;min-width:26px;height:16px;font-size:10.5px;border-radius:4px}
+.rlist .row{gap:10px}.rlist .row .rt{margin-left:auto}
+.motm{display:flex;align-items:center;gap:12px;padding:14px}.motm .rt{font-size:16px;height:30px;min-width:44px}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px;margin:2px 0 10px}
 .badge.ok{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc2)}
 .badge.pred{background:color-mix(in srgb,var(--yel) 20%,transparent);color:light-dark(#8a6a00,#f6c20a)}
@@ -389,11 +401,12 @@ function openTeam(id,lg){
 }
 // ---------- Leikur ----------
 function openMatch(id,lg){
-  let sub='gangur';
+  let sub=null,token=Symbol();window._mTok=token;
   openSheet('Leikur',async()=>{
-    const j=await get(API+lg+'/summary?event='+id,20000);
+    let j=await get(API+lg+'/summary?event='+id,20000);
     const comp=j.header?.competitions?.[0]||{};const H=comp.competitors?.find(c=>c.homeAway==='home')||{},A=comp.competitors?.find(c=>c.homeAway==='away')||{};
-    const s=status(comp,{date:comp.date,status:comp.status});
+    let s=status(comp,{date:comp.date,status:comp.status});
+    if(!sub)sub=s.pre?'lid':'lysing';
     $('#sttl').textContent=`${tn(H.team)} – ${tn(A.team)}`;
     const venue=j.gameInfo?.venue?.fullName;const L=LEAGUES.find(l=>l.id===lg);
     const d=new Date(comp.date);
@@ -406,12 +419,19 @@ function openMatch(id,lg){
           const txt=/sub/.test(t)&&who.length>1?`${esc(who[0])}<small>út: ${esc(who[1])}</small>`:`${esc(who[0]||k.text||'')}${lab||(ic==='⚽'&&who[1])?`<small>${lab||'stoðs.: '+esc(who[1])}</small>`:''}`;
           const cell=`${ic} ${txt}`;
           return `<div class="ev"><div class="l">${home?cell:''}</div><div class="mn">${esc(k.clock?.displayValue||'')}</div><div class="r">${home?'':cell}</div></div>`}).join('')}</section>`:'<div class="empty">Engin atvik skráð enn.</div>';
+      }else if(sub==='lysing'){
+        body=commentaryHtml(j);
       }else if(sub==='tolfr'){
         const bt=j.boxscore?.teams||[];const th=bt.find(t=>t.team?.id===H.team?.id)||bt[0],ta=bt.find(t=>t.team?.id===A.team?.id)||bt[1];
-        const N={possessionPct:'Með boltann (%)',totalShots:'Skot',shotsOnTarget:'Skot á mark',wonCorners:'Hornspyrnur',foulsCommitted:'Brot',yellowCards:'Gul spjöld',redCards:'Rauð spjöld',offsides:'Rangstöður',saves:'Varin skot',accuratePasses:'Heppnaðar sendingar',totalPasses:'Sendingar',passPct:'Sendingahlutfall'};
-        body=th&&ta?`<section class="lg" style="padding:6px 0">${Object.keys(N).map(k=>{const a=th.statistics?.find(x=>x.name===k),b=ta.statistics?.find(x=>x.name===k);if(!a||!b)return'';let va=parseFloat(a.displayValue)||0,vb=parseFloat(b.displayValue)||0;if(k==='passPct'){va*=va<=1?100:1;vb*=vb<=1?100:1}const tot=va+vb||1;
+        const N={totalShots:'Skot',shotsOnTarget:'Skot á mark',blockedShots:'Skot stöðvuð',wonCorners:'Hornspyrnur',saves:'Markvörslur',totalPasses:'Sendingar',accuratePasses:'Heppnaðar sendingar',passPct:'Sendingahlutfall',totalCrosses:'Fyrirgjafir',totalLongBalls:'Langar sendingar',effectiveTackles:'Heppnaðar tæklingar',interceptions:'Komist inn í sendingar',effectiveClearance:'Hreinsanir',foulsCommitted:'Brot',offsides:'Rangstöður',yellowCards:'Gul spjöld',redCards:'Rauð spjöld'};
+        const g=(t,k)=>t?.statistics?.find(x=>x.name===k);
+        const pa=parseFloat(g(th,'possessionPct')?.displayValue),pb=parseFloat(g(ta,'possessionPct')?.displayValue);
+        const poss=!isNaN(pa)&&!isNaN(pb)?`<section class="lg poss"><div class="pl2"><span>${esc(Math.round(pa))}%</span><span>${esc(Math.round(pb))}%</span></div><div class="pb"><i style="width:${pa/(pa+pb||1)*100}%"></i><i style="width:${pb/(pa+pb||1)*100}%"></i></div><small>Með boltann · ${esc(tn(H.team))} – ${esc(tn(A.team))}</small></section>`:'';
+        const R=playerRatings(j,H,A);const best=[...R.values()].sort((a,b)=>b.v-a.v)[0];
+        const motm=best&&!s.pre?`<div class="grp">${s.live?'Bestur hingað til':'Maður leiksins'}</div><section class="lg"><div class="motm">${rtHtml(best.v)}<div><b>${esc(best.p.athlete?.displayName||'')}</b><div class="sub">${esc(tn(best.team))}</div></div></div></section>`:'';
+        body=th&&ta?poss+`<section class="lg" style="padding:6px 0">${Object.keys(N).map(k=>{const a=g(th,k),b=g(ta,k);if(!a||!b)return'';let va=parseFloat(a.displayValue)||0,vb=parseFloat(b.displayValue)||0;if(k==='passPct'){va*=va<=1?100:1;vb*=vb<=1?100:1}const tot=va+vb||1;
           const dv=x=>k==='passPct'&&parseFloat(x.displayValue)<=1?Math.round(parseFloat(x.displayValue)*100)+'%':x.displayValue;
-          return `<div class="bar"><div class="lb">${N[k]}</div><div class="v">${esc(dv(a))}</div><div class="tr"><i style="width:${va/tot*100}%"></i><i style="width:${vb/tot*100}%"></i></div><div class="v">${esc(dv(b))}</div></div>`}).join('')}</section>`:'<div class="empty">Tölfræði ekki tiltæk.</div>';
+          return `<div class="bar"><div class="lb">${N[k]}</div><div class="v">${esc(dv(a))}</div><div class="tr"><i style="width:${va/tot*100}%"></i><i style="width:${vb/tot*100}%"></i></div><div class="v">${esc(dv(b))}</div></div>`}).join('')}</section>`+motm:'<div class="empty">Tölfræði birtist þegar leikurinn hefst.</div>';
       }else if(sub==='lid'){
         body='<div id="lineups"><div class="spin"></div></div>';
       }else{
@@ -421,14 +441,67 @@ function openMatch(id,lg){
       }
       sbody.innerHTML=`<div class="hero"><div class="tm" data-team="${esc(H.team?.id)}" data-lg="${esc(lg)}">${img(logo(H.team))}${esc(tn(H.team))}</div><div><div class="big num">${s.pre?esc(hm(d)):`${esc(H.score??0)}<span style="opacity:.5"> - </span>${esc(A.score??0)}`}</div><div class="hs ${s.live?'live':''}">${s.live?'<i class="pulse"></i>':''}${esc(s.pre?dlabel(d):s.txt)}</div></div><div class="tm" data-team="${esc(A.team?.id)}" data-lg="${esc(lg)}">${img(logo(A.team))}${esc(tn(A.team))}</div></div>
       <div class="meta">${esc(L?.n||'')}${venue?' · '+esc(venue):''}</div>
-      <div class="tabs">${[['gangur','Gangur'],['tolfr','Tölfræði'],['lid','Liðin'],['meira','Meira']].map(([k,v])=>`<button data-msub="${k}" class="${k===sub?'on':''}">${v}</button>`).join('')}</div>${body}`;
+      <div class="tabs">${[['lysing','Lýsing'],['gangur','Atvik'],['tolfr','Tölfræði'],['lid','Liðin'],['meira','Meira']].map(([k,v])=>`<button data-msub="${k}" class="${k===sub?'on':''}">${v}</button>`).join('')}</div>${body}`;
       sbody.querySelectorAll('[data-msub]').forEach(b=>b.onclick=()=>{sub=b.dataset.msub;draw()});
-      if(sub==='lid')renderLineups(j,H,A,lg,comp,s,()=>sub==='lid');
+      if(sub==='lid')renderLineups(j,H,A,lg,comp,s,()=>sub==='lid'&&window._mTok===token);
     };
     draw();
+    // uppfæra sjálfkrafa meðan leikur er í gangi
+    const tick=async()=>{if(window._mTok!==token||!sheet.classList.contains('open'))return;
+      if(s.live){try{cache.delete(API+lg+'/summary?event='+id);const nj=await get(API+lg+'/summary?event='+id,0);if(window._mTok!==token)return;j=nj;
+        const c2=j.header?.competitions?.[0]||{};Object.assign(H,c2.competitors?.find(c=>c.homeAway==='home')||{});Object.assign(A,c2.competitors?.find(c=>c.homeAway==='away')||{});s=status(c2,{date:c2.date,status:c2.status});
+        const y=sheet.scrollTop;draw();sheet.scrollTop=y}catch(e){}}
+      setTimeout(tick,30000)};
+    setTimeout(tick,30000);
   });
 }
 
+
+// ---------- Bein textalýsing ----------
+const TRX=[
+ [/^Lineups are announced and players are warming up\.?/,'Byrjunarliðin hafa verið tilkynnt og leikmenn hita upp.'],
+ [/^First Half begins\.?/,'Fyrri hálfleikur er hafinn.'],[/^Second Half begins/,'Seinni hálfleikur er hafinn'],
+ [/^First Half ends/,'Fyrri hálfleik lokið'],[/^Second Half ends/,'Seinni hálfleik lokið'],[/^Match ends/,'Leik lokið'],
+ [/^First Half Extra Time begins/,'Fyrri hálfleikur framlengingar hafinn'],[/^Penalty Shootout begins/,'Vítaspyrnukeppni hafin'],
+ [/^Goal!/,'MARK!'],[/^Own Goal by/,'Sjálfsmark hjá'],[/^Attempt missed\./,'Skot framhjá.'],[/^Attempt saved\./,'Skot varið.'],[/^Attempt blocked\./,'Skot stöðvað.'],
+ [/^Corner,/,'Hornspyrna,'],[/Conceded by/g,'gefin af'],[/^Offside,/,'Rangstaða,'],[/^Substitution,/,'Skipting,'],
+ [/^Foul by/,'Brot hjá'],[/^Hand ball by/,'Hendi hjá'],[/^Dangerous play by/,'Hættuleg spilamennska hjá'],
+ [/^Delay in match because of an injury/,'Hlé á leiknum vegna meiðsla'],[/^Delay over\. They are ready to continue\./,'Hléi lokið, leikurinn heldur áfram.'],
+ [/^VAR Decision:/,'VAR-ákvörðun:'],[/^Video Review:/,'Myndbandsdómgæsla:'],[/^Penalty conceded by/,'Víti dæmt á'],[/^Penalty saved!/,'Vítið varið!'],[/^Penalty missed!/,'Vítið misnotað!'],
+ [/ wins a free kick in the defensive half/g,' fær aukaspyrnu á eigin vallarhelmingi'],[/ wins a free kick in the attacking half/g,' fær aukaspyrnu á vallarhelmingi andstæðinganna'],[/ wins a free kick on the (left|right) wing/g,(m,a)=>` fær aukaspyrnu á ${a==='left'?'vinstri':'hægri'} kanti`],[/ wins a free kick/g,' fær aukaspyrnu'],
+ [/ draws a foul in the penalty area/g,' fiskar víti'],[/ is shown the yellow card for a bad foul/g,' fær gult spjald fyrir ljótt brot'],[/ is shown the yellow card for hand ball/g,' fær gult spjald fyrir hendi'],[/ is shown the yellow card/g,' fær gult spjald'],[/ is shown the red card/g,' fær rautt spjald'],
+ [/ replaces /g,' kemur inn á fyrir '],[/ because of an injury/g,' vegna meiðsla'],[/ tries a through ball, but /g,' reynir stungusendingu en '],[/ is caught offside/g,' er rangstæður'],
+ [/right footed shot/g,'hægrifótarskot'],[/left footed shot/g,'vinstrifótarskot'],[/header/g,'skalli'],
+ [/ from the centre of the box/g,' úr miðjum vítateig'],[/ from outside the box/g,' utan vítateigs'],[/ from the (left|right) side of the box/g,(m,a)=>` frá ${a==='left'?'vinstri':'hægri'} hlið vítateigs`],[/ from very close range/g,' af stuttu færi'],[/ from the left side of the six yard box/g,' úr markteignum vinstra megin'],[/ from the right side of the six yard box/g,' úr markteignum hægra megin'],[/ from a difficult angle on the (left|right)/g,' úr þröngu færi'],[/ from long range on the (left|right)/g,' af löngu færi'],[/ from more than 35 yards/g,' af yfir 30 metra færi'],[/ from the centre of the six yard box/g,' úr miðjum markteignum'],
+ [/ to the (bottom|top|high) (left|right) corner/g,(m,a,b)=>` í ${a==='bottom'?'neðra':'efra'} ${b==='left'?'vinstra':'hægra'} hornið`],[/ to the centre of the goal/g,' á mitt markið'],[/ is saved in the (bottom|top) (left|right) corner/g,(m,a,b)=>` er varið í ${a==='bottom'?'neðra':'efra'} ${b==='left'?'vinstra':'hægra'} horninu`],[/ is saved in the centre of the goal/g,' er varið á miðju marki'],
+ [/ misses to the (left|right)/g,(m,a)=>` fer framhjá til ${a==='left'?'vinstri':'hægri'}`],[/ is too high/g,' fer yfir'],[/ is high and wide to the (left|right)/g,' fer hátt yfir og framhjá'],[/ is close, but misses to the (left|right)/g,(m,a)=>` er nálægt en fer framhjá til ${a==='left'?'vinstri':'hægri'}`],[/ is close, but misses the top (left|right) corner/g,' er nálægt en fer rétt yfir'],[/ is blocked/g,' er stöðvað'],[/ hits the (left|right) post/g,(m,a)=>` hafnar í ${a==='left'?'vinstri':'hægri'} stönginni`],[/ hits the bar/g,' hafnar í slánni'],
+ [/Assisted by /g,'Stoðsending: '],[/ with a cross/g,' með fyrirgjöf'],[/ with a through ball/g,' með stungusendingu'],[/ with a headed pass/g,' með skallasendingu'],[/ following a corner/g,' eftir hornspyrnu'],[/ following a set piece situation/g,' eftir fast leikatriði'],[/ following a fast break/g,' eftir skyndisókn'],[/ after a fast break/g,' eftir skyndisókn'],
+ [/\bPenalty\b/g,'Víti'],[/\bGoal\b/g,'Mark'],[/\bNo Goal\b/g,'Ekkert mark'],[/\bGoal confirmed\b/g,'Mark staðfest'],[/\bPenalty awarded\b/g,'Víti dæmt']
+];
+function trComm(t){let o=String(t||'');for(const [re,to] of TRX)o=o.replace(re,to);return o}
+function commIcon(c){const ty=(c.play?.type?.type||c.play?.type?.text||'').toLowerCase(),tx=(c.text||'');
+  if(/goal/.test(ty)&&!/attempt|kick/.test(ty)||/^Goal!|^Own Goal/.test(tx))return['⚽',1];if(/red/.test(ty))return['<i class="ic r"></i>',1];if(/yellow/.test(ty))return['<i class="ic y"></i>',0];
+  if(/substitution/.test(ty)||/^Substitution/.test(tx))return['⇄',0];if(/corner/.test(ty))return['⚑',0];if(/var|review/.test(ty)||/^VAR|^Video/.test(tx))return['📺',1];
+  if(/shot|attempt/.test(ty)||/^Attempt/.test(tx))return['◎',0];if(/half|start|end|kickoff/.test(ty)||/begins|ends/.test(tx))return['⏱',1];return['',0]}
+function commentaryHtml(j){
+  const C=(j.commentary||[]).slice().sort((a,b)=>(b.sequence??0)-(a.sequence??0));
+  if(!C.length)return'<div class="empty">Bein textalýsing birtist þegar leikurinn hefst.</div>';
+  return `<section class="lg">${C.map(c=>{const [ic,key]=commIcon(c);const txt=trComm(c.text);return `<div class="cm ${key?'key':''}"><div class="t">${esc(c.time?.displayValue||'')}</div><div>${ic?`<span class="k">${ic}</span>`:''}${key?`<b>${esc(txt)}</b>`:esc(txt)}</div></div>`}).join('')}</section><p class="note">Textalýsing frá ESPN, þýdd sjálfkrafa. Uppfærist á 30 sek. fresti meðan leikurinn er í gangi.</p>`;
+}
+// ---------- Einkunnir (Boltinn-einkunn) ----------
+function playerRatings(j,H,A){
+  const out=new Map();const goals={};(j.header?.competitions?.[0]?.competitors||[]).forEach(c=>goals[c.team?.id]=+c.score||0);
+  (j.rosters||[]).forEach(r=>{const tid=r.team?.id;const opp=Object.keys(goals).find(k=>k!==tid);const gf=goals[tid]||0,ga=goals[opp]||0;
+    (r.roster||[]).forEach(p=>{if(!p.starter&&!p.subbedIn)return;const st={};(p.stats||[]).forEach(s=>st[s.name]=+s.value||0);
+      const pos=(p.position?.abbreviation||'').toUpperCase();const gk=pos==='G'||pos==='GK';const def=posRow(pos)===1;
+      let r0=6.0;r0+=(st.totalGoals||0)*1.1+(st.goalAssists||0)*0.75+(st.shotsOnTarget||0)*0.25+((st.totalShots||0)-(st.shotsOnTarget||0))*0.05+(st.foulsSuffered||0)*0.08-(st.foulsCommitted||0)*0.12-(st.offsides||0)*0.05-(st.yellowCards||0)*0.45-(st.redCards||0)*1.6-(st.ownGoals||0)*1.2;
+      if(gk){r0+=(st.saves||0)*0.3-(ga)*0.35+(ga===0&&p.starter?0.7:0)}else if(def){r0+=(ga===0&&p.starter?0.5:0)-ga*0.1}
+      r0+=gf>ga?0.3:gf<ga?-0.2:0;if(!p.starter)r0=6+(r0-6)*0.8;
+      out.set(p.athlete?.id,{v:Math.max(3,Math.min(10,Math.round(r0*10)/10)),p,team:r.team})})});
+  return out;
+}
+const rtCls=v=>v>=8?'e':v>=7?'g':v>=6?'':v>=5?'ok':'b';
+const rtHtml=v=>`<span class="rt ${rtCls(v)}">${v.toFixed(1)}</span>`;
 // ---------- Uppstillingar ----------
 function posRow(a){a=(a||'').toUpperCase();if(a==='G'||a==='GK')return 0;if(/^DM/.test(a))return 2;if(/^(LB|RB|CB|SW|CD|LWB|RWB|D)/.test(a))return 1;if(/^AM/.test(a))return 4;if(/^(LW|RW|F|CF|ST|LF|RF|S)/.test(a))return 5;return 3}
 function side(a){a=(a||'').toUpperCase();if(/^L/.test(a))return 0;if(/-L$/.test(a))return 1;if(/^R/.test(a))return 4;if(/-R$/.test(a))return 3;return 2}
@@ -440,7 +513,7 @@ function shapeOf(starters){
 }
 function pitchHtml(starters){
   const {rows}=shapeOf(starters);const last=n=>{const p=n.split(' ');return p.length>1?p.slice(1).join(' '):n};
-  return `<div class="pitch">${rows.map((r,i)=>`<div class="prow">${r.map(p=>`<div class="pp ${i===0?'gk':''}" title="${esc(p._abs?p._abs.what+' · '+p._abs.txt:'')}"><i>${esc(p.jersey||'')}${p._abs?absIcon(p._abs):''}</i><span>${esc(last(p.athlete?.displayName||''))}</span>${p._repl?'<em>inn fyrir '+esc(last(p._repl))+'</em>':p._abs?'<em>'+esc(p._abs.txt)+'</em>':''}</div>`).join('')}</div>`).join('')}</div>`;
+  return `<div class="pitch">${rows.map((r,i)=>`<div class="prow">${r.map(p=>`<div class="pp ${i===0?'gk':''}" title="${esc(p._abs?p._abs.what+' · '+p._abs.txt:'')}"><i>${esc(p.jersey||'')}${p._abs?absIcon(p._abs):''}${p._rt?rtHtml(p._rt):''}</i><span>${esc(last(p.athlete?.displayName||''))}</span>${p._repl?'<em>inn fyrir '+esc(last(p._repl))+'</em>':p._abs?'<em>'+esc(p._abs.txt)+'</em>':''}</div>`).join('')}</div>`).join('')}</div>`;
 }
 const DOMESTIC=['eng.1','eng.2','eng.3','eng.4','ita.1','esp.1','ger.1','fra.1'];
 // ---------- Meiðsli og leikbönn ----------
@@ -518,7 +591,8 @@ async function renderLineups(j,H,A,lg,comp,s,stillHere){
   const parts=await Promise.all(teams.map(async T=>{
     const r=R.find(x=>x.team?.id===T.team?.id);const pl=r?.roster||[];const st=pl.filter(p=>p.starter);
     if(st.length>=11){let abs=null;try{abs=s.done?null:await teamAbsences(T.team?.displayName)}catch(e){}
-      return{T,conf:1,starters:st,bench:pl.filter(p=>!p.starter),out:abs,hasInj:!!abs}}
+      const RT=s.pre?null:playerRatings(j,H,A);const wr=p=>RT?.get(p.athlete?.id)?{...p,_rt:RT.get(p.athlete.id).v}:p;
+      return{T,conf:1,starters:st.map(wr),bench:pl.filter(p=>!p.starter).map(wr),out:abs,hasInj:!!abs,rated:!!RT}}
     if(!s.pre)return{T,none:1};
     try{const p=await predicted(T.team?.id,T.team?.displayName,lg,new Date(comp.date));return p?{T,pred:p,starters:p.starters,out:p.out,hasInj:p.hasInj}:{T,none:1}}catch(e){return{T,none:1}}
   }));
@@ -530,8 +604,9 @@ async function renderLineups(j,H,A,lg,comp,s,stillHere){
     const badge=p.conf?'<span class="badge ok">✓ Staðfest byrjunarlið</span>':`<span class="badge pred">◔ Líkleg uppstilling</span>`;
     const repl=p.starters.filter(x=>x._repl);
     const src=p.pred?`<p class="note" style="padding:8px 14px 0">Byggt á byrjunarliðinu gegn ${esc(p.pred.opp)} ${esc(dlabel(p.pred.date))} (${esc(p.pred.comp)})${repl.length?', '+repl.map(x=>`${esc(x.athlete?.displayName)} inn fyrir ${esc(x._repl)}`).join(', '):''}. ${p.hasInj?'Tekið er tillit til meiðsla og leikbanna.':'Leikbönn vegna rauðra spjalda eru tekin með, en meiðslagögn ná ekki yfir þessa keppni.'} Uppfærist sjálfkrafa þegar liðið er tilkynnt.</p>`:'';
-    const li=x=>`<div class="pl"><b>${esc(x.jersey||'')}</b><span>${esc(x.athlete?.displayName||'')}${x.subbedIn?' <span style="color:var(--acc2)">↑</span>':''}</span></div>`;
+    const li=x=>`<div class="pl" style="align-items:center"><b>${esc(x.jersey||'')}</b><span>${esc(x.athlete?.displayName||'')}${x.subbedIn?' <span style="color:var(--acc2)">↑</span>':''}</span>${x._rt?`<span style="margin-left:auto">${rtHtml(x._rt)}</span>`:''}</div>`;
     return `<section class="lg"><h4>${esc(tn(p.T.team))}<small>${esc(form)}</small></h4><div style="padding:0 10px">${badge}${pitchHtml(p.starters)}</div>${src}${p.bench?.length?`<div class="grp" style="margin:12px 14px 4px">Varamenn</div>${p.bench.map(li).join('')}`:''}${p.conf&&!p.out?'':outHtml(p.out,p.hasInj)}<div style="height:10px"></div></section>`}).join('')}</div>`;
+  if(parts.some(p=>p.rated))box.insertAdjacentHTML('beforeend','<p class="note">Einkunnir eru Boltinn-einkunnir, reiknaðar út frá tölfræði ESPN (mörk, stoðsendingar, skot, markvörslur, spjöld, brot og úrslit). Þær eru ekki einkunnir FotMob eða Sofascore.</p>');
   if(s.pre&&!anyConf){clearTimeout(window._luT);window._luT=setTimeout(async()=>{if(!stillHere()||!sheet.classList.contains('open'))return;const eid=j.header?.id||comp.id;cache.delete(API+lg+'/summary?event='+eid);try{const nj=await get(API+lg+'/summary?event='+eid,0);if(stillHere())renderLineups(nj,H,A,lg,comp,s,stillHere)}catch(e){}},120000)}
 }
 // ---------- Ræsing ----------
