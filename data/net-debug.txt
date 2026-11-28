@@ -1,0 +1,60 @@
+=== https://www2.ksi.is/vefthjonustur/mot.asmx?WSDL
+curl: (56) Recv failure: Connection reset by peer
+HTTP 000 ip=82.221.64.217 t=1.103906
+
+=== http://www2.ksi.is/vefthjonustur/mot.asmx?WSDL
+curl: (56) Recv failure: Connection reset by peer
+HTTP 000 ip=82.221.64.217 t=0.462579
+
+=== https://www.ksi.is/
+HTTP 200 ip=150.171.110.151 t=1.923800
+<!DOCTYPE html><html data-astro-transition-scope="astro-yztbsuuz-1" lang="en"> <head><script type="module" src="/_astro/Layout.astro_astro_type_script_index_0_lang.Ke2rzgvA.js"></script><script>(function(){const translations = {"StoreTotalPrice":"Heildarverð","LabelDraws":"Jafntefli","ButtonNationalTeam":"Landslið","HeaderOpenMenu":"Opna valmynd","CountdownDays":"Dagar","FooterEmail":"Netfang","
+=== https://cms.ksi.is/
+HTTP 302 ip=150.171.110.145 t=1.092799
+
+<!doctype html>
+<html lang="is-IS">
+<head>
+
+</head>
+<body>
+    KSI API
+</body>
+
+
+</html>
+
+=== https://urslit.is/
+curl: (28) Connection timed out after 25001 milliseconds
+HTTP 000 ip= t=25.001087
+
+<!doctype html>
+<html lang="is-IS">
+<head>
+
+</head>
+<body>
+    KSI API
+</body>
+
+
+</html>
+
+=== https://www.urslit.is/
+curl: (28) Connection timed out after 25002 milliseconds
+HTTP 000 ip= t=25.002587
+
+<!doctype html>
+<html lang="is-IS">
+<head>
+
+</head>
+<body>
+    KSI API
+</body>
+
+
+</html>
+
+82.221.64.217
+79.171.98.57
