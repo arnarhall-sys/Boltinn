@@ -24,7 +24,7 @@ jobs:
             { printf 'window.FPL='; cat /tmp/fpl.min.json; printf ';\n'; } > data/fpl.js
           fi
       - name: Íslensku mótin (KSÍ)
-        run: perl scripts/ksi.pl data || true
+        run: python3 scripts/ksi.py data || true
       - name: Vista
         run: |
           git config user.name "boltinn-bot"; git config user.email "boltinn-bot@users.noreply.github.com"
