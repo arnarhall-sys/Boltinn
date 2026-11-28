@@ -9,16 +9,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          set +e; exec > data/net-debug.txt 2>&1
-          for t in "Besta deild karla" "Besta deild kvenna" "1. deild karla (Iceland)" "Lengjudeildin" "Icelandic Cup" "Icelandic Women's Cup" "Icelandic League Cup"; do
-            echo "== $t"; curl -s "https://en.wikipedia.org/w/api.php?action=query&titles=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$t")&prop=pageimages|images&piprop=original&redirects=1&format=json" | jq -c '.query.pages[]|{title,original:.original.source,images:[.images[]?.title]}'
-          done
-          for t in "Besta deild karla" "Besta deild kvenna" "Lengjudeild karla" "Mjólkurbikarinn"; do
-            echo "== is: $t"; curl -s "https://is.wikipedia.org/w/api.php?action=query&titles=$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$t")&prop=pageimages&piprop=original&redirects=1&format=json" | jq -c '.query.pages[]|{title,original:.original.source}'
-          done
-          echo "== ksi.is images"
-          for p in / /oll-mot/ "/oll-mot/mot?id=8398797"; do curl -sL -A Mozilla/5.0 "https://www.ksi.is$p" | grep -oE 'https://cms\.ksi\.is//?media/[^"?]*(besta|lengju|mjolk|bikar|logo|merki)[^"?]*' | sort -u | head -20; done
-          curl -sL -A Mozilla/5.0 https://www.ksi.is/ | grep -oE '<img[^>]*(alt|src)="[^"]*([Bb]esta|[Ll]engju|[Mm]jólk)[^"]*"[^>]*>' | head -10
+          set +e; mkdir -p data/lg
+          curl -sL -A Mozilla/5.0 "https://cms.ksi.is/media/xcodp1k4/bestadeildin.png?width=400&format=png" -o data/lg/besta.png
+          curl -sL -A Mozilla/5.0 "https://cms.ksi.is/media/afciuwbw/lengjudeildin.jpg?width=400" -o data/lg/lengju.jpg
+          curl -sL -A Mozilla/5.0 "https://cms.ksi.is/media/wrylq0gt/mjolkurbikar.jpg?width=400" -o data/lg/mjolk.jpg
+          curl -sL -A "Boltinn/1.0 (github.com/arnarhall-sys/Boltinn)" "https://upload.wikimedia.org/wikipedia/commons/9/9b/BestaLeague.png" -o data/lg/wiki-besta.png
+          ls -la data/lg > data/net-debug.txt
       - run: |
           git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
-          git add -f data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
+          git add -f data/lg data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
