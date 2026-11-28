@@ -1,0 +1,22 @@
+name: Greining H2H
+on:
+  push:
+    paths: ['.github/workflows/debug.yml']
+permissions: { contents: write }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e; exec > data/net-debug.txt 2>&1
+          A=https://site.api.espn.com/apis/site/v2/sports/soccer
+          for y in 2019 2022 2025; do echo "== season $y"; curl -s "$A/eng.1/teams/368/schedule?season=$y" | jq -c '{req:.requestedSeason.year, n:(.events|length), vs:[.events[]|select(.competitions[0].competitors[]?.team.id=="364")|{id,date:.date[:10],sc:[.competitions[0].competitors[]|{t:.team.abbreviation,s:(.score.displayValue//.score)}]}]}'; done
+          echo "== FA cup season 2019"; curl -s "$A/eng.fa/teams/368/schedule?season=2019" | jq -c '{n:(.events|length)}'
+          EID=$(curl -s "$A/eng.1/teams/368/schedule?season=2022" | jq -r '[.events[]|select(.competitions[0].competitors[]?.team.id=="364")][0].id')
+          echo "== summary $EID keys"; curl -s "$A/eng.1/summary?event=$EID" | jq -c 'keys, (.headToHeadGames|tostring|.[0:600]), (.videos|length), (.videos[0]|{headline,links:(.links|keys)}), (.keyEvents|length), (.rosters[0].roster|length)'
+          EID2=$(curl -s "$A/eng.1/scoreboard?dates=20261129" | jq -r '.events[]|select(.name|test("Liverpool"))|.id'); echo "== upcoming $EID2"
+          curl -s "$A/eng.1/summary?event=$EID2" | jq -c 'keys, (.headToHeadGames|tostring|.[0:1500]), (.videos|length), [.videos[]?|.headline][0:5], (.news.articles|length)'
+      - run: |
+          git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
+          git add -f data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
