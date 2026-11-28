@@ -1,7 +1,0 @@
-total 188
-drwxr-xr-x 2 runner runner   4096 Nov 28 13:38 .
-drwxr-xr-x 3 runner runner   4096 Nov 28 13:38 ..
--rw-r--r-- 1 runner runner  11473 Nov 28 13:38 besta.png
--rw-r--r-- 1 runner runner  15126 Nov 28 13:38 lengju.jpg
--rw-r--r-- 1 runner runner  17787 Nov 28 13:38 mjolk.jpg
--rw-r--r-- 1 runner runner 132479 Nov 28 13:38 wiki-besta.png
