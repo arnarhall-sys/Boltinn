@@ -863,6 +863,12 @@ async function render(){
   try{if(tab==='leikir')await renderLeikir();else if(tab==='deildir')renderDeildir();else if(tab==='island')await renderIsland();else await renderUppahald()}
   catch(e){view.innerHTML=`<div class="err">Gat ekki sótt gögn. Athugaðu nettenginguna og ýttu á ↻.<br><small>${esc(e.message)}</small></div>`}
 }
+// Sjálfvirk uppfærsla: ný útgáfa sótt um leið og hún er komin á netið
+async function checkVersion(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const {v}=await r.json();if(!v)return;
+  const seen=store.get('ver',null);const inUrl=new URLSearchParams(location.search).get('v');
+  if(seen!==v){store.set('ver',v);if(seen&&inUrl!==v){location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash);return}}
+  else if(inUrl&&inUrl!==v){location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}}catch(e){}}
+checkVersion();setInterval(checkVersion,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
 buildDays();render();
 if(!favs.length&&!store.get('onboarded',0))setTimeout(openPicker,600);
 setInterval(()=>{if(tab==='leikir'&&day===0&&!sheet.classList.contains('open')){cache.clear();render()}},120000);

@@ -32,6 +32,8 @@ jobs:
           git diff --cached --quiet || (git commit -m "Uppfærð gögn" && git push)
       - name: Tákn
         run: pip install -q pillow && python3 scripts/icons.py
+      - name: Útgáfa
+        run: echo "{\"v\":\"$(git log -1 --format=%h -- index.html)\"}" > version.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: '.' }
