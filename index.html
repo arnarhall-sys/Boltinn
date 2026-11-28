@@ -36,7 +36,8 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(saf
 h1{font:700 30px/1 "Barlow Condensed",sans-serif;margin:0;letter-spacing:.2px}
 h1 span{color:var(--acc2)}
 .upd{font-size:12px;color:var(--mute)}
-.days{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 10px;max-width:760px;margin:0 auto;scrollbar-width:none}
+.dayrow{display:flex;align-items:center;gap:4px;max-width:760px;margin:0 auto}.darr{flex:none;width:34px;height:44px;border:0;border-radius:10px;background:var(--card,#fff);color:inherit;font-size:24px;line-height:1;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.08)}.darr:disabled{opacity:.3;cursor:default}#view.swl{animation:swl .22s ease}#view.swr{animation:swr .22s ease}@keyframes swl{from{opacity:.3;transform:translateX(40px)}}@keyframes swr{from{opacity:.3;transform:translateX(-40px)}}
+.days{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:12px 0 10px;max-width:760px;margin:0 auto;scrollbar-width:none}
 .days::-webkit-scrollbar{display:none}
 .day{flex:none;scroll-snap-align:center;min-width:56px;padding:6px 8px;border-radius:12px;text-align:center;color:var(--mute);font-size:12px;min-height:44px}
 .day b{display:block;font:700 18px/1 "Barlow Condensed",sans-serif;color:var(--ink)}
@@ -200,7 +201,7 @@ tr.fav td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 <body>
 <header>
   <div class="top"><h1>Bolt<span>inn</span></h1><div style="display:flex;gap:4px;align-items:center"><button class="upd" id="srch" aria-label="Leita að liði" style="font-size:20px;width:44px;height:44px">⌕</button><button class="upd" id="refresh" aria-label="Uppfæra">↻ <span id="updt"></span></button></div></div>
-  <div class="days" id="days"></div>
+  <div class="dayrow" id="dayrow"><button class="darr" id="dprev" aria-label="Fyrri dagur">‹</button><div class="days" id="days"></div><button class="darr" id="dnext" aria-label="Næsti dagur">›</button></div>
 </header>
 <main id="view"><div class="spin"></div></main>
 <nav>
@@ -272,13 +273,20 @@ function loadIsl(){if(islP)return islP;islP=new Promise(res=>{if(window.ISL_DATA
 const idate=m=>new Date(/Z|[+-]\d\d:?\d\d$/.test(m.date||'')?m.date:(m.date||'')+'Z');
 // ---------- Ástand ----------
 let tab='leikir',day=0,favs=store.get('favs',[]),hiddenLg=store.get('hidden',[]),lastUpd=null,timer=null;
-const days=$('#days');
+const days=$('#days'),dayrow=$('#dayrow');
 function buildDays(){
   const out=[];for(let i=-7;i<=10;i++){const d=new Date();d.setDate(d.getDate()+i);out.push(`<button class="day ${i===day?'on':''}" data-d="${i}">${i===0?'Í dag':i===-1?'Í gær':i===1?'Á morgun':DOW[d.getDay()]}<b>${d.getDate()}</b></button>`)}
-  days.innerHTML=out.join('');days.querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'});
+  days.innerHTML=out.join('');if(window.dprev){$('#dprev').disabled=day<=-7;$('#dnext').disabled=day>=10}days.querySelector('.on')?.scrollIntoView({inline:'center',block:'nearest'});
 }
-days.addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;day=+b.dataset.d;buildDays();render()});
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));days.style.display=tab==='leikir'?'':'none';render()}));
+days.addEventListener('click',e=>{const b=e.target.closest('.day');if(!b)return;day=+b.dataset.d;buildDays();render();saveNav()});
+function stepDay(n){const d=Math.max(-7,Math.min(10,day+n));if(d===day)return;day=d;buildDays();view.classList.remove('swl','swr');void view.offsetWidth;view.classList.add(n>0?'swl':'swr');render();saveNav()}
+$('#dprev').onclick=()=>stepDay(-1);$('#dnext').onclick=()=>stepDay(1);
+{let tx=0,ty=0,tt=0;const V=$('#view');
+ V.addEventListener('touchstart',e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;tt=Date.now()},{passive:true});
+ V.addEventListener('touchend',e=>{if(tab!=='leikir'||sheet.classList.contains('open'))return;const t=e.changedTouches[0];const dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6&&Date.now()-tt<800)stepDay(dx<0?1:-1)},{passive:true});
+ let acc=0,lock=0,rt;V.addEventListener('wheel',e=>{if(tab!=='leikir'||sheet.classList.contains('open'))return;if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;if(e.target.closest('.scroll'))return;e.preventDefault();if(Date.now()<lock)return;acc+=e.deltaX;clearTimeout(rt);rt=setTimeout(()=>acc=0,250);if(Math.abs(acc)>90){stepDay(acc>0?1:-1);acc=0;lock=Date.now()+700}},{passive:false});
+ document.addEventListener('keydown',e=>{if(tab!=='leikir'||sheet.classList.contains('open')||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||''))return;if(e.key==='ArrowLeft')stepDay(-1);if(e.key==='ArrowRight')stepDay(1)});}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));dayrow.style.display=tab==='leikir'?'':'none';render();saveNav()}));
 $('#refresh').addEventListener('click',()=>{cache.clear();render()});
 $('#srch').addEventListener('click',()=>openSearch());
 const view=$('#view');
@@ -413,7 +421,7 @@ if(location.hash==='#notkun')setTimeout(()=>openStats(),300);
 })();
 async function getCount(key){try{const r=await fetch(`https://abacus.jasoncameron.dev/get/${STATS_NS}/${key}`);if(!r.ok)return 0;const j=await r.json();return +j.value||0}catch(e){return 0}}
 const EVN={match:'Leikir opnaðir',team:'Liðssíður opnaðar',tts:'Upplestur notaður',search:'Leitir',fav:'Lið valin í Mín lið',yt:'YouTube-samantektir',isl:'Íslenskir leikir opnaðir',league:'Deildir opnaðar'};
-function openStats(){
+function openStats(){nav('stats',[]);
   openSheet('Notkun appsins',async()=>{
     const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return d});
     const [du,dv,tot,dev,w0,w1,m0,an,io,de,inst,...evs]=await Promise.all([
@@ -458,7 +466,7 @@ function openPicker(){
     const done=$('#pkdone');const upd=()=>{done.textContent=favs.length?`Lokið – ${favs.length} lið ${favs.length%10===1&&favs.length%100!==11?'valið':'valin'}`:'Sleppa í bili';
       $('#pksel').innerHTML=favs.length?`<div class="grp" style="margin-top:4px">Liðin þín</div><div class="pk-g">${favs.map(f=>`<button class="pk on" data-unf="${esc(f.id)}">${img(f.logo)}<span>${esc(f.name)}</span></button>`).join('')}</div><div class="grp">Bæta við</div>`:'';
       $('#pksel').querySelectorAll('[data-unf]').forEach(b=>b.onclick=()=>{favs=favs.filter(f=>String(f.id)!==b.dataset.unf);store.set('favs',favs);upd();grid()})};
-    done.onclick=()=>{sheetStack=[];sheet.classList.remove('open');tab='uppahald';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='uppahald'));days.style.display='none';render()};
+    done.onclick=()=>{sheetStack=[];navStack=[];saveNav();sheet.classList.remove('open');tab='uppahald';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab==='uppahald'));dayrow.style.display='none';render()};
     let teams=[],tok=0;
     const grid=()=>{const g=$('#pkg');const ql=q.trim().toLowerCase();
       const list=teams.filter(t=>!ql||t.name.toLowerCase().includes(ql)||norm(t.name).includes(norm(ql)));
@@ -516,9 +524,15 @@ function tableHtml(entries,zones){
   return `<div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th class="hide-s">S</th><th class="hide-s">J</th><th class="hide-s">T</th><th>+/-</th><th>St</th></tr></thead><tbody>${rows.map((e,i)=>{const col=e.note?.color;return `<tr class="${favIds.has(e.team?.id)?'fav':''}" data-team="${esc(e.team?.id)}"><td>${col&&/^#?[0-9a-f]{6}$/i.test(col)?`<span class="zone" style="background:#${esc(col.replace('#',''))}"></span>`:''}${esc(stat(e,'rank')||i+1)}</td><td><span class="tn">${img(logo(e.team))}${esc(tn(e.team))}</span></td><td>${esc(stat(e,'gamesPlayed'))}</td><td class="hide-s">${esc(stat(e,'wins'))}</td><td class="hide-s">${esc(stat(e,'ties'))}</td><td class="hide-s">${esc(stat(e,'losses'))}</td><td>${esc(stat(e,'pointDifferential'))}</td><td class="p">${esc(stat(e,'points'))}</td></tr>`}).join('')}</tbody></table></div>`;
 }
 // ---------- Blað (sheet) ----------
-const sheet=$('#sheet'),sbody=$('#sbody');let sheetStack=[];
-function openSheet(title,fn){sheetStack.push(fn);$('#sttl').textContent=title;sheet.classList.add('open');sheet.scrollTop=0;sbody.innerHTML='<div class="spin"></div>';fn().catch(err=>{sbody.innerHTML=`<div class="err">Gat ekki sótt gögn (${esc(err.message)}). Reyndu aftur síðar.</div>`})}
-$('#back').addEventListener('click',()=>{sheetStack.pop();if(!sheetStack.length){stopTTS();sheet.classList.remove('open');return}const fn=sheetStack.pop();openSheet($('#sttl').textContent,fn)});
+const sheet=$('#sheet'),sbody=$('#sbody');let sheetStack=[],navStack=[],_nd=null,_restoring=false;
+// Muna hvar notandinn var: flipi, dagur, opin spjöld og undirflipar
+function nav(k,a,sub){_nd={k,a,sub:sub||null}}
+function navSub(sub){const t=navStack[navStack.length-1];if(t){t.sub=sub;saveNav()}}
+let _svT;function saveNav(){clearTimeout(_svT);_svT=setTimeout(()=>store.set('nav',{t:Date.now(),tab,day,stack:navStack,ss:sheet.classList.contains('open')?sheet.scrollTop:0,ws:window.scrollY}),150)}
+sheet.addEventListener('scroll',saveNav,{passive:true});window.addEventListener('scroll',saveNav,{passive:true});
+window.addEventListener('pagehide',()=>{clearTimeout(_svT);store.set('nav',{t:Date.now(),tab,day,stack:navStack,ss:sheet.classList.contains('open')?sheet.scrollTop:0,ws:window.scrollY})});
+function openSheet(title,fn){sheetStack.push(fn);navStack.push(_nd);_nd=null;if(_restoring)return;saveNav();$('#sttl').textContent=title;sheet.classList.add('open');sheet.scrollTop=0;sbody.innerHTML='<div class="spin"></div>';fn().catch(err=>{sbody.innerHTML=`<div class="err">Gat ekki sótt gögn (${esc(err.message)}). Reyndu aftur síðar.</div>`})}
+$('#back').addEventListener('click',()=>{sheetStack.pop();navStack.pop();if(!sheetStack.length){stopTTS();sheet.classList.remove('open');saveNav();return}const fn=sheetStack.pop();_nd=navStack.pop();openSheet($('#sttl').textContent,fn)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('open'))$('#back').click()});
 document.addEventListener('click',e=>{
   const m=e.target.closest('[data-ev]');if(m){openMatch(m.dataset.ev,m.dataset.lg);return}
@@ -527,15 +541,15 @@ document.addEventListener('click',e=>{
   const it=e.target.closest('[data-islteam]');if(it){openIslTeam(it.dataset.islteam,it.dataset.lg);return}
   const t=e.target.closest('[data-team]');if(t){const lg=t.dataset.lg||t.closest('[data-lgctx]')?.dataset.lgctx;if(lg)openTeam(t.dataset.team,lg)}
 });
-function openLeague(id){
+function openLeague(id,isub){nav('league',[id],isub);
   track('league');
   const L=LEAGUES.find(l=>l.id===id);
-  if(L.isl)return openSheet(L.n,async()=>islLeague(L));
-  let sub=L.cup?'leikir':'tafla';
+  if(L.isl)return openSheet(L.n,async()=>islLeague(L,isub));
+  let sub=isub||(L.cup?'leikir':'tafla');
   openSheet(L.n,async()=>{
     const draw=async()=>{
       sbody.innerHTML=`<div class="row" style="padding:4px 2px 0;border:0">${lgBadge(L,48)}<div><div style="font-weight:700;font-size:19px">${esc(L.n)}</div><div class="sub">${esc(L.g)}</div></div></div><div class="tabs">${['tafla','leikir','urslit','frettir',...(id==='eng.1'?['fantasy']:[])].map(k=>`<button data-sub="${k}" class="${k===sub?'on':''}">${{tafla:'Staðan',leikir:'Leikir',urslit:'Úrslit',frettir:'Fréttir',fantasy:'Fantasy'}[k]}</button>`).join('')}</div><div id="lbody" data-lgctx="${esc(id)}"><div class="spin"></div></div>`;
-      sbody.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;draw()});
+      sbody.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;navSub(sub);draw()});
       const lb=$('#lbody');
       if(sub==='tafla'){
         const st=await get(API2+id+'/standings',300000);
@@ -566,10 +580,10 @@ function legend(groups){const seen=new Map();groups.forEach(g=>g.standings.entri
   const T={'Champions League':'Meistaradeildin','Europa League':'Evrópudeildin','Conference League':'Sambandsdeildin','Relegation':'Fall','Promotion':'Upp um deild','Playoff':'Umspil','Qualifying':'Forkeppni'};
   const tr=s=>{let o=s;for(const k in T)o=o.replace(new RegExp(k,'i'),T[k]);return o};
   return `<p class="note">${[...seen].map(([c,d])=>`<span class="zone" style="background:#${esc(String(c).replace('#',''))}"></span> ${esc(tr(d))}`).join('&nbsp;&nbsp; ')}</p>`}
-async function islLeague(L){
+async function islLeague(L,isub){
   const isl=await loadIsl();const comp=isl?.comps?.[L.id];
   if(!comp){sbody.innerHTML=`<div class="err">${isl?`Engin gögn fundust fyrir ${esc(L.n)} hjá KSÍ.`:'Íslensku mótin eru sótt frá KSÍ þegar appið opnast. Ef þetta sést enn eftir mínútu er vefþjónusta KSÍ ekki að svara.'}</div>`;return}
-  let sub=comp.tables?.length?'tafla':'leikir';
+  let sub=isub||(comp.tables?.length?'tafla':'leikir');
   const draw=()=>{
     let body='';
     if(sub==='tafla'){body=comp.tables.map(t=>`<section class="lg">${comp.tables.length>1?`<div class="lgh">${esc(t.name)}</div>`:''}<div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th class="hide-s">S</th><th class="hide-s">J</th><th class="hide-s">T</th><th>Mörk</th><th>St</th></tr></thead><tbody>${t.rows.map(r=>`<tr><td>${esc(r.pos)}</td><td><span class="tn" data-islteam="${esc(r.team)}" data-lg="${esc(L.id)}" style="cursor:pointer">${img(r.logo)}${esc(r.team)}</span></td><td>${esc(r.p??'')}</td><td class="hide-s">${esc(r.w??'')}</td><td class="hide-s">${esc(r.d??'')}</td><td class="hide-s">${esc(r.l??'')}</td><td>${esc(r.gf??'')}:${esc(r.ga??'')}</td><td class="p">${esc(r.pts??'')}</td></tr>`).join('')}</tbody></table></div></section>`).join('')}
@@ -577,11 +591,11 @@ async function islLeague(L){
     else{const all=[...(comp.matches||[])].filter(m=>sub==='leikir'?m.hs==null:m.hs!=null).sort((x,y)=>idate(x)-idate(y));if(sub==='urslit')all.reverse();
       let last='';body='';all.forEach(m=>{const g=m.round?`${m.round}. umferð`:dlabel(idate(m));if(g!==last){if(body)body+='</section>';body+=`<div class="grp">${esc(g)}</div><section class="lg">`;last=g}body+=islRow(m)});body=body?body+'</section>':`<div class="empty">${sub==='leikir'?'Leikjadagskrá næsta tímabils er ekki komin út.':'Engin úrslit.'}</div>`}
     sbody.innerHTML=`<div class="meta">Tímabilið ${esc(comp.season||'')}</div><div class="tabs">${[['tafla','Staðan'],['leikir','Leikir'],['urslit','Úrslit'],['mork','Markahæstir']].filter(([k])=>(k!=='tafla'||comp.tables?.length)&&(k!=='mork'||comp.scorers?.length)).map(([k,v])=>`<button data-isub="${k}" class="${k===sub?'on':''}">${v}</button>`).join('')}</div>${body}<p class="note">Heimild: KSÍ · uppfært ${esc(isl.updated||'')}</p>`;
-    sbody.querySelectorAll('[data-isub]').forEach(b=>b.onclick=()=>{sub=b.dataset.isub;draw()});
+    sbody.querySelectorAll('[data-isub]').forEach(b=>b.onclick=()=>{sub=b.dataset.isub;navSub(sub);draw()});
   };
   draw();
 }
-function openIslMatch(id){
+function openIslMatch(id){nav('islmatch',[id]);
   track('isl');
   openSheet('Leikur',async()=>{
     const isl=await loadIsl();const m=(isl?.matches||[]).find(x=>String(x.id)===String(id));if(!m){sbody.innerHTML='<div class="err">Leikur fannst ekki.</div>';return}
@@ -665,7 +679,7 @@ async function teamAllEvents(id,lg){
 const compTag=e=>{const L=LEAGUES.find(l=>l.id===e._lg);const d=new Date(e.date);return `<div class="note" style="padding:8px 14px 0;display:flex;justify-content:space-between;gap:8px"><span>${esc(L?.n||'')}</span><span>${esc(dlabel(d))}${tvFor(e._lg)&&e.competitions?.[0]?.status?.type?.state!=='post'?' · 📺 '+esc(tvFor(e._lg).split(' · ')[0].replace(/\s*\(.*\)/,'')):''}</span></div>`};
 // ---------- Leit að liði ----------
 const SEARCH_LG=['eng.1','eng.2','eng.3','eng.4','ita.1','esp.1','ger.1','fra.1','isl.1','isl.w1','isl.2','isl.w2','uefa.nations'];
-function openSearch(){
+function openSearch(){nav('search',[]);
   track('search');
   let q='';
   openSheet('Leita að liði',async()=>{
@@ -679,9 +693,9 @@ function openSearch(){
     inp.oninput=e=>{q=e.target.value;clearTimeout(deb);deb=setTimeout(run,200)};
   });
 }
-function openTeam(id,lg){
+function openTeam(id,lg,isub){nav('team',[id,lg],isub);
   track('team');
-  let sub='yfirlit';
+  let sub=isub||'yfirlit';
   openSheet('Lið',async()=>{
     const [j,info,allEv]=await Promise.all([get(API+lg+'/teams/'+id+'/schedule',300000),get(API+lg+'/teams/'+id,3600000).catch(()=>null),teamAllEvents(id,lg)]);
     const T={...(j.team||{}),...(info?.team||{})};
@@ -695,7 +709,7 @@ function openTeam(id,lg){
     const draw=async()=>{
       sbody.innerHTML=`<section class="lg" style="background:linear-gradient(135deg,${col},${col}cc);color:#fff;border:0"><div class="row" style="border:0">${img(lgo)}<div><div style="font-weight:700;font-size:20px">${esc(tn(T))}</div><div style="opacity:.85;font-size:13px">${esc(T.standingSummary||'')}${T.record?.items?.[0]?.summary?` · ${esc(T.record.items[0].summary)} (S-J-T)`:''}</div><div id="mgr">${managerHtml(window._mgrC?.[id],1)}</div></div><button class="star ${isF()?'on':''}" id="fav" aria-label="Uppáhald" style="color:${isF()?'var(--yel)':'#fff'}">${isF()?'★':'☆'}</button></div></section>
       <div class="tabs">${tabs.map(([k,v])=>`<button data-tsub="${k}" class="${k===sub?'on':''}">${v}</button>`).join('')}</div><div id="tbody"><div class="spin"></div></div>`;
-      sbody.querySelectorAll('[data-tsub]').forEach(b=>b.onclick=()=>{sub=b.dataset.tsub;draw()});
+      sbody.querySelectorAll('[data-tsub]').forEach(b=>b.onclick=()=>{sub=b.dataset.tsub;navSub(sub);draw()});
       if(!(window._mgrC??={})[id]&&!LEAGUES.find(l=>l.id===lg&&l.g==='Landslið'))teamManager(T.displayName||tn(T),['en']).then(m=>{if(!m)return;window._mgrC[id]=m;const el=$('#mgr');if(el)el.innerHTML=managerHtml(m,1)});
       $('#fav').onclick=()=>{if(isF())favs=favs.filter(f=>f.id!==id);else favs.push({id,lg,name:tn(T),logo:lgo});store.set('favs',favs);const b=$('#fav');b.textContent=isF()?'★':'☆';b.style.color=isF()?'var(--yel)':'#fff'};
       const tb=$('#tbody');
@@ -726,7 +740,7 @@ function openTeam(id,lg){
     await draw();
   });
 }
-function openIslTeam(name,lg){
+function openIslTeam(name,lg){nav('islteam',[name,lg]);
   track('team');
   openSheet(name,async()=>{
     const isl=await loadIsl();const ms=(isl?.matches||[]).filter(m=>m.home===name||m.away===name).sort((a,b)=>idate(a)-idate(b));
@@ -742,9 +756,9 @@ function openIslTeam(name,lg){
   });
 }
 // ---------- Leikur ----------
-function openMatch(id,lg){
+function openMatch(id,lg,isub){nav('match',[id,lg],isub);
   track('match');
-  let sub=null,token=Symbol();window._mTok=token;if(TTS.on&&TTS.tok!==token)stopTTS();
+  let sub=isub||null,token=Symbol();window._mTok=token;if(TTS.on&&TTS.tok!==token)stopTTS();
   openSheet('Leikur',async()=>{
     let j=await get(API+lg+'/summary?event='+id,20000);
     const comp=j.header?.competitions?.[0]||{};const H=comp.competitors?.find(c=>c.homeAway==='home')||{},A=comp.competitors?.find(c=>c.homeAway==='away')||{};
@@ -757,12 +771,12 @@ function openMatch(id,lg){
       let body='';window._subsM=subsMap(j);
       if(sub==='gangur'){
         const ke=(j.keyEvents||[]).filter(k=>/goal|card|penalty|substitution/i.test(k.type?.type||k.type?.text||'')&&!/kickoff|halftime|end/i.test(k.type?.type||''));
-        body=ke.length?`<section class="lg">${ke.map(k=>{const home=k.team?.id===H.team?.id;const t=(k.type?.type||'').toLowerCase();const who=(k.participants||[]).map(p=>p.athlete?.displayName).filter(Boolean);
+        body=s.pre?`<div class="empty" style="padding:18px">Atvik leiksins birtast hér þegar hann hefst.</div>`+historyVideos(tn(H.team),tn(A.team)):ke.length?`<section class="lg">${ke.map(k=>{const home=k.team?.id===H.team?.id;const t=(k.type?.type||'').toLowerCase();const who=(k.participants||[]).map(p=>p.athlete?.displayName).filter(Boolean);
           let ic='',lab='';if(/sub/.test(t)){ic=''}else if(/goal|penalty---scored/.test(t)||k.scoringPlay){ic='⚽';lab=/own/.test(t)?'sjálfsmark':/pen/.test(t)?'víti':''}else if(/red/.test(t)){ic='<i class="ic r"></i>'}else if(/yellow/.test(t)){ic='<i class="ic y"></i>'}else if(/sub/.test(t)){ic='⇄';}
           const SM=window._subsM;const sb=/sub/.test(t)&&who.length>1?(SM?.list||[]).find(x=>(x.inName===who[0]||x.inName===who[1])&&(x.outName===who[0]||x.outName===who[1])):null;
           const txt=/sub/.test(t)&&who.length>1?`<span class="subrow"><span><span class="sbi">▲</span> ${esc(sb?.inName||who[0])}</span><span class="o"><span class="sbo">▼</span> ${esc(sb?.outName||who[1])}</span></span>`:`${esc(who[0]||k.text||'')}${lab||(ic==='⚽'&&who[1])?`<small>${lab||'stoðs.: '+esc(who[1])}</small>`:''}`;
           const cell=`${ic} ${txt}`;
-          return `<div class="ev"><div class="l">${home?cell:''}</div><div class="mn">${esc(k.clock?.displayValue||'')}</div><div class="r">${home?'':cell}</div></div>`}).join('')}</section>`:'<div class="empty">Engin atvik skráð enn.</div>';
+          return `<div class="ev"><div class="l">${home?cell:''}</div><div class="mn">${esc(k.clock?.displayValue||'')}</div><div class="r">${home?'':cell}</div></div>`}).join('')}</section>`+(s.done?historyVideos(tn(H.team),tn(A.team)):''):'<div class="empty">Engin atvik skráð enn.</div>';
       }else if(sub==='lysing'){
         body=ttsBar()+commentaryHtml(j);
       }else if(sub==='tolfr'){
@@ -775,19 +789,20 @@ function openMatch(id,lg){
         const motm=best&&!s.pre?`<div class="grp">${s.live?'Bestur hingað til':'Maður leiksins'}</div><section class="lg"><div class="motm">${rtHtml(best.v)}<div><b>${esc(best.p.athlete?.displayName||'')}</b><div class="sub">${esc(tn(best.team))}</div></div></div></section>`:'';
         body=th&&ta?poss+`<section class="lg" style="padding:6px 0">${Object.keys(N).map(k=>{const a=g(th,k),b=g(ta,k);if(!a||!b)return'';let va=parseFloat(a.displayValue)||0,vb=parseFloat(b.displayValue)||0;if(k==='passPct'){va*=va<=1?100:1;vb*=vb<=1?100:1}const tot=va+vb||1;
           const dv=x=>k==='passPct'&&parseFloat(x.displayValue)<=1?Math.round(parseFloat(x.displayValue)*100)+'%':x.displayValue;
-          return `<div class="bar"><div class="lb">${N[k]}</div><div class="v">${esc(dv(a))}</div><div class="tr"><i style="width:${va/tot*100}%"></i><i style="width:${vb/tot*100}%"></i></div><div class="v">${esc(dv(b))}</div></div>`}).join('')}</section>`+motm:'<div class="empty">Tölfræði birtist þegar leikurinn hefst.</div>';
+          return `<div class="bar"><div class="lb">${N[k]}</div><div class="v">${esc(dv(a))}</div><div class="tr"><i style="width:${va/tot*100}%"></i><i style="width:${vb/tot*100}%"></i></div><div class="v">${esc(dv(b))}</div></div>`}).join('')}</section>`+motm+'<div class="grp" style="margin-top:22px">Saga viðureignanna</div><div id="h2h"><div class="spin"></div></div>':'<div class="grp">Saga viðureignanna</div><div id="h2h"><div class="spin"></div></div><p class="note">Tölfræði leiksins sjálfs birtist þegar hann hefst.</p>';
       }else if(sub==='lid'){
         body='<div id="lineups"><div class="spin"></div></div>';
       }else{
         const h2=j.headToHeadGames?.[0]?.events||[];const st=j.standings?.groups?.[0]?.standings?.entries;
-        body=(st?.length?`<div class="grp">Staðan</div><section class="lg"><div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th>St</th></tr></thead><tbody>${st.map((e,i)=>`<tr class="${[H.team?.id,A.team?.id].includes(e.id)?'fav':''}" data-team="${esc(e.id)}" data-lg="${esc(lg)}" style="cursor:pointer"><td>${i+1}</td><td>${esc(e.team)}</td><td>${esc(e.stats?.find(x=>x.name==='gamesPlayed')?.displayValue??'')}</td><td class="p">${esc(e.stats?.find(x=>x.name==='points')?.displayValue??'')}</td></tr>`).join('')}</tbody></table></div></section>`:'')
+        body=(st?.length?`<div class="grp">Staðan í deildinni</div><section class="lg"><div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th>St</th></tr></thead><tbody>${st.map((e,i)=>`<tr class="${[H.team?.id,A.team?.id].includes(e.id)?'fav':''}" data-team="${esc(e.id)}" data-lg="${esc(lg)}" style="cursor:pointer"><td>${i+1}</td><td>${esc(e.team)}</td><td>${esc(e.stats?.find(x=>x.name==='gamesPlayed')?.displayValue??'')}</td><td class="p">${esc(e.stats?.find(x=>x.name==='points')?.displayValue??'')}</td></tr>`).join('')}</tbody></table></div></section>`:'')
         +(h2.length?`<div class="grp">Fyrri viðureignir</div><section class="lg">${h2.slice(0,8).map(e=>`<div class="row"><span class="sub">${esc(new Date(e.gameDate).toLocaleDateString('is-IS'))}</span><span style="margin-left:auto">${esc(e.homeTeamScore??'')}–${esc(e.awayTeamScore??'')}</span><span class="sub">${esc(e.atVs==='@'?'úti':'heima')} gegn ${esc(e.opponent?.displayName||'')}</span></div>`).join('')}</section>`:'')||'<div class="empty">Engar upplýsingar.</div>';
       }
       sbody.innerHTML=`<div class="hero"><div class="tm" data-team="${esc(H.team?.id)}" data-lg="${esc(lg)}">${img(logo(H.team))}${esc(tn(H.team))}</div><div><div class="big num">${s.pre?esc(hm(d)):`${esc(scoreVal(H.score)||0)}<span style="opacity:.5"> - </span>${esc(scoreVal(A.score)||0)}`}</div><div class="hs ${s.live?'live':''}">${s.live?'<i class="pulse"></i>':''}${esc(s.pre?dlabel(d):s.txt)}</div></div><div class="tm" data-team="${esc(A.team?.id)}" data-lg="${esc(lg)}">${img(logo(A.team))}${esc(tn(A.team))}</div></div>
       <div class="meta">${esc(L?.n||'')}${venue?' · '+esc(venue):''}</div>${s.done?highlightsBtn(tn(H.team),tn(A.team),d):tvLine(lg)}
-      <div class="tabs">${[['lysing','Lýsing'],['gangur','Atvik'],['tolfr','Tölfræði'],['lid','Liðin'],['meira','Meira']].map(([k,v])=>`<button data-msub="${k}" class="${k===sub?'on':''}">${v}</button>`).join('')}</div>${body}`;
-      sbody.querySelectorAll('[data-msub]').forEach(b=>b.onclick=()=>{sub=b.dataset.msub;draw()});
+      <div class="tabs">${[['lysing','Lýsing'],['gangur','Atvik'],['tolfr','Tölfræði'],['lid','Liðin'],['meira','Staðan']].map(([k,v])=>`<button data-msub="${k}" class="${k===sub?'on':''}">${v}</button>`).join('')}</div>${body}`;
+      sbody.querySelectorAll('[data-msub]').forEach(b=>b.onclick=()=>{sub=b.dataset.msub;navSub(sub);draw()});
       if(sub==='lid')renderLineups(j,H,A,lg,comp,s,()=>sub==='lid'&&window._mTok===token);
+      if(sub==='tolfr')renderH2H('h2h',H,A,lg);
       const tb=$('#ttsbtn');if(tb)tb.onclick=()=>{if(TTS.on){stopTTS();draw();return}
         TTS.on=true;track('tts');speechSynthesis.cancel();say(matchSummaryText(j,H,A,s));
         const C=(j.commentary||[]);TTS.last=C.reduce((m,c)=>Math.max(m,c.sequence??0),-1);TTS.tok=token;draw()};
@@ -877,6 +892,67 @@ function subsMap(j){
 }
 const subIn=(min)=>`<span class="sbi" title="Kom inn á">▲${min?esc(min):''}</span>`;
 const subOut=(min)=>`<span class="sbo" title="Fór út af">▼${min?esc(min):''}</span>`;
+
+// ---------- Saga viðureigna (síðustu 10 tímabil, allar keppnir í sama landi) ----------
+const h2hCache={};
+async function pool(tasks,n=6){const out=[];let i=0;await Promise.all([...Array(n)].map(async()=>{while(i<tasks.length){const k=i++;try{out[k]=await tasks[k]()}catch(e){out[k]=null}}}));return out}
+async function h2hData(hid,aid,lg){
+  const key=[hid,aid].sort().join('-');if(h2hCache[key])return h2hCache[key];
+  const L=LEAGUES.find(l=>l.id===lg);const comps=L&&L.g!=='Evrópa'?LEAGUES.filter(l=>l.g===L.g&&!l.isl).map(l=>l.id):[lg];
+  const y0=new Date().getFullYear()-(new Date().getMonth()<6?1:0);const seasons=[...Array(10)].map((_,i)=>y0-i);
+  const tasks=[];comps.forEach(c=>seasons.forEach(y=>tasks.push(()=>get(API+c+'/teams/'+hid+'/schedule?season='+y,86400000).then(j=>({c,j})))));
+  const res=await pool(tasks,8);
+  const ev=new Map();res.forEach(x=>(x?.j?.events||[]).forEach(e=>{const cs=e.competitions?.[0]?.competitors||[];if(cs.some(c=>c.team?.id===aid)&&cs.some(c=>c.team?.id===hid)&&e.competitions[0].status?.type?.state==='post'&&!ev.has(e.id))ev.set(e.id,{...e,_lg:x.c})}));
+  const games=[...ev.values()].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const agg={n:games.length,w:{[hid]:0,[aid]:0},d:0,g:{[hid]:0,[aid]:0},big:null,games,from:games.length?new Date(games[games.length-1].date).getFullYear():null,y:0,r:0,scor:{},ast:{},apps:{},cards:{},detailN:0};
+  games.forEach(e=>{const cs=e.competitions[0].competitors;const x=cs.find(c=>c.team.id===hid),z=cs.find(c=>c.team.id===aid);const gx=+scoreVal(x.score)||0,gz=+scoreVal(z.score)||0;
+    agg.g[hid]+=gx;agg.g[aid]+=gz;if(gx>gz)agg.w[hid]++;else if(gz>gx)agg.w[aid]++;else agg.d++;
+    const diff=Math.abs(gx-gz);if(!agg.big||diff>agg.big.diff||(diff===agg.big.diff&&gx+gz>agg.big.tot))agg.big={diff,tot:gx+gz,e,gx,gz}});
+  // nánari gögn úr leikskýrslum síðustu 12 viðureigna
+  const det=await pool(games.slice(0,12).map(e=>()=>get(API+e._lg+'/summary?event='+e.id,604800000)),6);
+  det.forEach(sm=>{if(!sm)return;agg.detailN++;const tname=id=>tn((sm.rosters||[]).find(r=>r.team?.id===id)?.team);
+    (sm.keyEvents||[]).forEach(k=>{const t=(k.type?.type||'').toLowerCase();const ps=(k.participants||[]).map(p=>p.athlete?.displayName).filter(Boolean);const team=k.team?.id;
+      const add=(o,n)=>{if(!n)return;o[n]=o[n]||{v:0,team:team};o[n].v++};
+      if((/goal/.test(t)&&!/own|attempt/.test(t))||(k.scoringPlay&&!/own/.test(t))){add(agg.scor,ps[0]);if(ps[1])add(agg.ast,ps[1])}
+      if(/yellow/.test(t)){agg.y++;add(agg.cards,ps[0])}if(/red/.test(t)){agg.r++;add(agg.cards,ps[0])}});
+    (sm.rosters||[]).forEach(r=>(r.roster||[]).forEach(p=>{if(p.starter||p.subbedIn){const n=p.athlete?.displayName;if(n){agg.apps[n]=agg.apps[n]||{v:0,team:r.team?.id};agg.apps[n].v++}}}));
+  });
+  h2hCache[key]=agg;return agg;
+}
+function topList(o,n=3){return Object.entries(o).sort((a,b)=>b[1].v-a[1].v).slice(0,n)}
+async function renderH2H(boxId,H,A,lg){
+  const box=$('#'+boxId);if(!box)return;const hid=H.team?.id,aid=A.team?.id;const hn=tn(H.team),an=tn(A.team);
+  let a;try{a=await h2hData(hid,aid,lg)}catch(e){box.innerHTML='<div class="err">Gat ekki sótt söguleg gögn.</div>';return}
+  if(!document.body.contains(box))return;
+  if(!a.n){box.innerHTML=`<div class="empty">Liðin hafa ekki mæst síðustu 10 tímabil í keppnum sem appið nær yfir.</div>`;return}
+  const tot=a.n,wh=a.w[hid],wa=a.w[aid];const pct=v=>Math.round(v/tot*100);
+  const lead=wh===wa?'Jafnt í sigrum':(wh>wa?hn:an)+' hefur unnið oftar';
+  const nm=(id)=>id===hid?hn:an;
+  const tl=(o,unit)=>{const t=topList(o);return t.length?t.map(([n,x],i)=>`<div class="row"><b class="num" style="width:22px;color:var(--mute)">${i+1}</b><div><div>${esc(n)}</div><div class="sub">${esc(nm(x.team))}</div></div><b class="num" style="margin-left:auto;font-size:20px">${esc(x.v)}</b><span class="sub">${unit}</span></div>`).join(''):'<div class="empty" style="padding:14px">Engin gögn.</div>'};
+  const star=(()=>{const sc={};Object.entries(a.scor).forEach(([n,x])=>sc[n]={v:x.v*2,team:x.team,g:x.v,as:0});Object.entries(a.ast).forEach(([n,x])=>{sc[n]=sc[n]||{v:0,team:x.team,g:0,as:0};sc[n].v+=x.v;sc[n].as=x.v});return Object.entries(sc).sort((p,q)=>q[1].v-p[1].v)[0]})();
+  const be=a.big;const bd=be?new Date(be.e.date):null;
+  const cpg=a.detailN?((a.y+a.r)/a.detailN).toFixed(1):null;
+  box.innerHTML=`<section class="lg" style="padding:14px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div><div class="num" style="font-size:40px;line-height:1">${esc(wh)}</div><div class="sub">${esc(hn)}</div></div><div style="text-align:center"><div class="num" style="font-size:28px;line-height:1;color:var(--mute)">${esc(a.d)}</div><div class="sub">Jafntefli</div></div><div style="text-align:right"><div class="num" style="font-size:40px;line-height:1">${esc(wa)}</div><div class="sub">${esc(an)}</div></div></div>
+    <div class="pb" style="display:flex;height:12px;border-radius:6px;overflow:hidden;gap:3px;margin:12px 0 6px"><i style="width:${pct(wh)}%;background:var(--acc)"></i><i style="width:${pct(a.d)}%;background:#8a9790"></i><i style="width:${pct(wa)}%;background:#6c7d73"></i></div>
+    <div class="sub" style="text-align:center">${esc(lead)} · ${esc(tot)} leikir síðan ${esc(a.from)} · mörk ${esc(a.g[hid])}–${esc(a.g[aid])}</div></section>
+    <div class="lgrid" style="margin-bottom:12px">
+      <div class="lcard" style="min-height:0"><span class="num" style="font-size:28px;line-height:1">${esc(((a.g[hid]+a.g[aid])/tot).toFixed(1))}</span><span class="lt">Mörk að meðaltali í leik</span></div>
+      ${cpg!=null?`<div class="lcard" style="min-height:0"><span class="num" style="font-size:28px;line-height:1">${esc(cpg)}</span><span class="lt">Spjöld í leik (${esc(a.y)} gul, ${esc(a.r)} rauð í ${esc(a.detailN)} leikjum)</span></div>`:''}
+      ${be?`<div class="lcard" style="min-height:0"><span class="num" style="font-size:28px;line-height:1">${esc(be.gx)}–${esc(be.gz)}</span><span class="lt">Stærsti sigurinn · ${esc(bd.getFullYear())}</span></div>`:''}
+    </div>
+    ${star&&star[1].v>=2?`<div class="grp">Hefur skarað fram úr í þessum leikjum</div><section class="lg"><div class="motm"><span class="rt e">★</span><div><b>${esc(star[0])}</b><div class="sub">${esc(nm(star[1].team))} · ${esc(star[1].g)} mörk og ${esc(star[1].as)} stoðsendingar í viðureignunum</div></div></div></section>`:''}
+    <div class="grp">Markahæstir í viðureignunum</div><section class="lg">${tl(a.scor,'mörk')}</section>
+    <div class="grp">Flestar stoðsendingar</div><section class="lg">${tl(a.ast,'stoðs.')}</section>
+    <div class="grp">Flestir leikir í viðureignunum</div><section class="lg">${tl(a.apps,'leikir')}</section>
+    <div class="grp">Flest spjöld</div><section class="lg">${tl(a.cards,'spjöld')}</section>
+    <div class="grp">Síðustu viðureignir</div><section class="lg">${a.games.slice(0,6).map(e=>compTag(e)+matchRow(e,e._lg)).join('')}</section>
+    <p class="note">Byggt á síðustu 10 tímabilum hjá ESPN (deild og bikarkeppnir í sama landi). Markaskorarar, spjöld og leikjafjöldi úr ${esc(a.detailN)} nýjustu viðureignunum. Titlar eru ekki í gögnum ESPN.</p>`;
+}
+function historyVideos(hn,an){
+  const qs=[[`${hn} vs ${an} classic matches`,'Eftirminnilegir leikir'],[`${hn} ${an} best goals history`,'Bestu mörkin í viðureignunum'],[`${hn} ${an} red cards fights`,'Hiti og rauð spjöld'],[`${hn} ${an} last meeting highlights`,'Síðasta viðureign']];
+  return `<div class="grp">Söguleg atvik á YouTube</div><section class="lg">${qs.map(([q,l])=>`<a class="row" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener" onclick="track('yt')" style="color:inherit;text-decoration:none"><span class="ytb" style="margin:0;padding:6px 8px;min-height:0;border-radius:8px"><span>▶</span></span><div>${esc(l)}</div><span class="go">↗</span></a>`).join('')}</section>`;
+}
 // ---------- Einkunnir (Boltinn-einkunn) ----------
 function playerRatings(j,H,A){
   const out=new Map();const goals={};(j.header?.competitions?.[0]?.competitors||[]).forEach(c=>goals[c.team?.id]=+c.score||0);
@@ -1010,8 +1086,19 @@ async function checkVersion(){try{const r=await fetch('version.json?t='+Date.now
   if(seen!==v){store.set('ver',v);if(seen&&inUrl!==v){location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash);return}}
   else if(inUrl&&inUrl!==v){location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}}catch(e){}}
 checkVersion();setInterval(checkVersion,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion()});
+function restoreNav(){
+  const n=store.get('nav',null);if(!n||Date.now()-n.t>12*3600000)return false;
+  if(['leikir','deildir','island','uppahald'].includes(n.tab)){tab=n.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));dayrow.style.display=tab==='leikir'?'':'none'}
+  if(typeof n.day==='number'&&new Date(n.t).toDateString()===new Date().toDateString())day=n.day;
+  const st=(n.stack||[]).filter(Boolean);
+  const F={match:openMatch,team:openTeam,league:openLeague,islmatch:openIslMatch,islteam:openIslTeam,search:openSearch,stats:openStats};
+  st.forEach((d,i)=>{const f=F[d.k];if(!f)return;_restoring=i<st.length-1;try{f(...(d.a||[]),d.sub)}catch(e){}});_restoring=false;
+  if(n.ss||n.ws){let k=0;const tryS=()=>{if(n.ss&&sheet.classList.contains('open')&&sheet.scrollHeight>n.ss+200){sheet.scrollTop=n.ss}else if(n.ws&&!st.length&&document.body.scrollHeight>n.ws+200){window.scrollTo(0,n.ws)}else if(k++<20)setTimeout(tryS,250)};setTimeout(tryS,300)}
+  return st.length>0;
+}
+const _hadSheet=restoreNav();
 buildDays();render();
-if(!favs.length&&!store.get('onboarded',0))setTimeout(openPicker,600);
+if(!_hadSheet&&!favs.length&&!store.get('onboarded',0))setTimeout(openPicker,600);
 setInterval(()=>{if(tab==='leikir'&&day===0&&!sheet.classList.contains('open')){cache.clear();render()}},120000);
 }
 </script>
