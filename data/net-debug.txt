@@ -1,40 +1,7 @@
-== Besta deild karla
-{"title":"Besta deild karla","original":"https://upload.wikimedia.org/wikipedia/commons/9/9b/BestaLeague.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original","images":["File:BestaLeague.png","File:Flag of Denmark.svg","File:Flag of England.svg","File:Flag of Gabon.svg","File:Flag of Iceland.svg","File:Flag of Scotland.svg","File:Flag of Serbia and Montenegro (1992–2006).svg","File:Flag of Yugoslavia (1992–2003); Flag of Serbia and Montenegro (2003–2006).svg","File:Soccer ball.svg"]}
-== Besta deild kvenna
-{"title":"Besta deild kvenna","original":"https://upload.wikimedia.org/wikipedia/commons/9/9b/BestaLeague.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=original","images":["File:BestaLeague.png","File:Flag of Iceland.svg","File:Flag of Mexico.svg","File:Flag of the United States.svg"]}
-== 1. deild karla (Iceland)
-{"title":"1. deild karla (Iceland)","original":null,"images":[]}
-== Lengjudeildin
-{"title":"1. deild karla (football)","original":null,"images":["File:Flag of Iceland.svg","File:Text document with red question mark.svg"]}
-== Icelandic Cup
-{"title":"Icelandic Cup","original":null,"images":["File:Disambig gray.svg"]}
-== Icelandic Women's Cup
-{"title":"Icelandic Women's Football Cup","original":null,"images":["File:Flag of Iceland.svg","File:Soccerball current event.svg"]}
-== Icelandic League Cup
-{"title":"Icelandic League Cup","original":null,"images":["File:Disambig gray.svg"]}
-== is: Besta deild karla
-{"title":"Besta deild karla","original":"https://upload.wikimedia.org/wikipedia/commons/9/9b/BestaLeague.png?utm_source=is.wikipedia.org&utm_campaign=api&utm_content=original"}
-== is: Besta deild kvenna
-{"title":"Besta deild kvenna","original":null}
-== is: Lengjudeild karla
-{"title":"Lengjudeild karla","original":null}
-== is: Mjólkurbikarinn
-jq: parse error: Invalid numeric literal at line 1, column 10
-== ksi.is images
-https://cms.ksi.is//media/afciuwbw/lengjudeildin.jpg
-https://cms.ksi.is//media/wrylq0gt/mjolkurbikar.jpg
-https://cms.ksi.is//media/xcodp1k4/bestadeildin.png
-https://cms.ksi.is/media/xkaa52dt/ksilogo-blar-bakgrunnur.jpg
-https://cms.ksi.is//media/afciuwbw/lengjudeildin.jpg
-https://cms.ksi.is//media/wrylq0gt/mjolkurbikar.jpg
-https://cms.ksi.is//media/xcodp1k4/bestadeildin.png
-https://cms.ksi.is//media/afciuwbw/lengjudeildin.jpg
-https://cms.ksi.is//media/wrylq0gt/mjolkurbikar.jpg
-https://cms.ksi.is//media/xcodp1k4/bestadeildin.png
-https://cms.ksi.is/media/xkaa52dt/ksilogo-blar-bakgrunnur.jpg
-<img class="h-full w-full max-w-none object-cover" src="https://cms.ksi.is//media/xcodp1k4/bestadeildin.png?width=224&amp;height=108&amp;format=webp" width="224" height="108" alt="Bestadeildin" loading="lazy" decoding="async" fetchpriority="auto">
-<img class="h-full w-full max-w-none object-cover" src="https://cms.ksi.is//media/wrylq0gt/mjolkurbikar.jpg?width=224&amp;height=108&amp;format=webp" width="224" height="108" alt="Mjólkurbikar" loading="lazy" decoding="async" fetchpriority="auto">
-<img class="h-full w-full max-w-none object-cover" src="https://cms.ksi.is//media/afciuwbw/lengjudeildin.jpg?width=224&amp;height=108&amp;format=webp" width="224" height="108" alt="Lengjudeildin" loading="lazy" decoding="async" fetchpriority="auto">
-<img class="h-full w-full max-w-none object-cover" src="https://cms.ksi.is//media/xcodp1k4/bestadeildin.png?width=224&amp;height=108&amp;format=webp" width="224" height="108" alt="Bestadeildin" loading="lazy" decoding="async" fetchpriority="auto">
-<img class="h-full w-full max-w-none object-cover" src="https://cms.ksi.is//media/wrylq0gt/mjolkurbikar.jpg?width=224&amp;height=108&amp;format=webp" width="224" height="108" alt="Mjólkurbikar" loading="lazy" decoding="async" fetchpriority="auto">
-<img class="h-full w-full max-w-none object-cover" src="https://cms.ksi.is//media/afciuwbw/lengjudeildin.jpg?width=224&amp;height=108&amp;format=webp" width="224" height="108" alt="Lengjudeildin" loading="lazy" decoding="async" fetchpriority="auto">
+total 188
+drwxr-xr-x 2 runner runner   4096 Nov 28 13:38 .
+drwxr-xr-x 3 runner runner   4096 Nov 28 13:38 ..
+-rw-r--r-- 1 runner runner  11473 Nov 28 13:38 besta.png
+-rw-r--r-- 1 runner runner  15126 Nov 28 13:38 lengju.jpg
+-rw-r--r-- 1 runner runner  17787 Nov 28 13:38 mjolk.jpg
+-rw-r--r-- 1 runner runner 132479 Nov 28 13:38 wiki-besta.png
