@@ -500,7 +500,7 @@ async function renderUppahald(){
   if(!favs.length){view.innerHTML=`<div class="empty" style="padding-top:28px">Veldu liðin sem þú fylgist með. Leikir þeirra birtast efst, með næstu leikjum, úrslitum, stöðu og meiðslum hér.</div><button class="cta" id="pickbtn">Velja liðin mín</button>`;$('#pickbtn').onclick=openPicker;stamp();return}
   view.innerHTML=favs.map((f,i)=>`<section class="tc"><div class="tch">${img(f.logo)}<div><b>${esc(f.name)}</b><div class="sub" id="th${i}">…</div></div>${f.isl?`<button class="go" data-islteam="${esc(f.name)}" data-lg="${esc(f.lg)}" style="margin-left:auto;padding:10px;color:var(--mute)">›</button>`:`<button class="go" data-team="${esc(f.id)}" data-lg="${esc(f.lg)}" style="margin-left:auto;padding:10px;color:var(--mute)">›</button>`}</div><div id="tb${i}"><div class="spin" style="margin:16px auto"></div></div></section>`).join('')+`<button class="cta" id="pickbtn">+ Breyta liðunum mínum</button>`;
   $('#pickbtn').onclick=openPicker;stamp();
-  favs.forEach(async(f,i)=>{teamManager(f.isl?f.name:f.name,f.isl?['is','en']:['en']).then(m=>{const th=$('#th'+i);if(m&&th)th.insertAdjacentHTML('afterend',`<div class="sub">Stjóri: ${esc(m.name)}</div>`)}).catch(()=>{});try{const c=await teamCard(f);const th=$('#th'+i),tb=$('#tb'+i);if(!tb)return;th.textContent=c.head;
+  favs.forEach(async(f,i)=>{(f.isl&&islCoach(f.name,f.lg)?Promise.resolve(islCoach(f.name,f.lg)):teamManager(f.name,f.isl?['is','en']:['en'])).then(m=>{const th=$('#th'+i);if(m&&th)th.insertAdjacentHTML('afterend',`<div class="sub">${m.isl?'Þjálfari':'Stjóri'}: ${esc(m.name)}</div>`)}).catch(()=>{});try{const c=await teamCard(f);const th=$('#th'+i),tb=$('#tb'+i);if(!tb)return;th.textContent=c.head;
     tb.innerHTML=(c.next||'<div class="tcl">Enginn leikur á dagskrá</div>')+(c.form?`<div class="tcl">Síðustu leikir</div><div class="frm">${c.form}</div>`:'')+(c.inj?.length?`<div class="tcl">Meiðsli og bönn</div>${c.inj.map(a=>`<div class="pl" style="align-items:center">${absIcon(a)}<span>${esc(a.name)} <small style="color:var(--mute)">· ${esc(a.what)} · ${esc(a.txt)}</small></span></div>`).join('')}<div style="height:8px"></div>`:'')}
     catch(e){const tb=$('#tb'+i);if(tb)tb.innerHTML='<div class="tcl">Gat ekki sótt gögn.</div>'}});
 }
@@ -599,6 +599,15 @@ function openIslMatch(id){
 }
 // ---------- Lið ----------
 
+
+// ---------- Þjálfarar íslensku liðanna (handvirkur listi, uppfærður 28. nóv. 2026) ----------
+// Heimildir: Wikipedia (2026 Besta deild karla), soccerdonna.de (Besta deild kvenna 2026), mbl.is (þjálfaraskipti haust 2026)
+const ISL_COACH={
+ 'isl.1':{'Breiðablik':['Jökull I. Elísabetarson','nóv 2026'],'FH':['Jóhannes Karl Guðjónsson'],'Fram':['Rúnar Kristinsson'],'KA':['Hallgrímur Jónasson'],'Keflavík':['Haraldur Guðmundsson'],'KR':['Óskar Hrafn Þorvaldsson'],'Stjarnan':['Jón Þór Hauksson'],'Valur':['Hermann Hreiðarsson'],'Víkingur R.':['Sölvi Geir Ottesen'],'ÍA':['Lárus Orri Sigurðsson'],'ÍBV':['Aleksandar Linta'],'Þór':['Sigurður Heiðar Höskuldsson']},
+ 'isl.w1':{'Breiðablik':['Ian Jeffs'],'Þór/KA':['Aðalsteinn Jóhann Friðriksson'],'Stjarnan':['Óskar Smári Haraldsson'],'Valur':['Matthías Guðmundsson'],'ÍBV':['Jón Ólafur Daníelsson'],'Þróttur R.':['Jóhann Kristinn Gunnarsson'],'FH':['Guðni Eiríksson'],'Fram':['Anton Ingi Rúnarsson'],'Víkingur R.':['Einar Guðnason'],'Grindavík/Njarðvík':['Gylfi Tryggvason']},
+ 'isl.2':{'Njarðvík':['Marc McAusland','nóv 2026']}
+};
+function islCoach(name,lg){const c=ISL_COACH[lg]?.[name];return c?{name:c[0],since:c[1]||'',nat:'',isl:1}:null}
 // ---------- Knattspyrnustjóri (Wikidata: P286 „head coach“, án lokadags) ----------
 async function teamManager(name,langs){
   for(const lang of langs){
@@ -624,7 +633,7 @@ async function teamManager(name,langs){
   }
   return null;
 }
-function managerHtml(m,light){return m?`<div style="font-size:13px;margin-top:4px;${light?'opacity:.92':''}">Knattspyrnustjóri: <b>${esc(m.name)}</b>${m.nat?` · ${esc(m.nat)}`:''}${m.since?` · frá ${esc(m.since)}`:''}</div>`:''}
+function managerHtml(m,light){return m?`<div style="font-size:13px;margin-top:4px;${light?'opacity:.92':''}">${m.isl?'Þjálfari':'Knattspyrnustjóri'}: <b>${esc(m.name)}</b>${m.nat?` · ${esc(m.nat)}`:''}${m.since?` · frá ${esc(m.since)}`:''}</div>`:''}
 async function wikiAbout(name,lang){
   try{const s=await get(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(name+(lang==='is'?' knattspyrnufélag':' football club'))}&srlimit=1&format=json&origin=*`,86400000);
     const t=s.query?.search?.[0]?.title;if(!t)return null;const p=await get(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(t)}`,86400000);
@@ -728,7 +737,7 @@ function openIslTeam(name,lg){
       <div class="grp">Næstu leikir</div><section class="lg">${next.slice(0,5).map(islRow).join('')||'<div class="empty">Leikjadagskrá næsta tímabils er ekki komin út.</div>'}</section>
       <div class="grp">Síðustu úrslit</div><section class="lg">${past.map(islRow).join('')||'<div class="empty">Engin úrslit.</div>'}</section><div class="grp">Fróðleikur</div><div id="iw"><div class="spin"></div></div>`;
     $('#fav').onclick=()=>{if(isF())favs=favs.filter(f=>!(f.isl&&f.name===name));else favs.push({id:'isl:'+lg+':'+name,lg,name,logo,isl:true});store.set('favs',favs);const b=$('#fav');b.textContent=isF()?'★':'☆';b.style.color=isF()?'var(--yel)':'#fff'};
-    teamManager(name,['is','en']).then(m=>{const el=$('#mgr');if(m&&el)el.innerHTML=managerHtml(m,1)});
+    {const mc=islCoach(name,lg);if(mc)setTimeout(()=>{const el=$('#mgr');if(el)el.innerHTML=managerHtml(mc,1)},0);else teamManager(name,['is','en']).then(m=>{const el=$('#mgr');if(m&&el)el.innerHTML=managerHtml(m,1)});}
     const w=(await wikiAbout(name,'is'))||(await wikiAbout(name+' Iceland','en'));const iw=$('#iw');if(iw)iw.innerHTML=wikiHtml(w)||'<div class="empty">Enginn fróðleikur fannst.</div>';
   });
 }
