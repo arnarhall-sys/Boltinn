@@ -59,6 +59,9 @@ def norm_match(m, lg):
     played = status in ('SPILAÐUR', 'LOKIÐ') or (live == 4 and dt and dt < now) or (dt is not None and dt < now - timedelta(hours=3) and not re.search(r'FREST|AFLÝ|AFLY|ÓSPIL|FELL', status))
     inplay = (not played) and dt and dt <= now < dt + timedelta(hours=2, minutes=30) and live not in (None, 0, 4)
     hs, as_ = score(m.get('homeTeamResult')), score(m.get('awayTeamResult'))
+    if (hs is None or as_ is None) or (played and not m.get('homeTeamResult')):
+        mm = re.search(r'(\d+)\s*:\s*(\d+)\s*$', (m.get('description') or '').strip())
+        if mm: hs, as_ = int(mm.group(1)), int(mm.group(2))
     hr, ar = m.get('homeTeamResult') or {}, m.get('awayTeamResult') or {}
     H, A = m.get('homeTeam') or {}, m.get('awayTeam') or {}
     logo = lambda t: ((t.get('club') or {}).get('logo') or t.get('logo') or '')
