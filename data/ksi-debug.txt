@@ -1,0 +1,17 @@
+=== Flokkur <tns:Flokkur />
+
+
+=== FelogLeikir <tns:FelogLeikir><tns:FelagNumer>200</tns:FelagNumer><tns:VollurNumer>0</tns:VollurNumer><tns:FlokkurNumer>1</tns:FlokkurNumer><tns:Kyn>1</tns:Kyn><tns:DagsFra>2025-01-01T00:00:00</tns:DagsFra><tns:DagsTil>2027-12-31T23:59:59</tns:DagsTil></tns:FelogLeikir>
+
+
+=== FelogLeikir <tns:FelogLeikir><tns:FelagNumer>200</tns:FelagNumer><tns:FlokkurNumer>1</tns:FlokkurNumer><tns:DagsFra>2025-01-01T00:00:00</tns:DagsFra><tns:DagsTil>2027-12-31T23:59:59</tns:DagsTil></tns:FelogLeikir>
+
+
+=== FelogLeikir <tns:FelogLeikir><tns:FelagNumer>200</tns:FelagNumer><tns:VollurNumer></tns:VollurNumer><tns:FlokkurNumer>1</tns:FlokkurNumer><tns:Kyn></tns:Kyn><tns:DagsFra>2025-01-01T00:00:00</tns:DagsFra><tns:DagsTil>2027-12-31T23:59:59</tns:DagsTil></tns:FelogLeikir>
+
+
+=== MotAflog <tns:MotAflog><tns:FlokkurNumer>1</tns:FlokkurNumer></tns:MotAflog>
+
+
+=== WSDL
+
