@@ -31,13 +31,13 @@ def paged(path, size=1000):
     return out
 
 COMPS = {
-  'isl.1':    r'^Besta deild karla',
-  'isl.w1':   r'^Besta deild kvenna',
-  'isl.2':    r'^Lengjudeild karla',
-  'isl.w2':   r'^Lengjudeild kvenna',
-  'isl.cup':  r'^Mjólkurbikar karla',
-  'isl.wcup': r'^Mjólkurbikar kvenna',
-  'isl.lcup': r'^Lengjubikar karla.*A deild',
+  'isl.1':    r'Besta deild karla',
+  'isl.w1':   r'Besta deild kvenna',
+  'isl.2':    r'Lengjudeild karla',
+  'isl.w2':   r'Lengjudeild kvenna',
+  'isl.cup':  r'Mjólkurbikar karla',
+  'isl.wcup': r'Mjólkurbikar kvenna',
+  'isl.lcup': r'Lengjubikar karla.*A deild',
 }
 
 now = datetime.now(timezone.utc).replace(tzinfo=None)
@@ -105,15 +105,20 @@ for lg, rx in COMPS.items():
     out['matches'] += ms
     names = sorted({m['comp'] for m in ms})
     comp = {'season': season, 'matches': ms, 'tables': [], 'scorers': [], 'names': names}
-    if 'bikar' not in rx.lower():
-        full = table(ms)
-        splits = [n for n in names if re.search(r'efri|neðri|meistarar|fall|úrslit', n, re.I)]
+    short = lambda n: re.sub(r'^Íslandsmót KSÍ - |^Bikarkeppni KSÍ - ', '', n).strip()
+    if 'mjólkurbikar' not in rx.lower():
+        base = [m for m in ms if not re.search(r'umspil|úrslit', m['comp'], re.I)]
+        splits = [n for n in names if re.search(r'efri|neðri', n, re.I)]
+        groups = [n for n in names if re.search(r'riðill', n, re.I)]
         if splits:
-            for n in splits:
+            for n in sorted(splits, key=lambda x: 0 if re.search('efri', x, re.I) else 1):
                 ids = {m['hid'] for m in ms if m['comp'] == n} | {m['aid'] for m in ms if m['comp'] == n}
-                comp['tables'].append({'name': n, 'rows': table(ms, ids)})
+                comp['tables'].append({'name': short(n), 'rows': table(base, ids)})
+        elif groups:
+            for n in groups: comp['tables'].append({'name': short(n), 'rows': table([m for m in ms if m['comp'] == n])})
         else:
-            comp['tables'].append({'name': names[0] if len(names) == 1 else lg, 'rows': full})
+            comp['tables'].append({'name': short(names[0]), 'rows': table(base)})
+    for m in ms: m['comp'] = short(m['comp'])
     out['comps'][lg] = comp
 
 # Leikskýrslur (byrjunarlið, atburðir) fyrir leiki síðustu 10 daga og næstu 2 daga
