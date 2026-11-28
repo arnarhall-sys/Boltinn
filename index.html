@@ -614,7 +614,8 @@ async function teamManager(name,langs){
       cl.sort((a,b)=>(b.rank==='preferred')-(a.rank==='preferred')||st(b).localeCompare(st(a)));
       const cid=cl[0].mainsnak?.datavalue?.value?.id;if(!cid)continue;
       const l=await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${cid}&props=labels|claims&languages=is|en&format=json&origin=*`,43200000);
-      const ent=l.entities?.[cid];const nm=ent?.labels?.is?.value||ent?.labels?.en?.value;if(!nm)continue;
+      const ent=l.entities?.[cid];let nm=ent?.labels?.is?.value||ent?.labels?.en?.value;if(!nm)continue;
+      if(/position not filled|vacant/i.test(ent?.labels?.en?.value||'')){return {name:'Starfið er laust',since:'',nat:'',vacant:1}}
       const since=st(cl[0]).match(/^\+(\d{4})-(\d{2})/);const natId=ent?.claims?.P27?.[0]?.mainsnak?.datavalue?.value?.id;
       let nat='';if(natId){try{const n=await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${natId}&props=labels&languages=is|en&format=json&origin=*`,604800000);nat=n.entities?.[natId]?.labels?.is?.value||n.entities?.[natId]?.labels?.en?.value||''}catch(e){}}
       return {name:nm,since:since?(+since[2]?MON[+since[2]-1]+' ':'')+since[1]:'',nat,url:`https://www.wikidata.org/wiki/${cid}`};

@@ -1,6 +1,8 @@
 import json,urllib.request,urllib.parse
 UA={'User-Agent':'Boltinn/1.0 (github.com/arnarhall-sys/Boltinn)'}
+import time
 def g(u):
+    time.sleep(1.5)
     return json.load(urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=30))
 def mgr(name,langs):
     for lang in langs:
@@ -22,5 +24,5 @@ def mgr(name,langs):
             return f"{lang} {t} -> {(lab.get('is') or lab.get('en'))['value']} since {st(cl[0])[:8]}"
         except Exception as ex: print('  err',lang,ex)
     return None
-for n,langs in [('Liverpool',['en']),('Blackburn Rovers',['en']),('Inter Milan',['en']),('Real Madrid',['en']),('Bayern Munich',['en']),('Paris Saint-Germain',['en']),('Arsenal',['en']),('Chelsea',['en']),('KR',['is','en']),('Valur',['is','en']),('Breiðablik',['is','en']),('Víkingur Reykjavík',['is','en'])]:
+for n,langs in [('Inter Milan',['en']),('Real Madrid',['en']),('Bayern Munich',['en']),('Paris Saint-Germain',['en']),('Arsenal',['en']),('Chelsea',['en']),('KR',['is','en']),('Valur',['is','en']),('Breiðablik',['is','en']),('Víkingur Reykjavík',['is','en'])]:
     print(n,'=>',mgr(n,langs))

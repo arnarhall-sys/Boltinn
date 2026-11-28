@@ -1,4 +1,4 @@
-name: Greining stjórar
+name: Greining stjórar 2
 on:
   push:
     paths: ['.github/workflows/debug.yml']
