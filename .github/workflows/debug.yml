@@ -11,13 +11,14 @@ jobs:
       - run: |
           set +e; exec > data/net-debug.txt 2>&1
           A=https://cms.ksi.is/webapi/v1
-          echo "== CORS"; curl -s -D - -o /dev/null -H "Origin: https://arnarhall-sys.github.io" "$A/matches/8408158" | grep -i -E "^HTTP|access-control"
-          echo "== competitions page meta"; curl -s "$A/competitions" | jq -c '.paginatedList | del(.data)' 
-          for q in "competitions?season=2026" "competitions?season=2026&pageSize=200" "competitions?Season=2026&PageSize=300&Page=1" "competitions?search=Besta" "competitions?name=Besta" "competitions?query=Besta"; do
-            echo "-- $q"; curl -s "$A/$q" | jq -c '[.paginatedList.data[]? | select(.name|test("Besta|Lengjudeild|Mjólkurbikar";"i")) | {id,name,season,gender,status}] | .[:20], (.paginatedList|del(.data)?)' 2>&1 | head -c 2500; echo
+          for q in "competitions?season=2026" "competitions?search=Besta" "competitions?query=Besta%20deild"; do
+            echo "-- $q"; curl -s "$A/$q" | jq -c 'length, ([.[] | select(.name|test("Besta|Lengjudeild|Mjólkurbikar";"i")) | {id,name,season,gender,status,category}] | .[:25])' | head -c 3000; echo
           done
-          echo "== match detail keys"; curl -s "$A/matches/8408158" | jq -c 'keys, (.lineups.home|keys), (.matchEvents[:3]), (del(.lineups,.matchEvents)|tostring|.[0:1500])'
-          echo "== swagger"; for s in /swagger/v1/swagger.json /webapi/swagger/v1/swagger.json /swagger/index.html /webapi/swagger/index.html /openapi/v1.json /webapi/openapi/v1.json; do echo "-- $s $(curl -s -o /tmp/s -w '%{http_code}' https://cms.ksi.is$s)"; head -c 200 /tmp/s; echo; done
+          ID=$(curl -s "$A/competitions?season=2026" | jq -r '[.[]|select(.name|test("^Besta deild karla";"i"))][0].id')
+          echo "BESTA ID=$ID"
+          for e in "competitions/$ID" "competitions/$ID/matches" "competitions/$ID/standings" "competitions/$ID/table" "competitions/$ID/teams" "competitions/$ID/statistics" "competitions/$ID/topscorers" "standings/$ID" "matches?competitionId=$ID" "matches?competition=$ID" "matches?date=2026-09-20" "matches?from=2026-09-20&to=2026-09-21" "matches" "suspensions" "players/90073" "teams/5384"; do
+            echo "-- $e $(curl -s -o /tmp/c -w '%{http_code} %{content_type}' "$A/$e")"; head -c 700 /tmp/c; echo
+          done
       - run: |
           git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
           git add -f data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
