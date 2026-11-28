@@ -1,80 +1,46 @@
-#### /leikir-og-urslit/felagslid/ 814025
--- text sample
- (function(){const translations = {"StoreTotalPrice":"Heildarverð","LabelDraws":"Jafntefli","ButtonNationalTeam":"Landslið","HeaderOpenMenu":"Opna valmynd","CountdownDays":"Dagar","FooterEmail":"Netfang","ButtonGoBack":"Til baka","NewsletterTitle":"Gerast áskrifandi","ButtonClubTeams":"Félagslið","SwiperPreviousImage":"Fyrri mynd","ButtonBuyTickets":"Kaupa miða","BannerTabPlayers":"Leikmenn","StoreRemoveProduct":"Fjarlægja vöru","FooterCopyright":"© 2026 Allur réttur áskilinn","ButtonSeeAllMatches":"Sjá alla leiki","Store":"Verslun","SwiperSlide":"Glæra","ButtonSeeTournament":"Sjá mót","HeadlineStatisticsForTheYear":"Tölfræði á árinu","StoreAllProducts":"Allar vörur","CountdownHours":"Klst","MatchesBannerTabHeadToHead":"Innbyrðis","HeaderButtonSearch":"Leit","BannerTabStatistics":"Staða","HeaderCloseMenu":"Loka valmynd","PlayersGoalkeepers":"Markmenn","StoreSale":"Útsala","SwiperNextImage":"Næsta mynd","ButtonGoToPlayer":"Fara á leikmann","MatchesNotAvailable":"Engar samsvörun í boði","FooterNewsletter":"Fréttabréf KSÍ","ButtonCheckOnInstagram":"Kíkja á Instagram","LabelGames":"Leikir","ButtonTickets":"Miðasala","LabelYellowCards":"Gul spjöld","CountdownMinutes":"Min","LabelCleanSheets":"Halda hreinu","ButtonSeeHighlights":"Sjá tilþrif","StoreMen":"Karlar","PlayersMidfielders":"Miðjumenn","MatchesBannerTabEvents":"Atburðir","StoreAll":"Allt","PlayersDefenders":"Varnarmenn","BannerTabNews":"Fréttir","LabelMenu":"Valmynd","PlayersCoachestr: write error: Broken pipe
-sed: couldn't write 4641 items to stdout: Broken pipe
+== CORS
+HTTP/2 200 
+== competitions page meta
+{"currentPage":0,"pageSize":25,"totalCount":14206,"totalPages":569}
+-- competitions?season=2026
+jq: error (at <stdin>:0): Cannot index array with string "paginatedList"
+[]
 
-#### /leikir-og-urslit/felagslid/leikur?id=8408158 393948
--- text sample
- (function(){const translations = {"StoreTotalPrice":"Heildarverð","LabelDraws":"Jafntefli","ButtonNationalTeam":"Landslið","HeaderOpenMenu":"Opna valmynd","CountdownDays":"Dagar","FooterEmail":"Netfang","ButtonGoBack":"Til baka","NewsletterTitle":"Gerast áskrifandi","ButtonClubTeams":"Félagslið","SwiperPreviousImage":"Fyrri mynd","ButtonBuyTickets":"Kaupa miða","BannerTabPlayers":"Leikmenn","StoreRemoveProduct":"Fjarlægja vöru","FooterCopyright":"© 2026 Allur réttur áskilinn","ButtonSeeAllMatches":"Sjá alla leiki","Store":"Verslun","SwiperSlide":"Glæra","ButtonSeeTournament":"Sjá mót","HeadlineStatisticsForTheYear":"Tölfræði á árinu","StoreAllProducts":"Allar vörur","CountdownHours":"Klst","MatchesBannerTabHeadToHead":"Innbyrðis","HeaderButtonSearch":"Leit","BannerTabStatistics":"Staða","HeaderCloseMenu":"Loka valmynd","PlayersGoalkeepers":"Markmenn","StoreSale":"Útsala","SwiperNextImage":"Næsta mynd","ButtonGoToPlayer":"Fara á leikmann","MatchesNotAvailable":"Engar samsvörun í boði","FooterNewsletter":"Fréttabréf KSÍ","ButtonCheckOnInstagram":"Kíkja á Instagram","LabelGames":"Leikir","ButtonTickets":"Miðasala","LabelYellowCards":"Gul spjöld","CountdownMinutes":"Min","LabelCleanSheets":"Halda hreinu","ButtonSeeHighlights":"Sjá tilþrif","StoreMen":"Karlar","PlayersMidfielders":"Miðjumenn","MatchesBannerTabEvents":"Atburðir","StoreAll":"Allt","PlayersDefenders":"Varnarmenn","BannerTabNews":"Fréttir","LabelMenu":"Valmynd","PlayersCoachestr: write error: Broken pipe
-sed: couldn't write 4641 items to stdout: Broken pipe
+-- competitions?season=2026&pageSize=200
+jq: error (at <stdin>:0): Cannot index array with string "paginatedList"
+[]
 
-#### /felagslid/virk-leikbonn/ 993298
--- text sample
- (function(){const translations = {"StoreTotalPrice":"Heildarverð","LabelDraws":"Jafntefli","ButtonNationalTeam":"Landslið","HeaderOpenMenu":"Opna valmynd","CountdownDays":"Dagar","FooterEmail":"Netfang","ButtonGoBack":"Til baka","NewsletterTitle":"Gerast áskrifandi","ButtonClubTeams":"Félagslið","SwiperPreviousImage":"Fyrri mynd","ButtonBuyTickets":"Kaupa miða","BannerTabPlayers":"Leikmenn","StoreRemoveProduct":"Fjarlægja vöru","FooterCopyright":"© 2026 Allur réttur áskilinn","ButtonSeeAllMatches":"Sjá alla leiki","Store":"Verslun","SwiperSlide":"Glæra","ButtonSeeTournament":"Sjá mót","HeadlineStatisticsForTheYear":"Tölfræði á árinu","StoreAllProducts":"Allar vörur","CountdownHours":"Klst","MatchesBannerTabHeadToHead":"Innbyrðis","HeaderButtonSearch":"Leit","BannerTabStatistics":"Staða","HeaderCloseMenu":"Loka valmynd","PlayersGoalkeepers":"Markmenn","StoreSale":"Útsala","SwiperNextImage":"Næsta mynd","ButtonGoToPlayer":"Fara á leikmann","MatchesNotAvailable":"Engar samsvörun í boði","FooterNewsletter":"Fréttabréf KSÍ","ButtonCheckOnInstagram":"Kíkja á Instagram","LabelGames":"Leikir","ButtonTickets":"Miðasala","LabelYellowCards":"Gul spjöld","CountdownMinutes":"Min","LabelCleanSheets":"Halda hreinu","ButtonSeeHighlights":"Sjá tilþrif","StoreMen":"Karlar","PlayersMidfielders":"Miðjumenn","MatchesBannerTabEvents":"Atburðir","StoreAll":"Allt","PlayersDefenders":"Varnarmenn","BannerTabNews":"Fréttir","LabelMenu":"Valmynd","PlayersCoachestr: write error: Broken pipe
-sed: couldn't write 4641 items to stdout: Broken pipe
+-- competitions?Season=2026&PageSize=300&Page=1
+jq: error (at <stdin>:0): Cannot index array with string "paginatedList"
+[]
 
-#### js endpoints
-6 /tmp/js2.txt
-webapi/v1/search/`
-#### probes
--- search/
-400 application/problem+json; charset=utf-8
-{"type":"https://tools.ietf.org/html/rfc9110#section-15.5.1","title":"One or more validation errors occurred.","status":400,"errors":{"query":["The query field is required."]},"traceId":"00-8228b8bcbcbaafbaf497d15e95ad9281-7ce1fe5be514d05f-00"}
--- matches/8408158
-200 application/json; charset=utf-8
-{"matchEvents":[],"lineups":{"home":{"players":[{"roleId":8468391,"personId":90073,"fifaId":"162MW81","name":"Marcio Jorge Carvalho Sousa","shortName":"M. Sousa","shirtNumber":1,"starting":true,"captain":false,"position":"G","picture":null,"orderNumber":1,"countryOfBirth":null,"nationality":null,"gender":null,"age":0,"flag":"37aacab3-4d0f-4f24-a22d-6e48f3b1e783","club":null,"events":null,"hideProf
--- match/8408158
-404 text/html; charset=utf-8
-<!doctype html>
-<html class="no-js" lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+-- competitions?search=Besta
+jq: error (at <stdin>:0): Cannot index array with string "paginatedList"
+[]
 
-    <title>Page Not Found</title>
+-- competitions?name=Besta
+jq: error (at <stdin>:0): Cannot index array with string "paginatedList"
+[]
 
-    <link rel="stylesheet" href="/umbraco/website/nonodes.css" />
-    <style type="text/css">
--- games/8408158
-404 text/html; charset=utf-8
-<!doctype html>
-<html class="no-js" lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+-- competitions?query=Besta
+jq: error (at <stdin>:0): Cannot index array with string "paginatedList"
+[]
 
-    <title>Page Not Found</title>
+== match detail keys
+["ageCategory","attendance","awayTeam","awayTeamRedCards","awayTeamResult","competition","currentMatchPhase","currentMinute","date","description","facility","homeTeam","homeTeamRedCards","homeTeamResult","id","lineups","liveStatus","matchDay","matchDayDesc","matchEvents","matchOfficials","matchOrderNumber","matchStatus","minute","number","resultString","resultSupplement","round","roundOrder","status","statusDescription","teamType"]
+["additionalProperties","officials","players"]
+[]
+"{\"matchOfficials\":[{\"roleId\":8411443,\"personId\":10426,\"fifaId\":\"1T8F704\",\"name\":\"Margeir Valur Sigurðsson\",\"shortName\":\"Margeir Valur S.\",\"role\":\"Dómari\",\"picture\":null,\"flag\":\"3ff0b8ce-ef90-4cd2-af95-74e6584fba5d\",\"orderNumber\":1,\"additionalProperties\":{}},{\"roleId\":8411523,\"personId\":85284,\"fifaId\":\"1JVGME5\",\"name\":\"Dmytro Bondarenko\",\"shortName\":\"Dmytro B.\",\"role\":\"Aðstoðardómari 1\",\"picture\":null,\"flag\":\"f6baa04e-d51a-4ead-91d5-100e0ad5f13a\",\"orderNumber\":2,\"additionalProperties\":{}},{\"roleId\":8411563,\"personId\":70082,\"fifaId\":\"1T7RG91\",\"name\":\"Elías Baldvinsson\",\"shortName\":\"Elías B.\",\"role\":\"Aðstoðardómari 2\",\"picture\":null,\"flag\":\"3ff0b8ce-ef90-4cd2-af95-74e6584fba5d\",\"orderNumber\":3,\"additionalProperties\":{}}],\"id\":8408158,\"description\":\"Afríka - Leiknir/KB 1:5\",\"number\":6,\"date\":\"2026-11-21T17:00:00\",\"competition\":{\"id\":8398797,\"name\":\"Íslandsmót innanhúss - Mfl. karla A riðill 2027\",\"shortname\":\"Íslandsmót innanhúss - Mfl. karla A riðill 2027\",\"gender\":\"Karlar\",\"season\":\"2027\",\"status\":\"Virkt\",\"category\":\"Fullorðnir\",\"competitionTypeId\":181301},\"homeTeam\":{\"name\":\"Afríka\",\"teamId\":5384,\"logo\":\"https://comet.ksi.is/resources/images/noImageAvailable.png\",\"club\":{\"id\":2069,\"name\":\"Afríka\",\"address\":\"Reykjavík\",\"phoneNumber\":null,\"zip\":\"111\",\"logo\":\"https://comet.ksi.is/file?id=c519f0d2-3ccb-4f55-bc22-fcc498625aaa\"}},\"awayTeam\":{\"name\":\"Leiknir/KB\",\"teamId\":8015,\"logo\":\"https://comet.ksi.is/resources/images/noImageAvailable.png\",\"club\":{\"id\":2085,\"name\":\"Leiknir R.\",\"ad"
+== swagger
+-- /swagger/v1/swagger.json 404
 
-    <link rel="stylesheet" href="/umbraco/website/nonodes.css" />
-    <style type="text/css">
--- game/8408158
-404 text/html; charset=utf-8
-<!doctype html>
-<html class="no-js" lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+-- /webapi/swagger/v1/swagger.json 404
 
-    <title>Page Not Found</title>
+-- /swagger/index.html 404
 
-    <link rel="stylesheet" href="/umbraco/website/nonodes.css" />
-    <style type="text/css">
--- competitions
-200 application/json; charset=utf-8
-{"paginatedList":{"data":[{"id":183124,"name":"Pollamót KSÍ og Símans 1 - B lið A riðill","shortname":"Pollamót 1 - B lið A","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181259},{"id":183125,"name":"Pollamót KSÍ og Símans 1 - C lið A riðill","shortname":"Pollamót 1 - C lið A","gender":"Karlar","season":"2001","status":"Óvirkur","categor
--- tournaments
-404 text/html; charset=utf-8
-<!doctype html>
-<html class="no-js" lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+-- /webapi/swagger/index.html 404
 
-    <title>Page Not Found</title>
+-- /openapi/v1.json 404
 
-    <link rel="stylesheet" href="/umbraco/website/nonodes.css" />
-    <style type="text/css">
+-- /webapi/openapi/v1.json 404
+
