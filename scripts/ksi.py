@@ -56,7 +56,7 @@ def norm_match(m, lg):
     except Exception: dt = None
     status = (m.get('matchStatus') or '').upper()
     live = m.get('liveStatus')
-    played = status in ('SPILAÐUR', 'LOKIÐ') or (live == 4 and dt and dt < now)
+    played = status in ('SPILAÐUR', 'LOKIÐ') or (live == 4 and dt and dt < now) or (dt is not None and dt < now - timedelta(hours=3) and not re.search(r'FREST|AFLÝ|AFLY|ÓSPIL|FELL', status))
     inplay = (not played) and dt and dt <= now < dt + timedelta(hours=2, minutes=30) and live not in (None, 0, 4)
     hs, as_ = score(m.get('homeTeamResult')), score(m.get('awayTeamResult'))
     hr, ar = m.get('homeTeamResult') or {}, m.get('awayTeamResult') or {}
@@ -148,6 +148,7 @@ for m in near:
 out['calls'] = calls
 from collections import Counter
 cn = Counter(((m.get('competition') or {}).get('name') or '') for m in matches)
+out['statuses'] = Counter(f"{m.get('matchStatus')}|{m.get('liveStatus')}" for m in matches if 'Besta deild karla 2026' in ((m.get('competition') or {}).get('name') or ''))
 out['compnames'] = sorted([[n, c] for n, c in cn.items() if re.search(r'best|lengj|mjólk|bikar|deild|úrval', n, re.I) and not re.search(r'flokk|U-?1|yngri', n, re.I)])[:200]
 dates = sorted((m.get('date') or '') for m in matches)
 out['range'] = [dates[0] if dates else None, dates[-1] if dates else None, len(matches)]
