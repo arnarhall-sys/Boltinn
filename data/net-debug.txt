@@ -1,0 +1,26 @@
+Liverpool => en Liverpool F.C. -> Andoni Iraola since +2026-06
+Blackburn Rovers => en Blackburn Rovers F.C. -> position not filled since 
+  err en HTTP Error 429: Too Many Requests
+Inter Milan => None
+  err en HTTP Error 429: Too Many Requests
+Real Madrid => None
+  err en HTTP Error 429: Too Many Requests
+Bayern Munich => None
+  err en HTTP Error 429: Too Many Requests
+Paris Saint-Germain => None
+  err en HTTP Error 429: Too Many Requests
+Arsenal => None
+  err en HTTP Error 429: Too Many Requests
+Chelsea => None
+  err is HTTP Error 429: Too Many Requests
+  err en HTTP Error 429: Too Many Requests
+KR => None
+  err is HTTP Error 429: Too Many Requests
+  err en HTTP Error 429: Too Many Requests
+Valur => None
+  err is HTTP Error 429: Too Many Requests
+  err en HTTP Error 429: Too Many Requests
+Breiðablik => None
+  err is HTTP Error 429: Too Many Requests
+  err en HTTP Error 429: Too Many Requests
+Víkingur Reykjavík => None
