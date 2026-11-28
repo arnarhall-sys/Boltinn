@@ -149,6 +149,13 @@ tr.fav td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .tvch small{opacity:.85;font-size:11px}.tvch.s{padding:3px 7px;font-size:11.5px;border-radius:6px}a.tvch::after{content:"↗";font-size:10px;opacity:.8}
 .tvrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .nx .tvs{display:block;color:var(--acc2);font-size:12px;margin-top:2px}
+.gh{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:20px}.gh .flag{border-radius:3px;box-shadow:0 0 0 1px var(--line)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lcard{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left;min-height:118px;transition:transform .12s}
+.lcard:active{transform:scale(.97)}.lcard .ln{font-weight:600;font-size:15px;line-height:1.25}.lcard .lt{font-size:12px;color:var(--mute);margin-top:auto}
+.lgb{display:grid;place-items:center;border-radius:12px;background:#fff;flex:none;overflow:hidden;box-shadow:0 1px 3px #0002}
+.lgb img{width:82%;height:82%;object-fit:contain}.lgb.ini{font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px}.lgb.x{background:var(--card2)}
+@media(prefers-reduced-motion:reduce){.lcard{transition:none}}
 .motm{display:flex;align-items:center;gap:12px;padding:14px}.motm .rt{font-size:16px;height:30px;min-width:44px}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px;margin:2px 0 10px}
 .badge.ok{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc2)}
@@ -284,7 +291,7 @@ async function renderLeikir(){
     if(!evs.length||hiddenLg.includes(l.id))continue;
     evs.forEach(e=>{if(e.competitions?.[0]?.competitors?.some(c=>favIds.has(c.team?.id)))favEvents.push([e,l.id])});
     live+=evs.filter(e=>(e.status?.type?.state)==='in').length;
-    const lgLogo=j.leagues?.[0]?.logos?.[0]?.href;
+    const lgLogo=j.leagues?.[0]?.logos?.[0]?.href;if(lgLogo&&!lgLogos[l.id]){const ls=j.leagues[0].logos;lgLogos[l.id]={def:ls.find(x=>(x.rel||[]).includes('default'))?.href||lgLogo,dark:ls.find(x=>(x.rel||[]).includes('dark'))?.href};store.set('lglogos',lgLogos)}
     html+=`<section class="lg"><button class="lgh" data-league="${esc(l.id)}">${img(lgLogo)}<span>${esc(l.n)}${tvFor(l.id)?`<span class="tvrow">${tvChips(l.id,1)}</span>`:''}</span><span class="c">${esc(l.g)} ›</span></button>${evs.map(e=>matchRow(e,l.id)).join('')}</section>`;
   }
   if(isl?.matches){const evs=isl.matches.filter(m=>ymd(idate(m))===key).sort((x,y)=>idate(x)-idate(y));const by={};evs.forEach(m=>(by[m.lg||m.comp]??=[]).push(m));for(const k in by)html=`<section class="lg"><button class="lgh" data-league="${esc(by[k][0].lg||'')}">${esc(LEAGUES.find(l=>l.id===k)?.n||by[k][0].comp)}<span class="c">Ísland ›</span></button>${by[k].map(islRow).join('')}</section>`+html}
@@ -301,12 +308,38 @@ function islRow(m){
   return `<button class="m" data-islm="${esc(m.id)}"><span class="st ${m.live?'live':''}">${st}</span><span class="t h ${w===1?'w':''}"><span>${esc(m.home)}</span>${img(m.hlogo)}</span>${pre?`<div class="sc pre">${esc(hm(d))}</div>`:`<div class="sc num ${m.live?'live':''}">${esc(m.hs)} - ${esc(m.as)}</div>`}<span class="t ${w===2?'w':''}">${img(m.alogo)}<span>${esc(m.away)}</span></span></button>`;
 }
 // ---------- Deildir ----------
+// ---------- Merki deilda ----------
+const GFLAG={England:'eng',Ísland:'is',Evrópa:'eu',Ítalía:'it',Spánn:'es',Þýskaland:'de',Frakkland:'fr',Landslið:'nat'};
+const LGCOL={'isl.1':['#0d3b2a','#7ee2a8'],'isl.w1':['#3b0d2a','#f39ac8'],'isl.2':['#0d2a3b','#8ccdf0'],'isl.w2':['#2a0d3b','#c8a3f5'],'isl.cup':['#f4f0e6','#1d4ed8'],'isl.wcup':['#f4f0e6','#be185d'],'isl.lcup':['#0d2a3b','#ffd166']};
+let lgLogos=store.get('lglogos',{});
+const isDark=()=>document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+function lgBadge(l,size=40){
+  const lo=lgLogos[l.id];const u=lo&&(isDark()&&lo.dark||lo.def);
+  if(u&&/^https:/.test(u))return `<span class="lgb" style="width:${size}px;height:${size}px"><img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('x');this.remove()"></span>`;
+  const [bg,fg]=LGCOL[l.id]||['var(--card2)','var(--acc2)'];const ini=l.n.replace(/\(.*\)/,'').split(/\s+/).filter(w=>w.length>2||/^\d/.test(w)).map(w=>w[0]).join('').slice(0,3).toUpperCase();
+  return `<span class="lgb ini" style="width:${size}px;height:${size}px;background:${bg};color:${fg}">${l.isl?'<svg viewBox="0 0 24 24" width="55%" height="55%"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6l4 3-1.5 4.5h-5L8 9z" fill="currentColor"/></svg>':esc(ini)}</span>`;
+}
+async function fetchLgLogos(){
+  const need=LEAGUES.filter(l=>!l.isl&&!lgLogos[l.id]);if(!need.length)return false;
+  await Promise.all(need.map(l=>get(API+l.id+'/scoreboard',86400000).then(j=>{const ls=j.leagues?.[0]?.logos||[];const def=ls.find(x=>(x.rel||[]).includes('default'))?.href||ls[0]?.href;const dark=ls.find(x=>(x.rel||[]).includes('dark'))?.href;if(def)lgLogos[l.id]={def,dark}}).catch(()=>{})));
+  store.set('lglogos',lgLogos);return true;
+}
+function flagSvg(g){const c={eng:'<rect width="30" height="20" fill="#fff"/><rect x="12.5" width="5" height="20" fill="#ce1124"/><rect y="7.5" width="30" height="5" fill="#ce1124"/>',
+ is:'<rect width="30" height="20" fill="#02529c"/><rect x="8" width="6" height="20" fill="#fff"/><rect y="7" width="30" height="6" fill="#fff"/><rect x="9.5" width="3" height="20" fill="#dc1e35"/><rect y="8.5" width="30" height="3" fill="#dc1e35"/>',
+ it:'<rect width="10" height="20" fill="#009246"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ce2b37"/>',
+ es:'<rect width="30" height="20" fill="#aa151b"/><rect y="5" width="30" height="10" fill="#f1bf00"/>',
+ de:'<rect width="30" height="7" fill="#000"/><rect y="7" width="30" height="6" fill="#dd0000"/><rect y="13" width="30" height="7" fill="#ffce00"/>',
+ fr:'<rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ed2939"/>',
+ eu:'<rect width="30" height="20" fill="#003399"/>'+Array.from({length:12},(_,i)=>`<circle cx="${15+6*Math.cos(i*Math.PI/6)}" cy="${10+6*Math.sin(i*Math.PI/6)}" r="0.9" fill="#ffcc00"/>`).join(''),
+ nat:'<rect width="30" height="20" fill="#1d6b45"/><circle cx="15" cy="10" r="6" fill="#fff"/><path d="M15 6.5l2.6 1.9-1 3h-3.2l-1-3z" fill="#1d6b45"/>'}[GFLAG[g]]||'';
+ return `<svg class="flag" viewBox="0 0 30 20" width="24" height="16">${c}</svg>`}
 function renderDeildir(){
   const groups={};LEAGUES.forEach(l=>(groups[l.g]??=[]).push(l));
-  view.innerHTML=Object.entries(groups).map(([g,ls])=>`<div class="grp">${esc(g)}</div><section class="lg">${ls.map(l=>`<button class="row" data-league="${esc(l.id)}"><div><div>${esc(l.n)}</div><div class="sub">${l.cup?'Bikar / keppni':'Deild'}</div></div><span class="go">›</span></button>`).join('')}</section>`).join('')
+  const draw=()=>{view.innerHTML=Object.entries(groups).map(([g,ls])=>`<div class="grp gh">${flagSvg(g)}${esc(g)}</div><div class="lgrid">${ls.map(l=>`<button class="lcard" data-league="${esc(l.id)}">${lgBadge(l,44)}<span class="ln">${esc(l.n)}</span><span class="lt">${l.cup?'Bikar':'Deild'}${tvFor(l.id)?' · 📺':''}</span></button>`).join('')}</div>`).join('')
   +`<div class="grp">Sjónvarpsstöðvar fyrir</div><div class="chips">${Object.entries(TVC).map(([k,v])=>`<button class="chip ${k===tvCountry?'on':''}" data-tvc="${k}">${v}</button>`).join('')}</div><p class="note" style="margin-top:-6px">Sýnir hvar leikirnir eru í sjónvarpi í því landi. Byggt á sýningarrétti tímabilsins 2026/27 og gildir fyrir keppnina í heild, ekki hvern leik.</p>`
   +`<div class="grp">Sýna á leikjaskjá</div><section class="lg">${ESPN_LG.map(l=>`<label class="row"><input type="checkbox" data-hide="${esc(l.id)}" ${hiddenLg.includes(l.id)?'':'checked'} style="width:20px;height:20px;accent-color:var(--acc)"> ${esc(l.n)}<span class="sub" style="margin-left:auto">${esc(l.g)}</span></label>`).join('')}</section>`;
-  stamp();
+  };
+  draw();stamp();fetchLgLogos().then(ch=>{if(ch&&tab==='deildir')draw()});
 }
 view.addEventListener('click',e=>{const b=e.target.closest('[data-tvc]');if(!b)return;tvCountry=b.dataset.tvc;store.set('tv',tvCountry);renderDeildir()});
 view.addEventListener('change',e=>{const id=e.target.dataset?.hide;if(!id)return;hiddenLg=e.target.checked?hiddenLg.filter(x=>x!==id):[...hiddenLg,id];store.set('hidden',hiddenLg)});
@@ -449,7 +482,7 @@ function openLeague(id){
   let sub=L.cup?'leikir':'tafla';
   openSheet(L.n,async()=>{
     const draw=async()=>{
-      sbody.innerHTML=`<div class="tabs">${['tafla','leikir','urslit','frettir',...(id==='eng.1'?['fantasy']:[])].map(k=>`<button data-sub="${k}" class="${k===sub?'on':''}">${{tafla:'Staðan',leikir:'Leikir',urslit:'Úrslit',frettir:'Fréttir',fantasy:'Fantasy'}[k]}</button>`).join('')}</div><div id="lbody" data-lgctx="${esc(id)}"><div class="spin"></div></div>`;
+      sbody.innerHTML=`<div class="row" style="padding:4px 2px 0;border:0">${lgBadge(L,48)}<div><div style="font-weight:700;font-size:19px">${esc(L.n)}</div><div class="sub">${esc(L.g)}</div></div></div><div class="tabs">${['tafla','leikir','urslit','frettir',...(id==='eng.1'?['fantasy']:[])].map(k=>`<button data-sub="${k}" class="${k===sub?'on':''}">${{tafla:'Staðan',leikir:'Leikir',urslit:'Úrslit',frettir:'Fréttir',fantasy:'Fantasy'}[k]}</button>`).join('')}</div><div id="lbody" data-lgctx="${esc(id)}"><div class="spin"></div></div>`;
       sbody.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;draw()});
       const lb=$('#lbody');
       if(sub==='tafla'){
