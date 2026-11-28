@@ -1,60 +1,223 @@
-=== https://www2.ksi.is/vefthjonustur/mot.asmx?WSDL
-curl: (56) Recv failure: Connection reset by peer
-HTTP 000 ip=82.221.64.217 t=1.103906
-
-=== http://www2.ksi.is/vefthjonustur/mot.asmx?WSDL
-curl: (56) Recv failure: Connection reset by peer
-HTTP 000 ip=82.221.64.217 t=0.462579
-
-=== https://www.ksi.is/
-HTTP 200 ip=150.171.110.151 t=1.923800
-<!DOCTYPE html><html data-astro-transition-scope="astro-yztbsuuz-1" lang="en"> <head><script type="module" src="/_astro/Layout.astro_astro_type_script_index_0_lang.Ke2rzgvA.js"></script><script>(function(){const translations = {"StoreTotalPrice":"Heildarverð","LabelDraws":"Jafntefli","ButtonNationalTeam":"Landslið","HeaderOpenMenu":"Opna valmynd","CountdownDays":"Dagar","FooterEmail":"Netfang","
-=== https://cms.ksi.is/
-HTTP 302 ip=150.171.110.145 t=1.092799
-
+== api strings
+https://cms.ksi.is//media/02gk5llt/hella.jpg?cc=0,0.17346423282875917,0,0.1939910676367507&amp;width=2560&amp;height=1080&amp;format=webp
+https://cms.ksi.is//media/02gk5llt/hella.jpg?cc=0,0.17346423282875917,0,0.1939910676367507&amp;width=5120&amp;height=2160&amp;format=webp
+https://cms.ksi.is//media/02gk5llt/hella.jpg?cc=0.2616503233250873,0,0.365897686102685,0&amp;width=1603&amp;height=2871&amp;format=webp
+https://cms.ksi.is//media/02gk5llt/hella.jpg?cc=0.2616503233250873,0,0.365897686102685,0&amp;width=430&amp;height=770&amp;format=webp
+https://cms.ksi.is//media/02gk5llt/hella.jpg?cc=0.2616503233250873,0,0.365897686102685,0&amp;width=802&amp;height=1435&amp;format=webp
+https://cms.ksi.is//media/02gk5llt/hella.jpg?cc=0.2616503233250873,0,0.365897686102685,0&amp;width=860&amp;height=1540&amp;format=webp
+https://cms.ksi.is//media/0hlpt4in/dsc00070.jpg?width=224&amp;height=108&amp;format=webp
+https://cms.ksi.is//media/0hlpt4in/dsc00070.jpg?width=418&amp;height=201&amp;format=webp
+https://cms.ksi.is//media/0hlpt4in/dsc00070.jpg?width=448&amp;height=216&amp;format=webp
+https://cms.ksi.is//media/0hlpt4in/dsc00070.jpg?width=835&amp;height=403&amp;format=webp
+https://cms.ksi.is//media/0x1f3cv2/image-89.png?width=1491&amp;height=1118&amp;format=webp
+https://cms.ksi.is//media/0x1f3cv2/image-89.png?width=1512&amp;height=1150&amp;format=webp
+https://cms.ksi.is//media/0x1f3cv2/image-89.png?width=400&amp;height=300&amp;format=webp
+https://cms.ksi.is//media/0x1f3cv2/image-89.png?width=746&amp;height=559&amp;format=webp
+https://cms.ksi.is//media/0x1f3cv2/image-89.png?width=756&amp;height=575&amp;format=webp
+https://cms.ksi.is//media/0x1f3cv2/image-89.png?width=800&amp;height=600&amp;format=webp
+https://cms.ksi.is//media/1iabdida/img_5248.jpg?width=224&amp;height=108&amp;format=webp
+https://cms.ksi.is//media/1iabdida/img_5248.jpg?width=418&amp;height=201&amp;format=webp
+https://cms.ksi.is//media/1iabdida/img_5248.jpg?width=448&amp;height=216&amp;format=webp
+https://cms.ksi.is//media/1iabdida/img_5248.jpg?width=835&amp;height=403&amp;format=webp
+https://cms.ksi.is//media/afciuwbw/lengjudeildin.jpg?width=224&amp;height=108&amp;format=webp
+https://cms.ksi.is//media/afciuwbw/lengjudeildin.jpg?width=418&amp;height=201&amp;format=webp
+https://cms.ksi.is//media/afciuwbw/lengjudeildin.jpg?width=448&amp;height=216&amp;format=webp
+https://cms.ksi.is//media/afciuwbw/lengjudeildin.jpg?width=835&amp;height=403&amp;format=webp
+https://cms.ksi.is//media/co0fj4pe/dsc03908.jpeg?width=145&amp;height=145&amp;format=webp
+https://cms.ksi.is//media/co0fj4pe/dsc03908.jpeg?width=160&amp;height=160&amp;format=webp
+https://cms.ksi.is//media/co0fj4pe/dsc03908.jpeg?width=270&amp;height=270&amp;format=webp
+https://cms.ksi.is//media/co0fj4pe/dsc03908.jpeg?width=290&amp;height=290&amp;format=webp
+https://cms.ksi.is//media/co0fj4pe/dsc03908.jpeg?width=320&amp;height=320&amp;format=webp
+https://cms.ksi.is//media/co0fj4pe/dsc03908.jpeg?width=541&amp;height=541&amp;format=webp
+https://cms.ksi.is//media/d5sej4pr/20251025-175952-mummilu.jpg?cc=0,0,0,0.3670886075949367&amp;width=2560&amp;height=1080&amp;format=webp
+https://cms.ksi.is//media/d5sej4pr/20251025-175952-mummilu.jpg?cc=0,0,0,0.3670886075949367&amp;width=5120&amp;height=2160&amp;format=webp
+https://cms.ksi.is//media/d5sej4pr/20251025-175952-mummilu.jpg?cc=0.38080895948158455,0,0.24695483921971428,3.162359880991e-16&amp;width=1603&amp;height=2871&amp;format=webp
+https://cms.ksi.is//media/d5sej4pr/20251025-175952-mummilu.jpg?cc=0.38080895948158455,0,0.24695483921971428,3.162359880991e-16&amp;width=430&amp;height=770&amp;format=webp
+https://cms.ksi.is//media/d5sej4pr/20251025-175952-mummilu.jpg?cc=0.38080895948158455,0,0.24695483921971428,3.162359880991e-16&amp;width=802&amp;height=1435&amp;format=webp
+https://cms.ksi.is//media/d5sej4pr/20251025-175952-mummilu.jpg?cc=0.38080895948158455,0,0.24695483921971428,3.162359880991e-16&amp;width=860&amp;height=1540&amp;format=webp
+https://cms.ksi.is//media/ioanra3u/_o2a7729.jpg?width=145&amp;height=145&amp;format=webp
+https://cms.ksi.is//media/ioanra3u/_o2a7729.jpg?width=160&amp;height=160&amp;format=webp
+https://cms.ksi.is//media/ioanra3u/_o2a7729.jpg?width=270&amp;height=270&amp;format=webp
+https://cms.ksi.is//media/ioanra3u/_o2a7729.jpg?width=290&amp;height=290&amp;format=webp
+https://cms.ksi.is//media/ioanra3u/_o2a7729.jpg?width=320&amp;height=320&amp;format=webp
+https://cms.ksi.is//media/ioanra3u/_o2a7729.jpg?width=541&amp;height=541&amp;format=webp
+https://cms.ksi.is//media/jcbdob05/ksi2025_k219568.jpg?width=1491&amp;height=1118&amp;format=webp
+https://cms.ksi.is//media/jcbdob05/ksi2025_k219568.jpg?width=1512&amp;height=1150&amp;format=webp
+https://cms.ksi.is//media/jcbdob05/ksi2025_k219568.jpg?width=400&amp;height=300&amp;format=webp
+https://cms.ksi.is//media/jcbdob05/ksi2025_k219568.jpg?width=746&amp;height=559&amp;format=webp
+https://cms.ksi.is//media/jcbdob05/ksi2025_k219568.jpg?width=756&amp;height=575&amp;format=webp
+https://cms.ksi.is//media/jcbdob05/ksi2025_k219568.jpg?width=800&amp;height=600&amp;format=webp
+https://cms.ksi.is//media/jivnf5i2/island-brasilia-kvk-190.jpg?width=1491&amp;height=1118&amp;format=webp
+https://cms.ksi.is//media/jivnf5i2/island-brasilia-kvk-190.jpg?width=1512&amp;height=1150&amp;format=webp
+https://cms.ksi.is//media/jivnf5i2/island-brasilia-kvk-190.jpg?width=400&amp;height=300&amp;format=webp
+https://cms.ksi.is//media/jivnf5i2/island-brasilia-kvk-190.jpg?width=746&amp;height=559&amp;format=webp
+https://cms.ksi.is//media/jivnf5i2/island-brasilia-kvk-190.jpg?width=756&amp;height=575&amp;format=webp
+https://cms.ksi.is//media/jivnf5i2/island-brasilia-kvk-190.jpg?width=800&amp;height=600&amp;format=webp
+https://cms.ksi.is//media/jurjydgq/nm-033869-ithrottaeldhugi-2026_skjaefni_1920x1080_tv.jpg?width=1424&amp;height=902&amp;format=webp
+https://cms.ksi.is//media/jurjydgq/nm-033869-ithrottaeldhugi-2026_skjaefni_1920x1080_tv.jpg?width=382&amp;height=242&amp;format=webp
+https://cms.ksi.is//media/jurjydgq/nm-033869-ithrottaeldhugi-2026_skjaefni_1920x1080_tv.jpg?width=454&amp;height=288&amp;format=webp
+https://cms.ksi.is//media/jurjydgq/nm-033869-ithrottaeldhugi-2026_skjaefni_1920x1080_tv.jpg?width=712&amp;height=451&amp;format=webp
+https://cms.ksi.is//media/jurjydgq/nm-033869-ithrottaeldhugi-2026_skjaefni_1920x1080_tv.jpg?width=764&amp;height=484&amp;format=webp
+https://cms.ksi.is//media/jurjydgq/nm-033869-ithrottaeldhugi-2026_skjaefni_1920x1080_tv.jpg?width=908&amp;height=576&amp;format=webp
+== hrefs
+href="/"
+href="/_astro/Metadata.CnEEZVe1.css"
+href="/_astro/Templates.C-Lwz-Ft.css"
+href="/_astro/deliveryApi.Ce-WP0pt.css"
+href="/favicon/apple-touch-icon.png"
+href="/favicon/favicon-96x96.png"
+href="/favicon/favicon.ico"
+href="/favicon/favicon.svg"
+href="/favicon/site.webmanifest"
+href="/felagslid/"
+href="/felagslid/adildarfelog/"
+href="/felagslid/adildarfelog/opin-mot-felaga/"
+href="/felagslid/annad-efni/"
+href="/felagslid/domaramal/"
+href="/felagslid/felagaskipti-og-samningar/"
+href="/felagslid/felagaskipti-og-samningar/felagaskipti/"
+href="/felagslid/felagaskipti-og-samningar/leikmannasamningar/"
+href="/felagslid/knattspyrnuvellir/"
+href="/felagslid/leyfiskerfi/"
+href="/felagslid/virk-leikbonn/"
+href="/landslid/"
+href="/landslid/afreksstefna/"
+href="/landslid/landslid-karla/"
+href="/landslid/landslid-karla/a-lid-karla/"
+href="/landslid/landslid-karla/a-lid-karla/?banner-tab=fixtures"
+href="/landslid/landslid-karla/a-lid-karla/?banner-tab=news"
+href="/landslid/landslid-karla/a-lid-karla/?banner-tab=overview"
+href="/landslid/landslid-karla/a-lid-karla/?banner-tab=players"
+href="/landslid/landslid-karla/u15-lid-karla/"
+href="/landslid/landslid-karla/u15-lid-karla/?banner-tab=fixtures"
+href="/landslid/landslid-karla/u15-lid-karla/?banner-tab=news"
+href="/landslid/landslid-karla/u15-lid-karla/?banner-tab=overview"
+href="/landslid/landslid-karla/u15-lid-karla/?banner-tab=players"
+href="/landslid/landslid-karla/u16-lid-karla/"
+href="/landslid/landslid-karla/u16-lid-karla/?banner-tab=fixtures"
+href="/landslid/landslid-karla/u16-lid-karla/?banner-tab=news"
+href="/landslid/landslid-karla/u16-lid-karla/?banner-tab=overview"
+href="/landslid/landslid-karla/u16-lid-karla/?banner-tab=players"
+href="/landslid/landslid-karla/u17-lid-karla/"
+href="/landslid/landslid-karla/u17-lid-karla/?banner-tab=fixtures"
+href="/landslid/landslid-karla/u17-lid-karla/?banner-tab=news"
+href="/landslid/landslid-karla/u17-lid-karla/?banner-tab=overview"
+href="/landslid/landslid-karla/u17-lid-karla/?banner-tab=players"
+href="/landslid/landslid-karla/u18-lid-karla/"
+href="/landslid/landslid-karla/u18-lid-karla/?banner-tab=fixtures"
+href="/landslid/landslid-karla/u18-lid-karla/?banner-tab=news"
+href="/landslid/landslid-karla/u18-lid-karla/?banner-tab=overview"
+href="/landslid/landslid-karla/u18-lid-karla/?banner-tab=players"
+href="/landslid/landslid-karla/u19-lid-karla/"
+href="/landslid/landslid-karla/u19-lid-karla/?banner-tab=fixtures"
+href="/landslid/landslid-karla/u19-lid-karla/?banner-tab=news"
+href="/landslid/landslid-karla/u19-lid-karla/?banner-tab=overview"
+href="/landslid/landslid-karla/u19-lid-karla/?banner-tab=players"
+href="/landslid/landslid-karla/u21-lid-karla/"
+href="/landslid/landslid-karla/u21-lid-karla/?banner-tab=fixtures"
+href="/landslid/landslid-karla/u21-lid-karla/?banner-tab=news"
+href="/landslid/landslid-karla/u21-lid-karla/?banner-tab=overview"
+href="/landslid/landslid-karla/u21-lid-karla/?banner-tab=players"
+href="/landslid/landslid-kvenna/"
+href="/landslid/landslid-kvenna/a-lid-kvenna/"
+href="/landslid/landslid-kvenna/a-lid-kvenna/?banner-tab=fixtures"
+href="/landslid/landslid-kvenna/a-lid-kvenna/?banner-tab=news"
+href="/landslid/landslid-kvenna/a-lid-kvenna/?banner-tab=overview"
+href="/landslid/landslid-kvenna/a-lid-kvenna/?banner-tab=players"
+href="/landslid/landslid-kvenna/u15-lid-kvenna/"
+href="/landslid/landslid-kvenna/u15-lid-kvenna/?banner-tab=fixtures"
+href="/landslid/landslid-kvenna/u15-lid-kvenna/?banner-tab=news"
+href="/landslid/landslid-kvenna/u15-lid-kvenna/?banner-tab=overview"
+href="/landslid/landslid-kvenna/u15-lid-kvenna/?banner-tab=players"
+href="/landslid/landslid-kvenna/u16-lid-kvenna/"
+href="/landslid/landslid-kvenna/u16-lid-kvenna/?banner-tab=fixtures"
+href="/landslid/landslid-kvenna/u16-lid-kvenna/?banner-tab=news"
+href="/landslid/landslid-kvenna/u16-lid-kvenna/?banner-tab=overview"
+href="/landslid/landslid-kvenna/u16-lid-kvenna/?banner-tab=players"
+href="/landslid/landslid-kvenna/u17-lid-kvenna/"
+href="/landslid/landslid-kvenna/u17-lid-kvenna/?banner-tab=fixtures"
+href="/landslid/landslid-kvenna/u17-lid-kvenna/?banner-tab=news"
+href="/landslid/landslid-kvenna/u17-lid-kvenna/?banner-tab=overview"
+href="/landslid/landslid-kvenna/u17-lid-kvenna/?banner-tab=players"
+href="/landslid/landslid-kvenna/u18-lid-kvenna/"
+href="/landslid/landslid-kvenna/u18-lid-kvenna/?banner-tab=fixtures"
+href="/landslid/landslid-kvenna/u18-lid-kvenna/?banner-tab=news"
+href="/landslid/landslid-kvenna/u18-lid-kvenna/?banner-tab=overview"
+href="/landslid/landslid-kvenna/u18-lid-kvenna/?banner-tab=players"
+href="/landslid/landslid-kvenna/u19-lid-kvenna/"
+href="/landslid/landslid-kvenna/u19-lid-kvenna/?banner-tab=fixtures"
+href="/landslid/landslid-kvenna/u19-lid-kvenna/?banner-tab=news"
+href="/landslid/landslid-kvenna/u19-lid-kvenna/?banner-tab=overview"
+href="/landslid/landslid-kvenna/u19-lid-kvenna/?banner-tab=players"
+href="/landslid/landslid-kvenna/u20-lid-kvenna/"
+href="/landslid/landslid-kvenna/u20-lid-kvenna/?banner-tab=fixtures"
+href="/landslid/landslid-kvenna/u20-lid-kvenna/?banner-tab=news"
+href="/landslid/landslid-kvenna/u20-lid-kvenna/?banner-tab=overview"
+href="/landslid/landslid-kvenna/u20-lid-kvenna/?banner-tab=players"
+href="/landslid/landslid-kvenna/u23-lid-kvenna/"
+href="/landslid/landslid-kvenna/u23-lid-kvenna/?banner-tab=fixtures"
+href="/landslid/landslid-kvenna/u23-lid-kvenna/?banner-tab=news"
+href="/landslid/landslid-kvenna/u23-lid-kvenna/?banner-tab=overview"
+href="/landslid/landslid-kvenna/u23-lid-kvenna/?banner-tab=players"
+href="/landslid/ymsar-upplysingar/"
+href="/landslid/ymsar-upplysingar/leikstoduaefingar-ksi-og-eimskips/"
+href="/landslid/ymsar-upplysingar/salfraedi-i-knattspyrnu/"
+href="/landslid/ymsar-upplysingar/tengilidur-vid-studningsmenn/"
+href="/landslid/ymsar-upplysingar/verkefni-yngri-landslida-2026/"
+href="/leikir-felaga/felagslid/"
+href="/leikir-felaga/landslid/"
+href="/leikir-og-urslit/felagslid/"
+href="/leikir-og-urslit/felagslid/leikur?id=7324104"
+href="/leikir-og-urslit/felagslid/leikur?id=7324118"
+href="/leikir-og-urslit/felagslid/leikur?id=7324125"
+href="/leikir-og-urslit/felagslid/leikur?id=8395589"
+href="/leikir-og-urslit/felagslid/leikur?id=8395607"
+href="/leikir-og-urslit/felagslid/leikur?id=8398743"
+href="/leikir-og-urslit/felagslid/leikur?id=8398744"
+href="/leikir-og-urslit/felagslid/leikur?id=8398745"
+href="/leikir-og-urslit/felagslid/leikur?id=8408158"
+href="/leikir-og-urslit/felagslid/leikur?id=8408159"
+href="/leikir-og-urslit/felagslid/leikur?id=8408160"
+href="/leikir-og-urslit/felagslid/leikur?id=8408161"
+href="/leikir-og-urslit/felagslid/leikur?id=8408162"
+== scripts
+src="/_astro/ClientRouter.astro_astro_type_script_index_0_lang._uGr_JH5.js"
+src="/_astro/Layout.astro_astro_type_script_index_0_lang.Ke2rzgvA.js"
+src="/_astro/page.Fg5MKtB-.js"
+https://cms.ksi.is//webapi/v1/search/
+== cms
+-- /api
+404 text/html; charset=utf-8
 <!doctype html>
-<html lang="is-IS">
+<html class="no-js" lang="en">
 <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-</head>
-<body>
-    KSI API
-</body>
+    <title>Page Not Found</title
+-- /api/
+404 
 
-
-</html>
-
-=== https://urslit.is/
-curl: (28) Connection timed out after 25001 milliseconds
-HTTP 000 ip= t=25.001087
-
+-- /swagger
+404 text/html; charset=utf-8
 <!doctype html>
-<html lang="is-IS">
+<html class="no-js" lang="en">
 <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
-</head>
-<body>
-    KSI API
-</body>
+    <title>Page Not Found</title
+-- /swagger/index.html
+404 
 
+-- /api/competitions
+404 
 
-</html>
+-- /api/tournaments
+404 
 
-=== https://www.urslit.is/
-curl: (28) Connection timed out after 25002 milliseconds
-HTTP 000 ip= t=25.002587
+-- /umbraco/api
+404 
 
-<!doctype html>
-<html lang="is-IS">
-<head>
-
-</head>
-<body>
-    KSI API
-</body>
-
-
-</html>
-
-82.221.64.217
-79.171.98.57
