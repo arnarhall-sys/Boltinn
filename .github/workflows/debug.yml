@@ -9,11 +9,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          exec > data/net-debug.txt 2>&1
+          set +e; exec > data/net-debug.txt 2>&1
           for u in https://www2.ksi.is/vefthjonustur/mot.asmx?WSDL http://www2.ksi.is/vefthjonustur/mot.asmx?WSDL https://www.ksi.is/ https://cms.ksi.is/ https://urslit.is/ https://www.urslit.is/; do
             echo "=== $u"; curl -sS -o /tmp/o -w "HTTP %{http_code} ip=%{remote_ip} t=%{time_total}\n" --max-time 25 -A "Mozilla/5.0" "$u" 2>&1; head -c 400 /tmp/o 2>/dev/null; echo
           done
           dig +short www2.ksi.is; dig +short urslit.is
       - run: |
           git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
-          git add data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
+          git add -f data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
