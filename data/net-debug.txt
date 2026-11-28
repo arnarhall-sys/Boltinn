@@ -1,151 +1,113 @@
--- competitions?season=2026
-2
-
--- competitions?search=Besta
-2
-
--- competitions?query=Besta%20deild
-2
-
-jq: error (at <stdin>:0): null (null) cannot be matched, as it is not a string
-BESTA ID=
--- competitions/ 200 application/json; charset=utf-8
-{"paginatedList":{"data":[{"id":183124,"name":"Pollamót KSÍ og Símans 1 - B lið A riðill","shortname":"Pollamót 1 - B lið A","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181259},{"id":183125,"name":"Pollamót KSÍ og Símans 1 - C lið A riðill","shortname":"Pollamót 1 - C lið A","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181254},{"id":183126,"name":"Gamla","shortname":"Gamla","gender":"Karlar","season":"2001","status":"Óvirkur","category":"Fullorðnir","competitionTypeId":181308},{"id":183127,"name":"Pollamót KSÍ og Símans 1 - D lið A riðill","shortname":"Pollamót 1 - D lið A","
--- competitions//matches 400 
-
--- competitions//standings 400 
-
--- competitions//table 400 
-
--- competitions//teams 400 
-
--- competitions//statistics 400 
-
--- competitions//topscorers 400 
-
--- standings/ 404 text/html; charset=utf-8
-<!doctype html>
-<html class="no-js" lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
-    <title>Page Not Found</title>
-
-    <link rel="stylesheet" href="/umbraco/website/nonodes.css" />
-    <style type="text/css">
-        body {
-            color:initial;
-        }
-
-        section {
-            background: none;
-        }
-
-        section a, section a:focus, section a:visited {
-            color:initial;
-            border-color:currentColor;
-        }
-    </style>
-</head>
-<body>
-
-    <secti
--- matches?competitionId= 200 application/json; charset=utf-8
-{"paginatedList":{"data":[{"id":6748294,"description":"Selfoss U16 Karlar - Afturelding U16 Karlar 0:1","number":3,"date":"2025-11-28T16:00:00","competition":{"id":6746687,"name":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","shortname":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","gender":"Karlar","season":"2025","status":"Virkt","category":"U-16","competitionTypeId":6985911},"homeTeam":{"name":"Selfoss U16 Karlar","teamId":4699,"logo":"https://comet.ksi.is/resources/images/noImageAvailable.png","club":{"id":2043,"name":"Selfoss","address":"","phoneNumber":null,"zip":"","logo":"https://comet.ksi.is/file?id=06beb216-886f-4bd7-bc76-9d98ada66e58"}},"awayTeam":{"name":"Af
--- matches?competition= 200 application/json; charset=utf-8
-{"paginatedList":{"data":[{"id":6748294,"description":"Selfoss U16 Karlar - Afturelding U16 Karlar 0:1","number":3,"date":"2025-11-28T16:00:00","competition":{"id":6746687,"name":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","shortname":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","gender":"Karlar","season":"2025","status":"Virkt","category":"U-16","competitionTypeId":6985911},"homeTeam":{"name":"Selfoss U16 Karlar","teamId":4699,"logo":"https://comet.ksi.is/resources/images/noImageAvailable.png","club":{"id":2043,"name":"Selfoss","address":"","phoneNumber":null,"zip":"","logo":"https://comet.ksi.is/file?id=06beb216-886f-4bd7-bc76-9d98ada66e58"}},"awayTeam":{"name":"Af
--- matches?date=2026-09-20 200 application/json; charset=utf-8
-{"paginatedList":{"data":[{"id":6748294,"description":"Selfoss U16 Karlar - Afturelding U16 Karlar 0:1","number":3,"date":"2025-11-28T16:00:00","competition":{"id":6746687,"name":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","shortname":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","gender":"Karlar","season":"2025","status":"Virkt","category":"U-16","competitionTypeId":6985911},"homeTeam":{"name":"Selfoss U16 Karlar","teamId":4699,"logo":"https://comet.ksi.is/resources/images/noImageAvailable.png","club":{"id":2043,"name":"Selfoss","address":"","phoneNumber":null,"zip":"","logo":"https://comet.ksi.is/file?id=06beb216-886f-4bd7-bc76-9d98ada66e58"}},"awayTeam":{"name":"Af
--- matches?from=2026-09-20&to=2026-09-21 200 application/json; charset=utf-8
-{"paginatedList":{"data":[{"id":6748294,"description":"Selfoss U16 Karlar - Afturelding U16 Karlar 0:1","number":3,"date":"2025-11-28T16:00:00","competition":{"id":6746687,"name":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","shortname":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","gender":"Karlar","season":"2025","status":"Virkt","category":"U-16","competitionTypeId":6985911},"homeTeam":{"name":"Selfoss U16 Karlar","teamId":4699,"logo":"https://comet.ksi.is/resources/images/noImageAvailable.png","club":{"id":2043,"name":"Selfoss","address":"","phoneNumber":null,"zip":"","logo":"https://comet.ksi.is/file?id=06beb216-886f-4bd7-bc76-9d98ada66e58"}},"awayTeam":{"name":"Af
--- matches 200 application/json; charset=utf-8
-{"paginatedList":{"data":[{"id":6748294,"description":"Selfoss U16 Karlar - Afturelding U16 Karlar 0:1","number":3,"date":"2025-11-28T16:00:00","competition":{"id":6746687,"name":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","shortname":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","gender":"Karlar","season":"2025","status":"Virkt","category":"U-16","competitionTypeId":6985911},"homeTeam":{"name":"Selfoss U16 Karlar","teamId":4699,"logo":"https://comet.ksi.is/resources/images/noImageAvailable.png","club":{"id":2043,"name":"Selfoss","address":"","phoneNumber":null,"zip":"","logo":"https://comet.ksi.is/file?id=06beb216-886f-4bd7-bc76-9d98ada66e58"}},"awayTeam":{"name":"Af
--- suspensions 404 text/html; charset=utf-8
-<!doctype html>
-<html class="no-js" lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
-    <title>Page Not Found</title>
-
-    <link rel="stylesheet" href="/umbraco/website/nonodes.css" />
-    <style type="text/css">
-        body {
-            color:initial;
-        }
-
-        section {
-            background: none;
-        }
-
-        section a, section a:focus, section a:visited {
-            color:initial;
-            border-color:currentColor;
-        }
-    </style>
-</head>
-<body>
-
-    <secti
--- players/90073 404 text/html; charset=utf-8
-<!doctype html>
-<html class="no-js" lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
-    <title>Page Not Found</title>
-
-    <link rel="stylesheet" href="/umbraco/website/nonodes.css" />
-    <style type="text/css">
-        body {
-            color:initial;
-        }
-
-        section {
-            background: none;
-        }
-
-        section a, section a:focus, section a:visited {
-            color:initial;
-            border-color:currentColor;
-        }
-    </style>
-</head>
-<body>
-
-    <secti
--- teams/5384 404 text/html; charset=utf-8
-<!doctype html>
-<html class="no-js" lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-
-    <title>Page Not Found</title>
-
-    <link rel="stylesheet" href="/umbraco/website/nonodes.css" />
-    <style type="text/css">
-        body {
-            color:initial;
-        }
-
-        section {
-            background: none;
-        }
-
-        section a, section a:focus, section a:visited {
-            color:initial;
-            border-color:currentColor;
-        }
-    </style>
-</head>
-<body>
-
-    <secti
+-- raw season=2026
+{"paginatedList":{"data":[{"id":183124,"name":"Pollamót KSÍ og Símans 1 - B lið A riðill","shortname":"Pollamót 1 - B lið A","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181259},{"id":183125,"name":"Pollamót KSÍ og Símans 1 - C lið A riðill","shortname":"Pollamót 1 - C lið A","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181254},{"id":183126,"name":"Gamla","shortname":"Gamla","gender":"Karlar","season":"2001","status":"Óvirkur","category":"Fullorðnir","competitionTypeId":181308},{"id":183127,"name":"Pollamót KSÍ og Símans 1 - D lið A riðill","shortname":"Pollamót 1 - D lið A","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181249},{"id":183128,"name":"Pollamót KSÍ og Símans 1 - A lið B riðill","shortname":"Pollamót 1 - A lið B","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181265},{"id":183129,"name":"Pollamót KSÍ og Símans 1 - B lið B riðill","shortname":"Pollamót 1 - B lið B","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181259},{"id":183130,"name":"Pollamót KSÍ og Símans 1 - C lið B riðill","shortname":"Pollamót 1 - C lið B","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181254},{"id":183131,"name":"Pollamót KSÍ og Símans 1 - D lið B riðill","shortname":"P
+-- raw search
+{"paginatedList":{"data":[{"id":183124,"name":"Pollamót KSÍ og Símans 1 - B lið A riðill","shortname":"Pollamót 1 - B lið A","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181259},{"id":183125,"name":"Pollamót KSÍ og Símans 1 - C lið A riðill","shortname":"Pollamót 1 - C lið A","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181254},{"id":183126,"name":"Gamla","shortname":"Gamla","gender":"Karlar","season":"2001","status":"Óvirkur","category":"Fullorðnir","competitionTypeId":181308},{"id":183127,"name":"Pollamót KSÍ og Símans 1 - D lið A riðill","shortname":"Pollamót 1 - D lið A","gender":"Karlar","season":"2001","status":"Óvirkur","category":"U-10","competitionTypeId":181249},{
+{"currentPage":1,"pageSize":1000,"n":1000}
+{"currentPage":2,"pageSize":1000,"n":1000}
+-- pageSize honored? find Besta via sorting
+{"id":8067275,"name":"Íslandsmót KSÍ 4. flokkur karla 2026 - D lið - Úrslitakeppni","season":"2026"}
+{"id":8479507,"name":"Lengjubikar kvenna 2027 - C deild Úrslit","season":"2027"}
+-- matches paging
+{"currentPage":0,"pageSize":25,"totalCount":10657,"totalPages":427}
+{"id":6748294,"description":"Selfoss U16 Karlar - Afturelding U16 Karlar 0:1","number":3,"date":"2025-11-28T16:00:00","competition":{"id":6746687,"name":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","shortname":"Faxaflóamót 3. flokkur karla 2025 - A lið B riðill","gender":"Karlar","season":"2025","status":"Virkt","category":"U-16","competitionTypeId":6985911},"homeTeamResult":{"currentGoals":0,"goalsAfterRegularTime":0,"goalsAfterHalfTime":0,"goalsAfterExtraTime":0,"goalsAfterPenalties":0,"isPenaltyWin":false,"totalGoals":0},"awayTeamResult":{"currentGoals":0,"goalsAfterRegularTime":1,"goalsAfterHalfTime":1,"goalsAfterExtraTime":0,"goalsAfterPenalties":0,"isPenaltyWin":false,"totalGoals":1},"liveStatus":4,"awayTeamRedCards":0,"homeTeamRedCards":0,"facility":"JÁVERK-völlurinn","matchDay":0,"matchOrderNumber":0,"round":"2","roundOrder":2,"matchDayDesc":null,"status":null,"statusDescription":null,"resultSupplement":null,"minute":0,"currentMinute":"FT","resultString":null,"currentMatchPhase":null,"attendance":0,"ageCategory":"U-16","teamType":"Félag","matchStatus":"SPILAÐUR"}
+-- site mot pages
+href="/felagslid/adildarfelog/opin-mot-felaga/"
+href="/oll-mot/"
+href="/oll-mot/mot/lid?id=5392&amp;competitionId=8396624"
+href="/oll-mot/mot/lid?id=5738&amp;competitionId=8399422"
+href="/oll-mot/mot/lid?id=5739&amp;competitionId=8399422"
+href="/oll-mot/mot/lid?id=6146&amp;competitionId=8396624"
+href="/oll-mot/mot/lid?id=6291&amp;competitionId=8399422"
+href="/oll-mot/mot/lid?id=6352&amp;competitionId=8399422"
+href="/oll-mot/mot/lid?id=7339&amp;competitionId=8405803"
+href="/oll-mot/mot/lid?id=7341&amp;competitionId=8402445"
+href="/oll-mot/mot/lid?id=7342&amp;competitionId=8402135"
+href="/oll-mot/mot/lid?id=7342&amp;competitionId=8405439"
+href="/oll-mot/mot/lid?id=7345&amp;competitionId=8408904"
+href="/oll-mot/mot/lid?id=7349&amp;competitionId=8406804"
+href="/oll-mot/mot/lid?id=7350&amp;competitionId=8398843"
+href="/oll-mot/mot/lid?id=7352&amp;competitionId=8402135"
+href="/oll-mot/mot/lid?id=7353&amp;competitionId=8414040"
+href="/oll-mot/mot/lid?id=7353&amp;competitionId=8414313"
+href="/oll-mot/mot/lid?id=7354&amp;competitionId=8413314"
+href="/oll-mot/mot/lid?id=7354&amp;competitionId=8414040"
+href="/oll-mot/mot/lid?id=7354&amp;competitionId=8414313"
+href="/oll-mot/mot/lid?id=7357&amp;competitionId=8413314"
+href="/oll-mot/mot/lid?id=7357&amp;competitionId=8414040"
+href="/oll-mot/mot/lid?id=7357&amp;competitionId=8414313"
+href="/oll-mot/mot/lid?id=7357&amp;competitionId=8416752"
+href="/oll-mot/mot/lid?id=7358&amp;competitionId=8413767"
+href="/oll-mot/mot/lid?id=7358&amp;competitionId=8414040"
+href="/oll-mot/mot/lid?id=7359&amp;competitionId=8409295"
+href="/oll-mot/mot/lid?id=7361&amp;competitionId=8402135"
+href="/oll-mot/mot/lid?id=7361&amp;competitionId=8402906"
+href="/oll-mot/mot/lid?id=7361&amp;competitionId=8405439"
+href="/oll-mot/mot/lid?id=7361&amp;competitionId=8406186"
+href="/oll-mot/mot/lid?id=7367&amp;competitionId=8401711"
+href="/oll-mot/mot/lid?id=7367&amp;competitionId=8402906"
+href="/oll-mot/mot/lid?id=7367&amp;competitionId=8405439"
+href="/oll-mot/mot/lid?id=7367&amp;competitionId=8406186"
+href="/oll-mot/mot/lid?id=7369&amp;competitionId=8401865"
+href="/oll-mot/mot/lid?id=7369&amp;competitionId=8402291"
+href="/oll-mot/mot/lid?id=7369&amp;competitionId=8402636"
+href="/oll-mot/mot/lid?id=7373&amp;competitionId=8401577"
+href="/"
+href="/_astro/Metadata.CnEEZVe1.css"
+href="/_astro/Templates.C-Lwz-Ft.css"
+href="/_astro/deliveryApi.Ce-WP0pt.css"
+href="/favicon/apple-touch-icon.png"
+href="/favicon/favicon-96x96.png"
+href="/favicon/favicon.ico"
+href="/favicon/favicon.svg"
+href="/favicon/site.webmanifest"
+href="/felagslid/"
+href="/felagslid/adildarfelog/"
+href="/felagslid/adildarfelog/opin-mot-felaga/"
+href="/felagslid/annad-efni/"
+href="/felagslid/domaramal/"
+href="/felagslid/felagaskipti-og-samningar/"
+href="/felagslid/felagaskipti-og-samningar/felagaskipti/"
+href="/felagslid/felagaskipti-og-samningar/leikmannasamningar/"
+href="/felagslid/knattspyrnuvellir/"
+href="/felagslid/leyfiskerfi/"
+href="/felagslid/virk-leikbonn/"
+href="/leikir-felaga/felagslid/"
+href="/leikir-og-urslit/felagslid/"
+href="/leikmenn/leikmadur?id=15289"
+href="/leikmenn/leikmadur?id=24204"
+href="/leikmenn/leikmadur?id=28279"
+href="/leikmenn/leikmadur?id=33158"
+href="/leikmenn/leikmadur?id=35855"
+href="/leikmenn/leikmadur?id=35863"
+href="/leikmenn/leikmadur?id=40950"
+href="/leikmenn/leikmadur?id=45252"
+href="/leikmenn/leikmadur?id=50067"
+href="/leikmenn/leikmadur?id=52625"
+href="/leikmenn/leikmadur?id=59713"
+href="/leikmenn/leikmadur?id=66208"
+href="/leikmenn/leikmadur?id=79742"
+href="/leikmenn/leikmadur?id=84503"
+href="/leikmenn/leikmadur?id=85112"
+href="/leikmenn/leikmadur?id=85595"
+href="/leikmenn/leikmadur?id=87298"
+href="/leikmenn/leikmadur?id=87299"
+href="/leikmenn/leikmadur?id=87407"
+href="/leikmenn/leikmadur?id=87885"
+href="/leikmenn/leikmadur?id=88348"
+href="/leikmenn/leikmadur?id=89977"
+href="/leikmenn/leikmadur?id=90070"
+href="/leikmenn/leikmadur?id=90073"
+href="/leikmenn/leikmadur?id=9745"
+href="/leit/?focusTabs=false"
+href="/leit?query="
+href="/oll-mot/"
+href="/oll-mot/mot/lid?id=5384&amp;competitionId=8398797"
+href="/oll-mot/mot/lid?id=8015&amp;competitionId=8398797"
+href="/oll-mot/mot?id=8398797"
+href="/um-ksi/"
+href="/um-ksi/agamal/"
+href="/um-ksi/agamal/domasafn/"
+href="/um-ksi/agamal/eydublod-tengd-agamalum/"
+href="/um-ksi/arsthing-ksi-2026/arsskyrsla-2025/"
+href="/um-ksi/arsthing-ksi-2026/dagskra/"
+href="/um-ksi/arsthing-ksi-2026/fyrirkomulag-things/"
