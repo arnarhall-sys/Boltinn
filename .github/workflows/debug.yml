@@ -10,10 +10,12 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set +e; exec > data/net-debug.txt 2>&1
-          for u in https://www2.ksi.is/vefthjonustur/mot.asmx?WSDL http://www2.ksi.is/vefthjonustur/mot.asmx?WSDL https://www.ksi.is/ https://cms.ksi.is/ https://urslit.is/ https://www.urslit.is/; do
-            echo "=== $u"; curl -sS -o /tmp/o -w "HTTP %{http_code} ip=%{remote_ip} t=%{time_total}\n" --max-time 25 -A "Mozilla/5.0" "$u" 2>&1; head -c 400 /tmp/o 2>/dev/null; echo
-          done
-          dig +short www2.ksi.is; dig +short urslit.is
+          curl -sL -A "Mozilla/5.0" https://www.ksi.is/ -o /tmp/home.html
+          echo "== api strings"; grep -oE 'https?://[a-z0-9.-]*ksi[a-z0-9.-]*/[^"'"'"' <>)]*' /tmp/home.html | sort -u | head -60
+          echo "== hrefs"; grep -oE 'href="/[^"]*"' /tmp/home.html | sort -u | head -120
+          echo "== scripts"; grep -oE 'src="/_astro/[^"]*"' /tmp/home.html | sort -u | head
+          for s in $(grep -oE '/_astro/[^"]*\.js' /tmp/home.html | sort -u | head -15); do curl -s "https://www.ksi.is$s" | grep -oE '(https?:)?//[a-z0-9.-]+/[a-zA-Z0-9/_.-]*(api|Api|API)[a-zA-Z0-9/_.?=&-]*' | sort -u | head -10; done
+          echo "== cms"; for p in /api /api/ /swagger /swagger/index.html /api/competitions /api/tournaments /umbraco/api; do echo "-- $p"; curl -s -o /tmp/c -w "%{http_code} %{content_type}\n" "https://cms.ksi.is$p"; head -c 300 /tmp/c; echo; done
       - run: |
           git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
           git add -f data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
