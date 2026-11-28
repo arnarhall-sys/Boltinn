@@ -1,0 +1,14 @@
+name: Greining stjórar
+on:
+  push:
+    paths: ['.github/workflows/debug.yml']
+permissions: { contents: write }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/mgr_test.py > data/net-debug.txt 2>&1 || true
+      - run: |
+          git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
+          git add -f data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
