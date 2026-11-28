@@ -54,6 +54,22 @@ for my $club (@clubs) {
   }
 }
 
+# Greining ef ekkert fannst
+if (!%mots) {
+  open(my $dbg, '>:utf8', "$dir/ksi-debug.txt");
+  my $ff = "<tns:DagsFra>$from</tns:DagsFra><tns:DagsTil>$to</tns:DagsTil>";
+  for my $t (['Flokkur','<tns:Flokkur />'],
+             ['FelogLeikir', "<tns:FelogLeikir><tns:FelagNumer>200</tns:FelagNumer><tns:VollurNumer>0</tns:VollurNumer><tns:FlokkurNumer>1</tns:FlokkurNumer><tns:Kyn>1</tns:Kyn>$ff</tns:FelogLeikir>"],
+             ['FelogLeikir', "<tns:FelogLeikir><tns:FelagNumer>200</tns:FelagNumer><tns:FlokkurNumer>1</tns:FlokkurNumer>$ff</tns:FelogLeikir>"],
+             ['FelogLeikir', "<tns:FelogLeikir><tns:FelagNumer>200</tns:FelagNumer><tns:VollurNumer></tns:VollurNumer><tns:FlokkurNumer>1</tns:FlokkurNumer><tns:Kyn></tns:Kyn>$ff</tns:FelogLeikir>"],
+             ['MotAflog', '<tns:MotAflog><tns:FlokkurNumer>1</tns:FlokkurNumer></tns:MotAflog>']) {
+    my $r = soap($t->[0], $t->[1]);
+    print $dbg "=== $t->[0] $t->[1]\n", substr($r, 0, 3000), "\n\n";
+  }
+  my $raw = `curl -s -i --max-time 20 '$URL?WSDL' | head -c 1500`; utf8::decode($raw);
+  print $dbg "=== WSDL\n$raw\n"; close $dbg;
+}
+
 # 2) Fyrir hverja keppni: nýjasta tímabilið
 my %out = (updated => strftime('%d.%m.%Y %H:%M', localtime), comps => {}, matches => [], events => {}, players => {}, discovered => [ map { { nr => $_+0, name => $mots{$_}{name} } } sort keys %mots ]);
 my $today = strftime('%Y-%m-%d', localtime);
