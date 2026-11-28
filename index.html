@@ -346,6 +346,7 @@ function renderDeildir(){
   const groups={};LEAGUES.forEach(l=>(groups[l.g]??=[]).push(l));
   const draw=()=>{view.innerHTML=Object.entries(groups).map(([g,ls])=>`<div class="grp gh">${flagSvg(g)}${esc(g)}</div><div class="lgrid">${ls.map(l=>`<button class="lcard" data-league="${esc(l.id)}">${lgBadge(l,44)}<span class="ln">${esc(l.n)}</span><span class="lt">${l.cup?'Bikar':'Deild'}${tvFor(l.id)?' · 📺':''}</span></button>`).join('')}</div>`).join('')
   +`<div class="grp">Sjónvarpsstöðvar fyrir</div><div class="chips">${Object.entries(TVC).map(([k,v])=>`<button class="chip ${k===tvCountry?'on':''}" data-tvc="${k}">${v}</button>`).join('')}</div><p class="note" style="margin-top:-6px">Sýnir hvar leikirnir eru í sjónvarpi í því landi. Byggt á sýningarrétti tímabilsins 2026/27 og gildir fyrir keppnina í heild, ekki hvern leik.</p>`
+  +`<button class="cta" style="background:var(--card);color:var(--ink);border:1px solid var(--line)" id="statsbtn">📊 Notkun appsins</button>`
   +`<div class="grp">Sýna á leikjaskjá</div><section class="lg">${ESPN_LG.map(l=>`<label class="row"><input type="checkbox" data-hide="${esc(l.id)}" ${hiddenLg.includes(l.id)?'':'checked'} style="width:20px;height:20px;accent-color:var(--acc)"> ${esc(l.n)}<span class="sub" style="margin-left:auto">${esc(l.g)}</span></label>`).join('')}</section>`;
   };
   draw();stamp();fetchLgLogos().then(ch=>{if(ch&&tab==='deildir')draw()});
@@ -387,6 +388,47 @@ function tvChips(lg,small){const t=tvFor(lg);if(!t)return'';
     const inner=`<b>${esc(name)}</b>${note?` <small>${esc(note)}</small>`:''}`;
     return c[0]?`<a class="tvch${small?' s':''}" href="${esc(c[0])}" target="_blank" rel="noopener" style="--c:${c[1]}" onclick="event.stopPropagation()">${inner}</a>`:`<span class="tvch${small?' s':''}" style="--c:${c[1]}">${inner}</span>`}).join('')}
 const tvLine=lg=>tvFor(lg)?`<div class="tvl">📺 ${tvChips(lg)}<small>${esc(TVC[tvCountry])}</small></div>`:'';
+
+// ---------- Notkunarmæling (nafnlaus, engar vafrakökur, engar persónuupplýsingar) ----------
+// Telur bara fjölda: heimsóknir, tæki á dag/viku og hversu oft eiginleikar eru notaðir. Teljari: abacus.jasoncameron.dev
+const STATS_NS='boltinn-arnarhall';const STATS_ON=/github\.io$/.test(location.hostname);
+const dkey=(d=new Date())=>d.toISOString().slice(0,10).replace(/-/g,'');
+const wkey=(d=new Date())=>{const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));const dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);const y=t.getUTCFullYear();return y+'w'+String(Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,'0')};
+const mkey=(d=new Date())=>d.toISOString().slice(0,7).replace('-','');
+function hit(key){if(!STATS_ON)return;try{fetch(`https://abacus.jasoncameron.dev/hit/${STATS_NS}/${key}`,{mode:'cors',keepalive:true}).catch(()=>{})}catch(e){}}
+function track(ev){hit('ev-'+ev);hit('ev-'+ev+'-'+mkey())}
+window.track=track;
+document.addEventListener('click',e=>{if(e.target.closest('#statsbtn'))openStats()});
+if(location.hash==='#notkun')setTimeout(()=>openStats(),300);
+(function startStats(){
+  try{if(sessionStorage.getItem('bn-sess'))return;sessionStorage.setItem('bn-sess','1')}catch(e){}
+  hit('visits-'+dkey());hit('visits-total');
+  const seen=store.get('seen',{});
+  if(seen.d!==dkey()){hit('users-'+dkey());seen.d=dkey()}
+  if(seen.w!==wkey()){hit('users-'+wkey());seen.w=wkey()}
+  if(seen.m!==mkey()){hit('users-'+mkey());seen.m=mkey()}
+  if(!seen.first){hit('devices-total');seen.first=dkey();if(/Android/i.test(navigator.userAgent))hit('os-android');else if(/iPhone|iPad/i.test(navigator.userAgent))hit('os-ios');else hit('os-desktop')}
+  if(!seen.pwa&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){hit('installed');seen.pwa=1}
+  store.set('seen',seen);
+})();
+async function getCount(key){try{const r=await fetch(`https://abacus.jasoncameron.dev/get/${STATS_NS}/${key}`);if(!r.ok)return 0;const j=await r.json();return +j.value||0}catch(e){return 0}}
+const EVN={match:'Leikir opnaðir',team:'Liðssíður opnaðar',tts:'Upplestur notaður',search:'Leitir',fav:'Lið valin í Mín lið',yt:'YouTube-samantektir',isl:'Íslenskir leikir opnaðir',league:'Deildir opnaðar'};
+function openStats(){
+  openSheet('Notkun appsins',async()=>{
+    const days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return d});
+    const [du,dv,tot,dev,w0,w1,m0,an,io,de,inst,...evs]=await Promise.all([
+      Promise.all(days.map(d=>getCount('users-'+dkey(d)))),Promise.all(days.map(d=>getCount('visits-'+dkey(d)))),
+      getCount('visits-total'),getCount('devices-total'),getCount('users-'+wkey()),getCount('users-'+wkey(new Date(Date.now()-7*864e5))),getCount('users-'+mkey()),
+      getCount('os-android'),getCount('os-ios'),getCount('os-desktop'),getCount('installed'),...Object.keys(EVN).map(k=>getCount('ev-'+k))]);
+    const mx=Math.max(1,...dv);
+    sbody.innerHTML=`<div class="lgrid" style="margin-bottom:6px">${[[w0,'Notendur þessa viku'],[m0,'Notendur í mánuðinum'],[dev,'Tæki alls'],[tot,'Heimsóknir alls']].map(([v,l])=>`<div class="lcard" style="min-height:0"><span class="num" style="font-size:34px;line-height:1">${esc(v)}</span><span class="lt">${l}</span></div>`).join('')}</div>
+    <p class="note">Í síðustu viku: ${esc(w1)} notendur. ${inst?`${esc(inst)} hafa sett appið á heimaskjáinn.`:''}</p>
+    <div class="grp">Síðustu 14 dagar (notendur / heimsóknir)</div><section class="lg" style="padding:8px 0">${days.map((d,i)=>`<div class="bar" style="grid-template-columns:76px minmax(0,1fr) 64px"><div class="v" style="text-align:left;font-weight:500;color:var(--mute);font-size:12.5px">${esc(dlabel(d))}</div><div class="tr"><i style="width:${du[i]/mx*100}%"></i><i style="width:${(dv[i]-du[i])/mx*100}%;background:color-mix(in srgb,var(--acc) 35%,transparent)"></i></div><div class="v" style="font-size:13px">${esc(du[i])} / ${esc(dv[i])}</div></div>`).join('')}</section>
+    <div class="grp">Hvað er notað (alls)</div><section class="lg">${Object.entries(EVN).map(([k,l],i)=>`<div class="row"><div>${l}</div><b class="num" style="margin-left:auto;font-size:20px">${esc(evs[i])}</b></div>`).join('')}</section>
+    <div class="grp">Tæki</div><section class="lg"><div class="row"><div>Android</div><b style="margin-left:auto">${esc(an)}</b></div><div class="row"><div>iPhone / iPad</div><b style="margin-left:auto">${esc(io)}</b></div><div class="row"><div>Tölvur</div><b style="margin-left:auto">${esc(de)}</b></div></section>
+    <p class="note">Talið nafnlaust: engar vafrakökur, engin nöfn, IP-tölur eða staðsetning eru vistuð. Hvert tæki er talið einu sinni á dag, viku og mánuð. Mælingin hófst 28. nóv. 2026.</p>`;
+  });
+}
 // ---------- Mín lið ----------
 const PICK_LG=['eng.1','eng.2','ita.1','esp.1','ger.1','fra.1','isl.1','isl.w1','isl.2','isl.w2','uefa.nations'];
 const teamCache={};
@@ -405,7 +447,7 @@ async function teamsOf(lg){
   out.sort((a,b)=>a.name.localeCompare(b.name,'is'));if(out.length)teamCache[lg]=out;return out;
 }
 function isFav(id){return favs.some(f=>f.id===id)}
-function toggleFav(t){if(isFav(t.id))favs=favs.filter(f=>f.id!==t.id);else favs.push({id:t.id,lg:t.lg,name:t.name,logo:t.logo,isl:!!t.isl});store.set('favs',favs)}
+function toggleFav(t){if(isFav(t.id))favs=favs.filter(f=>f.id!==t.id);else track('fav'),favs.push({id:t.id,lg:t.lg,name:t.name,logo:t.logo,isl:!!t.isl});store.set('favs',favs)}
 function openPicker(){
   let lg='eng.1',q='';store.set('onboarded',1);
   openSheet('Veldu liðin þín',async()=>{
@@ -486,6 +528,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-team]');if(t){const lg=t.dataset.lg||t.closest('[data-lgctx]')?.dataset.lgctx;if(lg)openTeam(t.dataset.team,lg)}
 });
 function openLeague(id){
+  track('league');
   const L=LEAGUES.find(l=>l.id===id);
   if(L.isl)return openSheet(L.n,async()=>islLeague(L));
   let sub=L.cup?'leikir':'tafla';
@@ -539,6 +582,7 @@ async function islLeague(L){
   draw();
 }
 function openIslMatch(id){
+  track('isl');
   openSheet('Leikur',async()=>{
     const isl=await loadIsl();const m=(isl?.matches||[]).find(x=>String(x.id)===String(id));if(!m){sbody.innerHTML='<div class="err">Leikur fannst ekki.</div>';return}
     $('#sttl').textContent=`${m.home} – ${m.away}`;
@@ -586,6 +630,7 @@ const compTag=e=>{const L=LEAGUES.find(l=>l.id===e._lg);const d=new Date(e.date)
 // ---------- Leit að liði ----------
 const SEARCH_LG=['eng.1','eng.2','eng.3','eng.4','ita.1','esp.1','ger.1','fra.1','isl.1','isl.w1','isl.2','isl.w2','uefa.nations'];
 function openSearch(){
+  track('search');
   let q='';
   openSheet('Leita að liði',async()=>{
     sbody.innerHTML=`<input class="pk-s" id="sq" type="search" placeholder="T.d. Blackburn, Inter, KR…" autocomplete="off" autofocus><div id="sres"><p class="note">Leitað er í öllum deildum appsins.</p></div>`;
@@ -599,6 +644,7 @@ function openSearch(){
   });
 }
 function openTeam(id,lg){
+  track('team');
   let sub='yfirlit';
   openSheet('Lið',async()=>{
     const [j,info,allEv]=await Promise.all([get(API+lg+'/teams/'+id+'/schedule',300000),get(API+lg+'/teams/'+id,3600000).catch(()=>null),teamAllEvents(id,lg)]);
@@ -644,6 +690,7 @@ function openTeam(id,lg){
   });
 }
 function openIslTeam(name,lg){
+  track('team');
   openSheet(name,async()=>{
     const isl=await loadIsl();const ms=(isl?.matches||[]).filter(m=>m.home===name||m.away===name).sort((a,b)=>idate(a)-idate(b));
     const next=ms.filter(m=>m.hs==null),past=ms.filter(m=>m.hs!=null).slice(-10).reverse();
@@ -658,6 +705,7 @@ function openIslTeam(name,lg){
 }
 // ---------- Leikur ----------
 function openMatch(id,lg){
+  track('match');
   let sub=null,token=Symbol();window._mTok=token;if(TTS.on&&TTS.tok!==token)stopTTS();
   openSheet('Leikur',async()=>{
     let j=await get(API+lg+'/summary?event='+id,20000);
@@ -703,7 +751,7 @@ function openMatch(id,lg){
       sbody.querySelectorAll('[data-msub]').forEach(b=>b.onclick=()=>{sub=b.dataset.msub;draw()});
       if(sub==='lid')renderLineups(j,H,A,lg,comp,s,()=>sub==='lid'&&window._mTok===token);
       const tb=$('#ttsbtn');if(tb)tb.onclick=()=>{if(TTS.on){stopTTS();draw();return}
-        TTS.on=true;speechSynthesis.cancel();say(matchSummaryText(j,H,A,s));
+        TTS.on=true;track('tts');speechSynthesis.cancel();say(matchSummaryText(j,H,A,s));
         const C=(j.commentary||[]);TTS.last=C.reduce((m,c)=>Math.max(m,c.sequence??0),-1);TTS.tok=token;draw()};
       if(TTS.on&&TTS.tok===token){const C=(j.commentary||[]).filter(c=>(c.sequence??0)>TTS.last).sort((a,b)=>a.sequence-b.sequence);if(C.length){TTS.last=C[C.length-1].sequence;say(C.map(cText))}}
     };
@@ -773,7 +821,7 @@ function matchSummaryText(j,H,A,s){
 }
 function ttsBar(){if(!window.speechSynthesis)return'<p class="note">Upplestur er ekki studdur í þessum vafra.</p>';
   return `<div class="ttsbar"><button class="ttsb ${TTS.on?'on':''}" id="ttsbtn">${TTS.on?'⏹ Hætta upplestri':'🔊 Lesa leikinn upp'}</button>${TTS.on?`<span class="sub">${TTS.lang==='is'?'Íslensk rödd':'Ensk rödd (engin íslensk rödd í tækinu)'} · nýjar færslur lesnar jafnóðum</span>`:''}</div>`}
-function highlightsBtn(home,away,date,extra){const q=`${home} ${away} ${extra||'highlights'} ${date.getFullYear()}`;return `<a class="ytb" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener"><span>▶</span> Samantekt og mörk á YouTube</a>`}
+function highlightsBtn(home,away,date,extra){const q=`${home} ${away} ${extra||'highlights'} ${date.getFullYear()}`;return `<a class="ytb" onclick="track('yt')" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener"><span>▶</span> Samantekt og mörk á YouTube</a>`}
 
 // ---------- Skiptingar ----------
 function subsMap(j){
