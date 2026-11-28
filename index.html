@@ -605,6 +605,7 @@ async function teamManager(name,langs){
     try{
       const s=await get(`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(name+(lang==='is'?' knattspyrnufélag':' football club'))}&srlimit=1&format=json&origin=*`,86400000);
       const t=s.query?.search?.[0]?.title;if(!t)continue;
+      const w0=norm(name).split(' ').find(x=>x.length>2)||norm(name);if(!norm(t).includes(w0))continue;
       const pp=await get(`https://${lang}.wikipedia.org/w/api.php?action=query&prop=pageprops&ppprop=wikibase_item&titles=${encodeURIComponent(t)}&format=json&origin=*`,86400000);
       const qid=Object.values(pp.query?.pages||{})[0]?.pageprops?.wikibase_item;if(!qid)continue;
       const e=await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=claims&format=json&origin=*`,43200000);
