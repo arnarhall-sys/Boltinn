@@ -141,6 +141,11 @@ for m in near:
     if ev: out['events'][m['id']] = ev
 
 out['calls'] = calls
+from collections import Counter
+cn = Counter(((m.get('competition') or {}).get('name') or '') for m in matches)
+out['compnames'] = sorted([[n, c] for n, c in cn.items() if re.search(r'best|lengj|mjólk|bikar|deild|úrval', n, re.I) and not re.search(r'flokk|U-?1|yngri', n, re.I)])[:200]
+dates = sorted((m.get('date') or '') for m in matches)
+out['range'] = [dates[0] if dates else None, dates[-1] if dates else None, len(matches)]
 js = json.dumps(out, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
 open(f'{OUT}/isl.js', 'w', encoding='utf-8').write(f'window.ISL_DATA={js};\n')
 print('köll', calls, 'keppnir', list(out['comps']), file=sys.stderr)
