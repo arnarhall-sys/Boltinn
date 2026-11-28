@@ -154,7 +154,7 @@ tr.fav td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .lcard{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:14px;border-radius:16px;background:var(--card);border:1px solid var(--line);text-align:left;min-height:118px;transition:transform .12s}
 .lcard:active{transform:scale(.97)}.lcard .ln{font-weight:600;font-size:15px;line-height:1.25}.lcard .lt{font-size:12px;color:var(--mute);margin-top:auto}
 .lgb{display:grid;place-items:center;border-radius:12px;background:#fff;flex:none;overflow:hidden;box-shadow:0 1px 3px #0002}
-.lgb img{width:82%;height:82%;object-fit:contain}.lgb.ini{font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px}.lgb.x{background:var(--card2)}
+.lgb img{width:82%;height:82%;object-fit:contain}.lgb.k img{width:100%;height:100%;object-fit:cover;transform:scale(1.12)}.lgb.ini{font:700 15px/1 "Barlow Condensed",sans-serif;letter-spacing:.5px}.lgb.x{background:var(--card2)}
 @media(prefers-reduced-motion:reduce){.lcard{transition:none}}
 .motm{display:flex;align-items:center;gap:12px;padding:14px}.motm .rt{font-size:16px;height:30px;min-width:44px}
 .badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:99px;margin:2px 0 10px}
@@ -294,7 +294,7 @@ async function renderLeikir(){
     const lgLogo=j.leagues?.[0]?.logos?.[0]?.href;if(lgLogo&&!lgLogos[l.id]){const ls=j.leagues[0].logos;lgLogos[l.id]={def:ls.find(x=>(x.rel||[]).includes('default'))?.href||lgLogo,dark:ls.find(x=>(x.rel||[]).includes('dark'))?.href};store.set('lglogos',lgLogos)}
     html+=`<section class="lg"><button class="lgh" data-league="${esc(l.id)}">${img(lgLogo)}<span>${esc(l.n)}${tvFor(l.id)?`<span class="tvrow">${tvChips(l.id,1)}</span>`:''}</span><span class="c">${esc(l.g)} ›</span></button>${evs.map(e=>matchRow(e,l.id)).join('')}</section>`;
   }
-  if(isl?.matches){const evs=isl.matches.filter(m=>ymd(idate(m))===key).sort((x,y)=>idate(x)-idate(y));const by={};evs.forEach(m=>(by[m.lg||m.comp]??=[]).push(m));for(const k in by)html=`<section class="lg"><button class="lgh" data-league="${esc(by[k][0].lg||'')}">${esc(LEAGUES.find(l=>l.id===k)?.n||by[k][0].comp)}<span class="c">Ísland ›</span></button>${by[k].map(islRow).join('')}</section>`+html}
+  if(isl?.matches){const evs=isl.matches.filter(m=>ymd(idate(m))===key).sort((x,y)=>idate(x)-idate(y));const by={};evs.forEach(m=>(by[m.lg||m.comp]??=[]).push(m));for(const k in by)html=`<section class="lg"><button class="lgh" data-league="${esc(by[k][0].lg||'')}">${LEAGUES.find(l=>l.id===k)?lgBadge(LEAGUES.find(l=>l.id===k),24):''}${esc(LEAGUES.find(l=>l.id===k)?.n||by[k][0].comp)}<span class="c">Ísland ›</span></button>${by[k].map(islRow).join('')}</section>`+html}
   const islFav=(isl?.matches||[]).filter(m=>ymd(idate(m))===key&&favs.some(f=>f.isl&&(f.name===m.home||f.name===m.away)));
   if(favEvents.length||islFav.length)html=`<section class="lg"><div class="lgh">★ Liðin mín</div>${favEvents.map(([e,l])=>matchRow(e,l)).join('')}${islFav.map(islRow).join('')}</section>`+html;
   else if(favs.length&&day===0)html=`<div id="nextfav"></div>`+html;
@@ -312,8 +312,11 @@ function islRow(m){
 const GFLAG={England:'eng',Ísland:'is',Evrópa:'eu',Ítalía:'it',Spánn:'es',Þýskaland:'de',Frakkland:'fr',Landslið:'nat'};
 const LGCOL={'isl.1':['#0d3b2a','#7ee2a8'],'isl.w1':['#3b0d2a','#f39ac8'],'isl.2':['#0d2a3b','#8ccdf0'],'isl.w2':['#2a0d3b','#c8a3f5'],'isl.cup':['#f4f0e6','#1d4ed8'],'isl.wcup':['#f4f0e6','#be185d'],'isl.lcup':['#0d2a3b','#ffd166']};
 let lgLogos=store.get('lglogos',{});
+// Lógó íslensku keppnanna af vef KSÍ
+const KSI_LOGO={'isl.1':'https://cms.ksi.is/media/xcodp1k4/bestadeildin.png?width=300&format=png','isl.w1':'https://cms.ksi.is/media/xcodp1k4/bestadeildin.png?width=300&format=png','isl.2':'https://cms.ksi.is/media/afciuwbw/lengjudeildin.jpg?width=300','isl.w2':'https://cms.ksi.is/media/afciuwbw/lengjudeildin.jpg?width=300','isl.cup':'https://cms.ksi.is/media/wrylq0gt/mjolkurbikar.jpg?width=300','isl.wcup':'https://cms.ksi.is/media/wrylq0gt/mjolkurbikar.jpg?width=300'};
 const isDark=()=>document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
 function lgBadge(l,size=40){
+  if(KSI_LOGO[l.id])return `<span class="lgb k" style="width:${size}px;height:${size}px"><img src="${esc(KSI_LOGO[l.id])}" alt="" loading="lazy" onerror="this.parentNode.classList.add('x');this.remove()"></span>`;
   const lo=lgLogos[l.id];const u=lo&&(isDark()&&lo.dark||lo.def);
   if(u&&/^https:/.test(u))return `<span class="lgb" style="width:${size}px;height:${size}px"><img src="${esc(u)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('x');this.remove()"></span>`;
   const [bg,fg]=LGCOL[l.id]||['var(--card2)','var(--acc2)'];const ini=l.n.replace(/\(.*\)/,'').split(/\s+/).filter(w=>w.length>2||/^\d/.test(w)).map(w=>w[0]).join('').slice(0,3).toUpperCase();
