@@ -1,0 +1,39 @@
+name: Uppfæra gögn
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore: ['data/**']
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency: { group: data, cancel-in-progress: false }
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Meiðsli (Fantasy Premier League)
+        run: |
+          mkdir -p data
+          if curl -sfL --max-time 40 -A "Mozilla/5.0 Boltinn" https://fantasy.premierleague.com/api/bootstrap-static/ -o /tmp/fpl.json; then
+            jq -c '{teams:[.teams[]|{id,name,short_name}],elements:[.elements[]|select(.status!="a")|{team,status,news,chance_of_playing_next_round,web_name,first_name,second_name}]}' /tmp/fpl.json > /tmp/fpl.min.json
+            { printf 'window.FPL='; cat /tmp/fpl.min.json; printf ';\n'; } > data/fpl.js
+          fi
+      - name: Íslensku mótin (KSÍ)
+        run: perl scripts/ksi.pl data || true
+      - name: Vista
+        run: |
+          git config user.name "boltinn-bot"; git config user.email "boltinn-bot@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "Uppfærð gögn" && git push)
+      - name: Tákn
+        run: pip install -q pillow && python3 scripts/icons.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: '.' }
+      - uses: actions/deploy-pages@v4
+    environment: { name: github-pages }
