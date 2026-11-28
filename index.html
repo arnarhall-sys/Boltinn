@@ -239,10 +239,14 @@ function status(c,ev){
   if(s.name==='STATUS_POSTPONED')return{txt:'Frestað'};
   return{pre:1,txt:hm(d)};
 }
+// Staða getur verið tala, strengur eða hlutur {value, displayValue} eftir því hvaðan gögnin koma
+function scoreVal(s){if(s==null)return'';if(typeof s==='object')return s.displayValue??(s.value!=null?String(Math.round(s.value)):'');return String(s)}
 function matchRow(ev,lg){
   const c=ev.competitions?.[0]||{};const H=c.competitors?.find(x=>x.homeAway==='home')||{},A=c.competitors?.find(x=>x.homeAway==='away')||{};
   const s=status(c,ev);const d=new Date(ev.date);
-  const sc=s.pre?`<div class="sc pre">${esc(s.txt)}</div>`:`<div class="sc num ${s.live?'live':''}">${esc(H.score??'')} - ${esc(A.score??'')}</div>`;
+  const hs=scoreVal(H.score),as=scoreVal(A.score);
+  if(s.done&&hs!==''&&as!==''&&H.winner==null&&A.winner==null){H.winner=+hs>+as;A.winner=+as>+hs}
+  const sc=s.pre?`<div class="sc pre">${esc(s.txt)}</div>`:`<div class="sc num ${s.live?'live':''}">${esc(hs)} - ${esc(as)}</div>`;
   const st=s.pre?`${d.getDate()}. ${MON[d.getMonth()]}`:s.txt;
   return `<button class="m" data-ev="${esc(ev.id)}" data-lg="${esc(lg)}"><span class="st ${s.live?'live':''}">${s.live?'<i class="pulse"></i>':''}${esc(st)}</span>
   <span class="t h ${H.winner?'w':''}"><span>${esc(tn(H.team))}</span>${img(logo(H.team))}</span>${sc}
@@ -650,7 +654,7 @@ function openMatch(id,lg){
         body=(st?.length?`<div class="grp">Staðan</div><section class="lg"><div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th>St</th></tr></thead><tbody>${st.map((e,i)=>`<tr class="${[H.team?.id,A.team?.id].includes(e.id)?'fav':''}" data-team="${esc(e.id)}" data-lg="${esc(lg)}" style="cursor:pointer"><td>${i+1}</td><td>${esc(e.team)}</td><td>${esc(e.stats?.find(x=>x.name==='gamesPlayed')?.displayValue??'')}</td><td class="p">${esc(e.stats?.find(x=>x.name==='points')?.displayValue??'')}</td></tr>`).join('')}</tbody></table></div></section>`:'')
         +(h2.length?`<div class="grp">Fyrri viðureignir</div><section class="lg">${h2.slice(0,8).map(e=>`<div class="row"><span class="sub">${esc(new Date(e.gameDate).toLocaleDateString('is-IS'))}</span><span style="margin-left:auto">${esc(e.homeTeamScore??'')}–${esc(e.awayTeamScore??'')}</span><span class="sub">${esc(e.atVs==='@'?'úti':'heima')} gegn ${esc(e.opponent?.displayName||'')}</span></div>`).join('')}</section>`:'')||'<div class="empty">Engar upplýsingar.</div>';
       }
-      sbody.innerHTML=`<div class="hero"><div class="tm" data-team="${esc(H.team?.id)}" data-lg="${esc(lg)}">${img(logo(H.team))}${esc(tn(H.team))}</div><div><div class="big num">${s.pre?esc(hm(d)):`${esc(H.score??0)}<span style="opacity:.5"> - </span>${esc(A.score??0)}`}</div><div class="hs ${s.live?'live':''}">${s.live?'<i class="pulse"></i>':''}${esc(s.pre?dlabel(d):s.txt)}</div></div><div class="tm" data-team="${esc(A.team?.id)}" data-lg="${esc(lg)}">${img(logo(A.team))}${esc(tn(A.team))}</div></div>
+      sbody.innerHTML=`<div class="hero"><div class="tm" data-team="${esc(H.team?.id)}" data-lg="${esc(lg)}">${img(logo(H.team))}${esc(tn(H.team))}</div><div><div class="big num">${s.pre?esc(hm(d)):`${esc(scoreVal(H.score)||0)}<span style="opacity:.5"> - </span>${esc(scoreVal(A.score)||0)}`}</div><div class="hs ${s.live?'live':''}">${s.live?'<i class="pulse"></i>':''}${esc(s.pre?dlabel(d):s.txt)}</div></div><div class="tm" data-team="${esc(A.team?.id)}" data-lg="${esc(lg)}">${img(logo(A.team))}${esc(tn(A.team))}</div></div>
       <div class="meta">${esc(L?.n||'')}${venue?' · '+esc(venue):''}</div>${s.done?'':tvLine(lg)}
       <div class="tabs">${[['lysing','Lýsing'],['gangur','Atvik'],['tolfr','Tölfræði'],['lid','Liðin'],['meira','Meira']].map(([k,v])=>`<button data-msub="${k}" class="${k===sub?'on':''}">${v}</button>`).join('')}</div>${body}`;
       sbody.querySelectorAll('[data-msub]').forEach(b=>b.onclick=()=>{sub=b.dataset.msub;draw()});
