@@ -100,6 +100,12 @@ tr.fav td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .hero::before{content:"";position:absolute;inset:12px;border:1.5px solid #ffffff22;border-radius:12px;pointer-events:none}
 .hero::after{content:"";position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px;border:1.5px solid #ffffff22;border-radius:50%;pointer-events:none}
 .hero img{width:56px;height:56px;object-fit:contain;display:block;margin:0 auto 8px;filter:drop-shadow(0 2px 6px #0006)}
+[data-team],[data-islteam],[data-ev],[data-league],[data-islm],[data-msub],[data-tsub],[data-sub],[data-isub]{cursor:pointer}
+.hero [data-team],.hero [data-islteam]{border-radius:14px;padding:6px 4px;transition:background .15s,transform .15s}
+.hero [data-team] img,.hero [data-islteam] img{transition:transform .15s,filter .15s}
+@media (hover:hover){.hero [data-team]:hover,.hero [data-islteam]:hover{background:rgba(255,255,255,.09)}.hero [data-team]:hover img,.hero [data-islteam]:hover img{transform:scale(1.08);filter:brightness(1.18) drop-shadow(0 0 10px rgba(255,255,255,.35))}
+.tn[data-team]:hover,.tn[data-islteam]:hover,[data-team] .tn:hover{color:var(--acc)}}
+.hero [data-team]:active,.hero [data-islteam]:active{transform:scale(.97)}
 .hero .tm{font-weight:600;font-size:14px;position:relative;z-index:1}
 .hero .big{font-size:clamp(44px,12vw,64px);line-height:1;position:relative;z-index:1}
 .hero .hs{font-size:13px;opacity:.85;margin-top:6px;position:relative;z-index:1}
@@ -608,7 +614,7 @@ function openIslMatch(id){nav('islmatch',[id]);
     const side=cid=>{const ps=pl.filter(p=>p.club===cid);if(!ps.length)return'';const groups={};ps.forEach(p=>(groups[p.starting===true?'Byrjunarlið':p.starting===false?'Varamenn':(p.role||'Leikmenn')]??=[]).push(p));
       return `<section class="lg"><h4>${esc(cid===m.hid?m.home:m.away)}</h4>${Object.entries(groups).map(([r,list])=>`<div class="grp" style="margin:8px 14px 4px">${esc(r)}</div>${list.map(p=>`<div class="pl"><b>${esc(p.shirt??'')}</b><span>${esc(p.name)}${p.captain?' <small style="color:var(--mute)">(F)</small>':''}${p.pos==='G'?' <small style="color:var(--mute)">markv.</small>':''}</span></div>`).join('')}`).join('')}<div style="height:8px"></div></section>`};
     const luh=pl.length?`<div class="grp">Leikskýrsla – liðin</div><div class="lu">${side(m.hid)}${side(m.aid)}</div>`:'';
-    sbody.innerHTML=`<div class="hero"><div class="tm">${esc(m.home)}</div><div><div class="big num">${pre?esc(hm(d)):`${esc(m.hs)}<span style="opacity:.5"> - </span>${esc(m.as)}`}</div><div class="hs">${esc(pre?dlabel(d):'Lokið'+(m.ht?` · hálfl. ${m.ht}`:''))}</div></div><div class="tm">${esc(m.away)}</div></div>
+    sbody.innerHTML=`<div class="hero"><div class="tm" data-islteam="${esc(m.home)}" data-lg="${esc(m.lg||'')}">${img(m.hlogo)}${esc(m.home)}</div><div><div class="big num">${pre?esc(hm(d)):`${esc(m.hs)}<span style="opacity:.5"> - </span>${esc(m.as)}`}</div><div class="hs">${esc(pre?dlabel(d):'Lokið'+(m.ht?` · hálfl. ${m.ht}`:''))}</div></div><div class="tm" data-islteam="${esc(m.away)}" data-lg="${esc(m.lg||'')}">${img(m.alogo)}${esc(m.away)}</div></div>
     <div class="meta">${esc(m.comp||'')}${m.round?` · ${esc(m.round)}. umferð`:''}${m.venue?' · '+esc(m.venue):''}${m.att?` · ${esc(m.att)} áhorfendur`:''}</div>${m.hs==null?tvLine(m.lg):highlightsBtn(m.home,m.away,d,'mörkin')}
     ${evh}${luh}${!evh&&!luh?`<div class="empty">${pre?'Leikskýrsla birtist hjá KSÍ þegar liðin eru tilkynnt.':'Engin atvik skráð.'}</div>`:''}<p class="note">Heimild: KSÍ</p>`;
   });
