@@ -780,7 +780,7 @@ function openMatch(id,lg,isub){nav('match',[id,lg],isub);
           const cell=`${ic} ${txt}`;
           return `<div class="ev"><div class="l">${home?cell:''}</div><div class="mn">${esc(k.clock?.displayValue||'')}</div><div class="r">${home?'':cell}</div></div>`}).join('')}</section>`+(s.done?historyVideos(tn(H.team),tn(A.team)):''):'<div class="empty">Engin atvik skráð enn.</div>';
       }else if(sub==='lysing'){
-        body=ttsBar()+commentaryHtml(j);
+        body=commentaryHtml(j);
       }else if(sub==='tolfr'){
         const bt=j.boxscore?.teams||[];const th=bt.find(t=>t.team?.id===H.team?.id)||bt[0],ta=bt.find(t=>t.team?.id===A.team?.id)||bt[1];
         const N={totalShots:'Skot',shotsOnTarget:'Skot á mark',blockedShots:'Skot stöðvuð',wonCorners:'Hornspyrnur',saves:'Markvörslur',totalPasses:'Sendingar',accuratePasses:'Heppnaðar sendingar',passPct:'Sendingahlutfall',totalCrosses:'Fyrirgjafir',totalLongBalls:'Langar sendingar',effectiveTackles:'Heppnaðar tæklingar',interceptions:'Komist inn í sendingar',effectiveClearance:'Hreinsanir',foulsCommitted:'Brot',offsides:'Rangstöður',yellowCards:'Gul spjöld',redCards:'Rauð spjöld'};
