@@ -374,8 +374,11 @@ async function renderIsland(){
   view.innerHTML='<div class="spin"></div>';
   const from=new Date();from.setDate(from.getDate()-400);const to=new Date();to.setDate(to.getDate()+300);
   const rng=ymd(from)+'-'+ymd(to);
-  const res=await Promise.all(NAT.map(id=>get(API+id+'/scoreboard?dates='+rng+'&limit=1000',600000).then(j=>({id,j})).catch(()=>({id,j:null}))));
-  const evs=[];res.forEach(({id,j})=>(j?.events||[]).forEach(e=>{if(e.competitions?.[0]?.competitors?.some(c=>c.team?.displayName==='Iceland'))evs.push([e,id])}));
+  // Landslið Íslands = lið 470 hjá ESPN; dagskrá liðsins í hverri keppni (spilaðir leikir + komandi)
+  const yr=new Date().getFullYear();const reqs=[];
+  NAT.forEach(id=>{reqs.push(get(API+id+'/teams/470/schedule',600000).then(j=>({id,j})).catch(()=>({id,j:null})));reqs.push(get(API+id+'/teams/470/schedule?fixture=true',600000).then(j=>({id,j})).catch(()=>({id,j:null})));reqs.push(get(API+id+'/teams/470/schedule?season='+(yr-1),86400000).then(j=>({id,j})).catch(()=>({id,j:null})))});
+  const res=await Promise.all(reqs);const seenE=new Set();
+  const evs=[];res.forEach(({id,j})=>(j?.events||[]).forEach(e=>{if(seenE.has(e.id))return;if(e.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='470'||c.team?.displayName==='Iceland')){seenE.add(e.id);evs.push([e,id])}}));
   evs.sort((a,b)=>new Date(a[0].date)-new Date(b[0].date));
   const now=Date.now();const past=evs.filter(([e])=>new Date(e.date)<now-3*3600e3).slice(-8).reverse(),next=evs.filter(([e])=>new Date(e.date)>=now-3*3600e3);
   const name=id=>LEAGUES.find(l=>l.id===id)?.n||'';
@@ -458,7 +461,7 @@ async function teamsOf(lg){
     // 1) stöðutafla (virkar í vafra), 2) liðalisti, 3) leikir síðustu og næstu vikna
     try{const st=await get(API2+lg+'/standings',3600000);(st.children?.length?st.children:[st]).forEach(c=>(c.standings?.entries||[]).forEach(e=>add(e.team)))}catch(e){}
     if(!out.length){try{const j=await get(API+lg+'/teams',86400000);(j.sports?.[0]?.leagues?.[0]?.teams||[]).forEach(x=>add(x.team))}catch(e){}}
-    if(!out.length){try{const a=new Date(),b=new Date();a.setDate(a.getDate()-60);b.setDate(b.getDate()+30);const j=await get(API+lg+'/scoreboard?dates='+ymd(a)+'-'+ymd(b)+'&limit=500',3600000);(j.events||[]).forEach(e=>(e.competitions?.[0]?.competitors||[]).forEach(c=>add(c.team)))}catch(e){}}
+    if(!out.length){try{const a=new Date(),b=new Date();a.setDate(a.getDate()-60);b.setDate(b.getDate()+30);const j={events:await sbRange(lg,a,b,3600000)};(j.events||[]).forEach(e=>(e.competitions?.[0]?.competitors||[]).forEach(c=>add(c.team)))}catch(e){}}
   }
   out.sort((a,b)=>a.name.localeCompare(b.name,'is'));if(out.length)teamCache[lg]=out;return out;
 }
@@ -576,8 +579,8 @@ function openLeague(id,isub){nav('league',[id],isub);
         lb.innerHTML=`<section class="lg news">${(n.articles||[]).map(a=>{const u=a.links?.web?.href;return `<a ${u&&/^https:/.test(u)?`href="${esc(u)}" target="_blank" rel="noopener"`:''}><div><h3>${esc(a.headline)}</h3><p>${esc(a.description||'')}</p></div></a>`}).join('')||'<div class="empty">Engar fréttir.</div>'}</section><p class="note">Fréttir á ensku frá ESPN.</p>`;
       }else{
         const a=new Date(),b=new Date();if(sub==='leikir'){b.setDate(b.getDate()+45)}else{a.setDate(a.getDate()-60)}
-        const j=await get(API+id+'/scoreboard?dates='+ymd(a)+'-'+ymd(b)+'&limit=500',120000);
-        let evs=(j.events||[]).filter(e=>{const s=e.status?.type?.state;return sub==='leikir'?s!=='post':s==='post'}).sort((x,y)=>new Date(x.date)-new Date(y.date));
+        const all=await sbRange(id,a,b,300000);
+        let evs=all.filter(e=>{const s=e.status?.type?.state;return sub==='leikir'?s!=='post':s==='post'}).sort((x,y)=>new Date(x.date)-new Date(y.date));
         if(sub==='urslit')evs.reverse();
         let last='',h='';evs.forEach(e=>{const dl=dlabel(new Date(e.date));if(dl!==last){if(h)h+='</section>';h+=`<div class="grp">${esc(dl)}</div><section class="lg">`;last=dl}h+=matchRow(e,id)});
         lb.innerHTML=h?h+'</section>':'<div class="empty">Engir leikir á þessu tímabili.</div>';
@@ -683,8 +686,7 @@ async function teamAllEvents(id,lg){
   let cands=L.g==='Landslið'?GROUP_LGS('Landslið'):L.g==='Evrópa'?[lg,...DOMESTIC]:[...GROUP_LGS(L.g),...GROUP_LGS('Evrópa')];
   cands=[...new Set([lg,...cands])];
   // ESPN 'schedule' skilar stundum bara spiluðum leikjum: sækjum líka komandi leiki (fixture=true) og leikjadagskrá deildanna næstu 90 daga
-  const ymd=d=>d.toISOString().slice(0,10).replace(/-/g,'');const d0=new Date(),d1=new Date(Date.now()+90*86400000);
-  const reqs=[];cands.forEach(c=>{reqs.push(get(API+c+'/teams/'+id+'/schedule',600000).then(j=>({c,j})).catch(()=>null));reqs.push(get(API+c+'/teams/'+id+'/schedule?fixture=true',600000).then(j=>({c,j})).catch(()=>null));reqs.push(get(API+c+'/scoreboard?dates='+ymd(d0)+'-'+ymd(d1)+'&limit=900',1800000).then(j=>({c,j,sb:1})).catch(()=>null))});
+  const reqs=[];cands.forEach(c=>{reqs.push(get(API+c+'/teams/'+id+'/schedule',600000).then(j=>({c,j})).catch(()=>null));reqs.push(get(API+c+'/teams/'+id+'/schedule?fixture=true',600000).then(j=>({c,j})).catch(()=>null));});
   const res=await Promise.all(reqs);
   const m=new Map();res.forEach(x=>(x?.j?.events||[]).forEach(e=>{if(x.sb&&!(e.competitions?.[0]?.competitors||[]).some(k=>String(k.team?.id||k.id)===String(id)))return;if(!m.has(e.id))m.set(e.id,{...e,_lg:x.c})}));
   return [...m.values()].sort((a,b)=>new Date(a.date)-new Date(b.date));
@@ -906,6 +908,17 @@ function subsMap(j){
 const subIn=(min)=>`<span class="sbi" title="Kom inn á">▲${min?esc(min):''}</span>`;
 const subOut=(min)=>`<span class="sbo" title="Fór út af">▼${min?esc(min):''}</span>`;
 
+
+// ESPN hafnar nú dagsetningabilum (HTTP 400). Leikjadagatal deildarinnar segir hvaða daga er spilað; sótt er dag fyrir dag.
+async function sbRange(lg,a,b,ttl=600000){
+  try{const j=await get(API+lg+'/scoreboard?dates='+ymd(a)+'-'+ymd(b)+'&limit=900',ttl);if(j?.events)return j.events}catch(e){}
+  let days=[];try{const c=await get(API+lg+'/scoreboard',3600000);const cal=c.leagues?.[0]?.calendar||[];
+    days=cal.map(x=>typeof x==='string'?x:(x.startDate||x.value||'')).filter(Boolean).map(s=>new Date(s)).filter(d=>!isNaN(d)&&d>=new Date(a.getTime()-864e5)&&d<=new Date(b.getTime()+864e5)).map(ymd)}catch(e){}
+  if(!days.length){for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1))days.push(ymd(d))}
+  days=[...new Set(days)].slice(0,90);
+  const r=await pool(days.map(k=>()=>get(API+lg+'/scoreboard?dates='+k,ttl)),8);
+  const m=new Map();r.forEach(j=>(j?.events||[]).forEach(e=>m.set(e.id,e)));return [...m.values()];
+}
 // ---------- Saga viðureigna (síðustu 10 tímabil, allar keppnir í sama landi) ----------
 const h2hCache={};
 async function pool(tasks,n=6){const out=[];let i=0;await Promise.all([...Array(n)].map(async()=>{while(i<tasks.length){const k=i++;try{out[k]=await tasks[k]()}catch(e){out[k]=null}}}));return out}
