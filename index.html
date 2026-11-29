@@ -494,8 +494,8 @@ async function teamCard(f){
       next:next?`<button class="nx" data-islm="${esc(next.id)}"><div><div class="sub">${esc(next.comp||'')}</div><b>${esc(next.home===f.name?next.away:next.home)}</b> <span class="sub">${next.home===f.name?'heima':'úti'}</span>${tvFor(f.lg)?`<span class="tvrow">${tvChips(f.lg,1)}</span>`:''}</div><div class="when">${esc(dlabel(idate(next)))}<small>${esc(hm(idate(next)))}</small></div></button>`:'',
       form:past.map(m=>`<button class="${res(m)}" data-islm="${esc(m.id)}" title="${esc(m.home)} ${esc(m.hs)}-${esc(m.as)} ${esc(m.away)}">${res(m)}</button>`).join(''),inj:null};
   }
-  const j=await get(API+f.lg+'/teams/'+f.id+'/schedule',300000);const T=j.team||{};
-  const evs=(j.events||[]).sort((a,b)=>new Date(a.date)-new Date(b.date));
+  const [j,allE]=await Promise.all([get(API+f.lg+'/teams/'+f.id+'/schedule',300000),teamAllEvents(f.id,f.lg).catch(()=>[])]);const T=j.team||{};
+  const evs=(allE.length?allE:(j.events||[])).sort((a,b)=>new Date(a.date)-new Date(b.date));
   const st=e=>e.competitions?.[0]?.status?.type?.state;
   const next=evs.find(e=>st(e)!=='post');const past=evs.filter(e=>st(e)==='post').slice(-5);
   const res=e=>{const cs=e.competitions[0].competitors;const me=cs.find(c=>c.team?.id===f.id),op=cs.find(c=>c.team?.id!==f.id);const a=+(me?.score?.value??me?.score),b=+(op?.score?.value??op?.score);return a>b?'S':a<b?'T':'J'};
@@ -674,8 +674,11 @@ async function teamAllEvents(id,lg){
   const L=LEAGUES.find(l=>l.id===lg);if(!L)return[];
   let cands=L.g==='Landslið'?GROUP_LGS('Landslið'):L.g==='Evrópa'?[lg,...DOMESTIC]:[...GROUP_LGS(L.g),...GROUP_LGS('Evrópa')];
   cands=[...new Set([lg,...cands])];
-  const res=await Promise.all(cands.map(c=>get(API+c+'/teams/'+id+'/schedule',600000).then(j=>({c,j})).catch(()=>null)));
-  const m=new Map();res.forEach(x=>(x?.j?.events||[]).forEach(e=>{if(!m.has(e.id))m.set(e.id,{...e,_lg:x.c})}));
+  // ESPN 'schedule' skilar stundum bara spiluðum leikjum: sækjum líka komandi leiki (fixture=true) og leikjadagskrá deildanna næstu 90 daga
+  const ymd=d=>d.toISOString().slice(0,10).replace(/-/g,'');const d0=new Date(),d1=new Date(Date.now()+90*86400000);
+  const reqs=[];cands.forEach(c=>{reqs.push(get(API+c+'/teams/'+id+'/schedule',600000).then(j=>({c,j})).catch(()=>null));reqs.push(get(API+c+'/teams/'+id+'/schedule?fixture=true',600000).then(j=>({c,j})).catch(()=>null));reqs.push(get(API+c+'/scoreboard?dates='+ymd(d0)+'-'+ymd(d1)+'&limit=900',1800000).then(j=>({c,j,sb:1})).catch(()=>null))});
+  const res=await Promise.all(reqs);
+  const m=new Map();res.forEach(x=>(x?.j?.events||[]).forEach(e=>{if(x.sb&&!(e.competitions?.[0]?.competitors||[]).some(k=>String(k.team?.id||k.id)===String(id)))return;if(!m.has(e.id))m.set(e.id,{...e,_lg:x.c})}));
   return [...m.values()].sort((a,b)=>new Date(a.date)-new Date(b.date));
 }
 const compTag=e=>{const L=LEAGUES.find(l=>l.id===e._lg);const d=new Date(e.date);return `<div class="note" style="padding:8px 14px 0;display:flex;justify-content:space-between;gap:8px"><span>${esc(L?.n||'')}</span><span>${esc(dlabel(d))}${tvFor(e._lg)&&e.competitions?.[0]?.status?.type?.state!=='post'?' · 📺 '+esc(tvFor(e._lg).split(' · ')[0].replace(/\s*\(.*\)/,'')):''}</span></div>`};
