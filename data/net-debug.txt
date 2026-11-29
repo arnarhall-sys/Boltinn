@@ -1,0 +1,39 @@
+== LFC schedule
+{"n":12,"last":"2026-08-23T15:30Z","states":["post"]}
+== LFC fixture=true
+{"n":26,"first":[{"date":"2026-12-02T19:30Z","name":"Sunderland at Liverpool"},{"date":"2026-12-05T12:30Z","name":"Liverpool at Chelsea"},{"date":"2026-12-12T15:00Z","name":"Leeds United at Liverpool"}]}
+== eng.1 sb 90d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== eng.1 sb 30d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== uefa.nations 700d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== uefa.nations 120d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== uefa.euroq 700d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== uefa.euroq 120d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== fifa.worldq.uefa 700d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== fifa.worldq.uefa 120d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== fifa.world 700d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== fifa.world 120d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== fifa.friendly 700d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== fifa.friendly 120d
+jq: parse error: Invalid numeric literal at line 2, column 0
+== ISL team search
+[{"id":"470","displayName":"Iceland"}]
+== uefa.nations teams/470 sched
+{"team":"Iceland","n":6,"ev":[{"date":"2026-10-03T16:00Z","name":"Bulgaria at Iceland"},{"date":"2026-09-29T18:45Z","name":"Iceland at Luxembourg"},{"date":"2026-09-26T16:00Z","name":"Estonia at Iceland"}]}
+{"n":0,"ev":[]}
+== fifa.worldq.uefa teams/470 sched
+{"team":"Iceland","n":6,"ev":[{"date":"2025-10-10T18:45Z","name":"Ukraine at Iceland"},{"date":"2025-09-09T18:45Z","name":"Iceland at France"},{"date":"2025-09-05T18:45Z","name":"Azerbaijan at Iceland"}]}
+{"n":0,"ev":[]}
+== fifa.friendly teams/470 sched
+{"team":"Iceland","n":5,"ev":[{"date":"2026-03-31T17:35Z","name":"Iceland at Haiti"},{"date":"2026-03-28T17:00Z","name":"Iceland at Canada"},{"date":"2026-02-26T02:00Z","name":"Iceland at Mexico"}]}
+{"n":0,"ev":[]}
