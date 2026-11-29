@@ -1,0 +1,26 @@
+name: Greining dagskrá
+on:
+  push:
+    paths: ['.github/workflows/debug.yml']
+permissions: { contents: write }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e; exec > data/net-debug.txt 2>&1
+          A=https://site.api.espn.com/apis/site/v2/sports/soccer
+          echo "== LFC schedule"; curl -s "$A/eng.1/teams/364/schedule" | jq -c '{n:(.events|length), last:(.events[-1].date), states:[.events[].competitions[0].status.type.state]|unique}'
+          echo "== LFC fixture=true"; curl -s "$A/eng.1/teams/364/schedule?fixture=true" | jq -c '{n:(.events|length), first:[.events[0:3][]|{date,name}]}'
+          echo "== eng.1 sb 90d"; curl -s "$A/eng.1/scoreboard?dates=20261129-20270227&limit=900" | jq -c '{n:(.events|length), lfc:[.events[]|select(.name|test("Liverpool"))|{date,name}][0:3]}'
+          echo "== eng.1 sb 30d"; curl -s "$A/eng.1/scoreboard?dates=20261129-20261229&limit=500" | jq -c '{n:(.events|length)}'
+          for L in uefa.nations uefa.euroq fifa.worldq.uefa fifa.world fifa.friendly; do
+            echo "== $L 700d"; curl -s "$A/$L/scoreboard?dates=20251025-20270925&limit=1000" | jq -c '{n:(.events|length), isl:[.events[]|select(.name|test("Iceland"))|{date,name}][0:4]}'
+            echo "== $L 120d"; curl -s "$A/$L/scoreboard?dates=20260801-20261129&limit=1000" | jq -c '{n:(.events|length), isl:[.events[]|select(.name|test("Iceland"))|{date,name}][0:4]}'
+          done
+          echo "== ISL team search"; curl -s "$A/fifa.friendly/teams" | jq -c '[.sports[0].leagues[0].teams[]?.team|select(.displayName|test("Iceland"))|{id,displayName}]'
+          for L in uefa.nations fifa.worldq.uefa fifa.friendly; do echo "== $L teams/470 sched"; curl -s "$A/$L/teams/470/schedule" | jq -c '{team:.team.displayName,n:(.events|length), ev:[.events[-3:][]|{date,name}]}'; curl -s "$A/$L/teams/470/schedule?fixture=true" | jq -c '{n:(.events|length), ev:[.events[0:3][]|{date,name}]}'; done
+      - run: |
+          git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
+          git add -f data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
