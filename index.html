@@ -107,6 +107,12 @@ h1{cursor:pointer;user-select:none}
 @media (hover:hover){.hero [data-team]:hover,.hero [data-islteam]:hover{background:rgba(255,255,255,.09)}.hero [data-team]:hover img,.hero [data-islteam]:hover img{transform:scale(1.08);filter:brightness(1.18) drop-shadow(0 0 10px rgba(255,255,255,.35))}
 .tn[data-team]:hover,.tn[data-islteam]:hover,[data-team] .tn:hover{color:var(--acc)}}
 .hero [data-team]:active,.hero [data-islteam]:active{transform:scale(.97)}
+.favc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:2px 0 14px}.favh{font-size:13px;color:var(--mute);font-weight:600;margin-right:4px}
+.fc{position:relative;display:inline-flex;align-items:baseline;gap:6px;background:var(--card);border:1px solid var(--line);color:inherit;font:inherit;font-size:14px;padding:6px 11px;border-radius:999px;cursor:pointer}
+.fc b{font-weight:600}.fc small{color:var(--mute);font-size:12px}.fc.today small{color:var(--acc2)}.fc.live small{color:var(--live)}.fc.off{opacity:.55;cursor:default}
+.fc .tip{display:none;position:absolute;left:50%;top:calc(100% + 8px);transform:translateX(-50%);background:#f4f6f5;color:#0d1210;font-size:13px;line-height:1.35;padding:8px 11px;border-radius:10px;white-space:nowrap;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.35);text-align:left;pointer-events:none}
+.fc .tip::before{content:"";position:absolute;top:-5px;left:50%;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom-color:#f4f6f5}
+@media (hover:hover){.fc small{display:none}.fc:hover .tip,.fc:focus-visible .tip{display:block}.fc:hover{border-color:var(--acc)}}
 .favl .fl{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;font-size:14px;padding:9px 14px;cursor:pointer}.favl .fl:hover{background:var(--card2)}.favl .fl b{font-weight:600}
 .hero .tm{font-weight:600;font-size:14px;position:relative;z-index:1}
 .hero .big{font-size:clamp(44px,12vw,64px);line-height:1;position:relative;z-index:1}
@@ -320,9 +326,9 @@ async function renderLeikir(){
   if(isl?.matches){const evs=isl.matches.filter(m=>ymd(idate(m))===key).sort((x,y)=>idate(x)-idate(y));const by={};evs.forEach(m=>(by[m.lg||m.comp]??=[]).push(m));for(const k in by)html=`<section class="lg"><button class="lgh" data-league="${esc(by[k][0].lg||'')}">${LEAGUES.find(l=>l.id===k)?lgBadge(LEAGUES.find(l=>l.id===k),24):''}${esc(LEAGUES.find(l=>l.id===k)?.n||by[k][0].comp)}<span class="c">Ísland ›</span></button>${by[k].map(islRow).join('')}</section>`+html}
   const islFav=(isl?.matches||[]).filter(m=>ymd(idate(m))===key&&favs.some(f=>f.isl&&(f.name===m.home||f.name===m.away)));
   if(favs.length&&day===0)html=`<div id="nextfav"></div>`+html;
-  if(favEvents.length||islFav.length)html=`<section class="lg"><div class="lgh">★ Liðin mín ${day===0?'í dag':''}</div>${favEvents.map(([e,l])=>matchRow(e,l)).join('')}${islFav.map(islRow).join('')}</section>`+html;
+  if(day!==0&&(favEvents.length||islFav.length))html=`<section class="lg"><div class="lgh">★ Liðin mín</div>${favEvents.map(([e,l])=>matchRow(e,l)).join('')}${islFav.map(islRow).join('')}</section>`+html;
   view.innerHTML=html||`<div class="empty">Engir leikir ${day===0?'í dag':'þennan dag'} í völdum keppnum.</div>`;
-  if($('#nextfav'))nextFavStrip(true).then(x=>{const el=$('#nextfav');if(el)el.innerHTML=x}).catch(()=>{});
+  if($('#nextfav'))nextFavStrip().then(x=>{const el=$('#nextfav');if(el)el.innerHTML=x}).catch(()=>{});
   stamp();clearTimeout(timer);if(live&&tab==='leikir')timer=setTimeout(()=>{if(tab==='leikir'){render()}},30000);
 }
 function islRow(m){
@@ -525,15 +531,16 @@ async function renderUppahald(){
     tb.innerHTML=(c.next||'<div class="tcl">Enginn leikur á dagskrá</div>')+(c.form?`<div class="tcl">Síðustu leikir</div><div class="frm">${c.form}</div>`:'')+(c.inj?.length?`<div class="tcl">Meiðsli og bönn</div>${c.inj.map(a=>`<div class="pl" style="align-items:center">${absIcon(a)}<span>${esc(a.name)} <small style="color:var(--mute)">· ${esc(a.what)} · ${esc(a.txt)}</small></span></div>`).join('')}<div style="height:8px"></div>`:'')}
     catch(e){const tb=$('#tb'+i);if(tb)tb.innerHTML='<div class="tcl">Gat ekki sótt gögn.</div>'}});
 }
-async function nextFavStrip(skipToday){
-  const todayK=ymd(new Date());
+async function nextFavStrip(){
   const rows=await Promise.all(favs.map(async f=>{try{const c=await teamCard(f);return {f,nx:c.nx}}catch(e){return {f,nx:null}}}));
-  const lines=rows.filter(r=>!(skipToday&&r.nx&&ymd(r.nx.d)===todayK)).sort((a,b)=>(a.nx?.d||9e15)-(b.nx?.d||9e15)).map(({f,nx})=>{
-    if(!nx)return `<div class="fl"><b>${esc(f.name)}</b> <span class="sub">– enginn leikur á dagskrá</span></div>`;
+  rows.sort((a,b)=>(a.nx?.d||9e15)-(b.nx?.d||9e15));
+  const chips=rows.map(({f,nx})=>{
+    if(!nx)return `<span class="fc off"><b>${esc(f.name)}</b><span class="tip">Enginn leikur á dagskrá</span></span>`;
     const days=Math.round((new Date(nx.d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
-    const when=nx.live?'<span style="color:var(--live)">spilar núna</span>':`${days===0?'í dag':days===1?'á morgun':dlabel(nx.d)} kl. ${hm(nx.d)}`;
-    return `<button class="fl" ${nx.attr}><b>${esc(f.name)}</b> <span>${when} · ${nx.home?'gegn':'á útivelli gegn'} ${esc(nx.op)}</span>${days>1&&!nx.live?`<span class="sub" style="margin-left:auto">eftir ${days} daga</span>`:''}</button>`}).join('');
-  return lines?`<section class="lg favl"><div class="lgh" style="font-size:14px">★ Næst hjá liðunum mínum</div>${lines}</section>`:'';
+    const short=nx.live?'Í gangi':days===0?'Í dag '+hm(nx.d):days===1?'Á morgun':dlabel(nx.d);
+    const full=nx.live?'Spilar núna':`${days===0?'Í dag':days===1?'Á morgun':dlabel(nx.d)} kl. ${hm(nx.d)}`;
+    return `<button class="fc ${nx.live?'live':days===0?'today':''}" ${nx.attr}><b>${esc(f.name)}</b><small>${esc(short)}</small><span class="tip">${esc(full)}<br>${nx.home?'Heima gegn':'Úti gegn'} ${esc(nx.op)}${days>1&&!nx.live?`<br><span style="opacity:.7">eftir ${days} daga</span>`:''}</span></button>`}).join('');
+  return `<div class="favc"><span class="favh">★ Næst hjá liðunum mínum</span>${chips}</div>`;
 }
 // ---------- Stöðutafla ----------
 function stat(e,n){return e.stats?.find(s=>s.name===n)?.displayValue??''}
