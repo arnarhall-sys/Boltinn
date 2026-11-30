@@ -107,6 +107,7 @@ h1{cursor:pointer;user-select:none}
 @media (hover:hover){.hero [data-team]:hover,.hero [data-islteam]:hover{background:rgba(255,255,255,.09)}.hero [data-team]:hover img,.hero [data-islteam]:hover img{transform:scale(1.08);filter:brightness(1.18) drop-shadow(0 0 10px rgba(255,255,255,.35))}
 .tn[data-team]:hover,.tn[data-islteam]:hover,[data-team] .tn:hover{color:var(--acc)}}
 .hero [data-team]:active,.hero [data-islteam]:active{transform:scale(.97)}
+.favl .fl{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:inherit;font:inherit;font-size:14px;padding:9px 14px;cursor:pointer}.favl .fl:hover{background:var(--card2)}.favl .fl b{font-weight:600}
 .hero .tm{font-weight:600;font-size:14px;position:relative;z-index:1}
 .hero .big{font-size:clamp(44px,12vw,64px);line-height:1;position:relative;z-index:1}
 .hero .hs{font-size:13px;opacity:.85;margin-top:6px;position:relative;z-index:1}
@@ -318,10 +319,10 @@ async function renderLeikir(){
   }
   if(isl?.matches){const evs=isl.matches.filter(m=>ymd(idate(m))===key).sort((x,y)=>idate(x)-idate(y));const by={};evs.forEach(m=>(by[m.lg||m.comp]??=[]).push(m));for(const k in by)html=`<section class="lg"><button class="lgh" data-league="${esc(by[k][0].lg||'')}">${LEAGUES.find(l=>l.id===k)?lgBadge(LEAGUES.find(l=>l.id===k),24):''}${esc(LEAGUES.find(l=>l.id===k)?.n||by[k][0].comp)}<span class="c">Ísland ›</span></button>${by[k].map(islRow).join('')}</section>`+html}
   const islFav=(isl?.matches||[]).filter(m=>ymd(idate(m))===key&&favs.some(f=>f.isl&&(f.name===m.home||f.name===m.away)));
-  if(favEvents.length||islFav.length)html=`<section class="lg"><div class="lgh">★ Liðin mín</div>${favEvents.map(([e,l])=>matchRow(e,l)).join('')}${islFav.map(islRow).join('')}</section>`+html;
-  else if(favs.length&&day===0)html=`<div id="nextfav"></div>`+html;
+  if(favs.length&&day===0)html=`<div id="nextfav"></div>`+html;
+  if(favEvents.length||islFav.length)html=`<section class="lg"><div class="lgh">★ Liðin mín ${day===0?'í dag':''}</div>${favEvents.map(([e,l])=>matchRow(e,l)).join('')}${islFav.map(islRow).join('')}</section>`+html;
   view.innerHTML=html||`<div class="empty">Engir leikir ${day===0?'í dag':'þennan dag'} í völdum keppnum.</div>`;
-  if($('#nextfav'))nextFavStrip().then(x=>{const el=$('#nextfav');if(el)el.innerHTML=x}).catch(()=>{});
+  if($('#nextfav'))nextFavStrip(true).then(x=>{const el=$('#nextfav');if(el)el.innerHTML=x}).catch(()=>{});
   stamp();clearTimeout(timer);if(live&&tab==='leikir')timer=setTimeout(()=>{if(tab==='leikir'){render()}},30000);
 }
 function islRow(m){
@@ -500,7 +501,7 @@ async function teamCard(f){
     const next=ms.find(m=>m.hs==null&&idate(m)>now-3*3600e3);const past=ms.filter(m=>m.hs!=null&&!m.live).slice(-5);
     const c=isl?.comps?.[f.lg];let pos='';(c?.tables||[]).forEach(t=>{const r=t.rows.find(r=>r.team===f.name);if(r)pos=`${r.pos}. sæti${c.tables.length>1?' – '+t.name.replace(/^.*- /,''):''} · ${r.pts} stig`});
     const res=m=>{const h=m.home===f.name;const a=h?m.hs:m.as,b=h?m.as:m.hs;return a>b?'S':a<b?'T':'J'};
-    return {head:pos||LEAGUES.find(l=>l.id===f.lg)?.n||'',
+    return {nx:next?{d:idate(next),op:next.home===f.name?next.away:next.home,home:next.home===f.name,attr:`data-islm="${esc(next.id)}"`}:null,head:pos||LEAGUES.find(l=>l.id===f.lg)?.n||'',
       next:next?`<button class="nx" data-islm="${esc(next.id)}"><div><div class="sub">${esc(next.comp||'')}</div><b>${esc(next.home===f.name?next.away:next.home)}</b> <span class="sub">${next.home===f.name?'heima':'úti'}</span>${tvFor(f.lg)?`<span class="tvrow">${tvChips(f.lg,1)}</span>`:''}</div><div class="when">${esc(dlabel(idate(next)))}<small>${esc(hm(idate(next)))}</small></div></button>`:'',
       form:past.map(m=>`<button class="${res(m)}" data-islm="${esc(m.id)}" title="${esc(m.home)} ${esc(m.hs)}-${esc(m.as)} ${esc(m.away)}">${res(m)}</button>`).join(''),inj:null};
   }
@@ -512,7 +513,8 @@ async function teamCard(f){
   let nextH='';if(next){const cs=next.competitions[0].competitors;const op=cs.find(c=>c.team?.id!==f.id);const home=cs.find(c=>c.team?.id===f.id)?.homeAway==='home';const d=new Date(next.date);const days=Math.ceil((d-now)/864e5);
     nextH=`<button class="nx" data-ev="${esc(next.id)}" data-lg="${esc(f.lg)}"><div><div class="sub">Næsti leikur${st(next)==='in'?' · <span style="color:var(--live)">Í gangi</span>':''}</div><b>${esc(tn(op?.team))}</b> <span class="sub">${home?'heima':'úti'}</span>${tvFor(f.lg)?`<span class="tvrow">${tvChips(f.lg,1)}</span>`:''}</div><div class="when">${esc(dlabel(d))}<small>${esc(hm(d))}${days>0&&st(next)!=='in'?` · eftir ${days} ${days===1?'dag':'daga'}`:''}</small></div></button>`}
   let inj=null;if(f.lg==='eng.1'){try{inj=await teamAbsences(T.displayName||f.name)}catch(e){}}
-  return {head:T.standingSummary||LEAGUES.find(l=>l.id===f.lg)?.n||'',next:nextH,
+  let nx=null;if(next){const cs=next.competitions[0].competitors;nx={d:new Date(next.date),op:tn(cs.find(c=>c.team?.id!==f.id)?.team),home:cs.find(c=>c.team?.id===f.id)?.homeAway==='home',live:st(next)==='in',attr:`data-ev="${esc(next.id)}" data-lg="${esc(next._lg||f.lg)}"`}}
+  return {nx,head:T.standingSummary||LEAGUES.find(l=>l.id===f.lg)?.n||'',next:nextH,
     form:past.map(e=>{const r=res(e);const cs=e.competitions[0].competitors;return `<button class="${r}" data-ev="${esc(e.id)}" data-lg="${esc(f.lg)}" title="${esc(FL[r])}">${r}</button>`}).join(''),inj};
 }
 async function renderUppahald(){
@@ -523,9 +525,15 @@ async function renderUppahald(){
     tb.innerHTML=(c.next||'<div class="tcl">Enginn leikur á dagskrá</div>')+(c.form?`<div class="tcl">Síðustu leikir</div><div class="frm">${c.form}</div>`:'')+(c.inj?.length?`<div class="tcl">Meiðsli og bönn</div>${c.inj.map(a=>`<div class="pl" style="align-items:center">${absIcon(a)}<span>${esc(a.name)} <small style="color:var(--mute)">· ${esc(a.what)} · ${esc(a.txt)}</small></span></div>`).join('')}<div style="height:8px"></div>`:'')}
     catch(e){const tb=$('#tb'+i);if(tb)tb.innerHTML='<div class="tcl">Gat ekki sótt gögn.</div>'}});
 }
-async function nextFavStrip(){
-  const cards=await Promise.all(favs.slice(0,4).map(async f=>{try{const c=await teamCard(f);return c.next?`<div class="nextfav">${img(f.logo)}<div style="flex:1"><div class="sub">${esc(f.name)}</div></div></div>${c.next}`:''}catch(e){return''}}));
-  const h=cards.filter(Boolean).join('');return h?`<section class="lg"><div class="lgh">★ Næst hjá liðunum mínum</div>${h}</section>`:'';
+async function nextFavStrip(skipToday){
+  const todayK=ymd(new Date());
+  const rows=await Promise.all(favs.map(async f=>{try{const c=await teamCard(f);return {f,nx:c.nx}}catch(e){return {f,nx:null}}}));
+  const lines=rows.filter(r=>!(skipToday&&r.nx&&ymd(r.nx.d)===todayK)).sort((a,b)=>(a.nx?.d||9e15)-(b.nx?.d||9e15)).map(({f,nx})=>{
+    if(!nx)return `<div class="fl"><b>${esc(f.name)}</b> <span class="sub">– enginn leikur á dagskrá</span></div>`;
+    const days=Math.round((new Date(nx.d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
+    const when=nx.live?'<span style="color:var(--live)">spilar núna</span>':`${days===0?'í dag':days===1?'á morgun':dlabel(nx.d)} kl. ${hm(nx.d)}`;
+    return `<button class="fl" ${nx.attr}><b>${esc(f.name)}</b> <span>${when} · ${nx.home?'gegn':'á útivelli gegn'} ${esc(nx.op)}</span>${days>1&&!nx.live?`<span class="sub" style="margin-left:auto">eftir ${days} daga</span>`:''}</button>`}).join('');
+  return lines?`<section class="lg favl"><div class="lgh" style="font-size:14px">★ Næst hjá liðunum mínum</div>${lines}</section>`:'';
 }
 // ---------- Stöðutafla ----------
 function stat(e,n){return e.stats?.find(s=>s.name===n)?.displayValue??''}
