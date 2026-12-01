@@ -11,12 +11,8 @@ jobs:
       - run: |
           set +e; exec > data/net-debug.txt 2>&1
           A=https://site.api.espn.com/apis/site/v2/sports/soccer
-          for L in fifa.wwc uefa.weuro uefa.wnations fifa.wworldq.uefa uefa.weuroq fifa.friendly.w fifa.wworld fifa.wfriendly uefa.nations.w; do
-            echo "== $L"; curl -s "$A/$L/teams" | jq -c '{name:.sports[0].leagues[0].name, n:(.sports[0].leagues[0].teams|length), isl:[.sports[0].leagues[0].teams[]?.team|select(.displayName|test("Iceland"))|{id,displayName}]}' 2>&1 | head -c 400; echo
-          done
-          echo "== KSÍ competitions containing landslið"
-          curl -s "https://cms.ksi.is/webapi/v1/matches?page=1&pageSize=1000" | jq -c '[.. | objects | select(has("competition")) | .competition.name] | unique | map(select(test("[Ll]andsli|A kvenna|A karla|kvenna")))' | head -c 3000
-          echo; echo "== sample match keys"; curl -s "https://cms.ksi.is/webapi/v1/matches?page=1&pageSize=5" | jq -c 'keys, (.items // .data // .)[0] | tostring | .[0:800]' | head -c 1500
+          for L in fifa.wworldq.uefa uefa.weuro fifa.friendly.w; do echo "== $L sched"; curl -s "$A/$L/teams/3683/schedule" | jq -c '{n:(.events|length), ev:[.events[-3:][]|{date,name}]}'; curl -s "$A/$L/teams/3683/schedule?fixture=true" | jq -c '{n:(.events|length), ev:[.events[0:3][]|{date,name}]}'; done
+          echo "== standings"; curl -s "https://site.api.espn.com/apis/v2/sports/soccer/fifa.wworldq.uefa/standings" | jq -c '[.children[]?|{name, isl:([.standings.entries[]?.team.displayName]|index("Iceland"))}]|map(select(.isl!=null))'
       - run: |
           git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
           git add -f data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push

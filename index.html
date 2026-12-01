@@ -245,10 +245,11 @@ const LEAGUES=[
  {g:'Spánn',id:'esp.1',n:'La Liga'},{g:'Spánn',id:'esp.copa_del_rey',n:'Copa del Rey',cup:1},
  {g:'Þýskaland',id:'ger.1',n:'Bundesliga'},{g:'Þýskaland',id:'ger.dfb_pokal',n:'DFB-Pokal',cup:1},
  {g:'Frakkland',id:'fra.1',n:'Ligue 1'},{g:'Frakkland',id:'fra.coupe_de_france',n:'Coupe de France',cup:1},
- {g:'Landslið',id:'uefa.nations',n:'Þjóðadeildin'},{g:'Landslið',id:'uefa.euroq',n:'Undankeppni EM'},{g:'Landslið',id:'fifa.worldq.uefa',n:'Undankeppni HM'},{g:'Landslið',id:'fifa.world',n:'HM',cup:1},{g:'Landslið',id:'uefa.euro',n:'EM',cup:1},{g:'Landslið',id:'fifa.friendly',n:'Vináttulandsleikir',cup:1}
+ {g:'Landslið',id:'uefa.nations',n:'Þjóðadeildin'},{g:'Landslið',id:'uefa.euroq',n:'Undankeppni EM'},{g:'Landslið',id:'fifa.worldq.uefa',n:'Undankeppni HM'},{g:'Landslið',id:'fifa.world',n:'HM',cup:1},{g:'Landslið',id:'uefa.euro',n:'EM',cup:1},{g:'Landslið',id:'fifa.friendly',n:'Vináttulandsleikir',cup:1},{g:'Landslið',id:'fifa.wworldq.uefa',n:'Undankeppni HM kvenna'},{g:'Landslið',id:'uefa.weuro',n:'EM kvenna',cup:1},{g:'Landslið',id:'fifa.wwc',n:'HM kvenna',cup:1},{g:'Landslið',id:'fifa.friendly.w',n:'Vináttulandsleikir kvenna',cup:1}
 ];
 const ESPN_LG=LEAGUES.filter(l=>!l.isl);
 const NAT=['uefa.nations','uefa.euroq','fifa.worldq.uefa','fifa.world','uefa.euro','fifa.friendly'];
+const NAT_W=['fifa.wworldq.uefa','uefa.weuro','fifa.wwc','fifa.friendly.w']; // kvennalandsliðið = lið 3683 hjá ESPN
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const img=u=>u&&/^https:\/\//.test(u)?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<img alt="" style="visibility:hidden">';
@@ -382,32 +383,38 @@ function renderDeildir(){
 view.addEventListener('click',e=>{const b=e.target.closest('[data-tvc]');if(!b)return;tvCountry=b.dataset.tvc;store.set('tv',tvCountry);renderDeildir()});
 view.addEventListener('change',e=>{const id=e.target.dataset?.hide;if(!id)return;hiddenLg=e.target.checked?hiddenLg.filter(x=>x!==id):[...hiddenLg,id];store.set('hidden',hiddenLg)});
 // ---------- Ísland ----------
+let natSex=store.get('natsex','m');
 async function renderIsland(){
   view.innerHTML='<div class="spin"></div>';
   const from=new Date();from.setDate(from.getDate()-400);const to=new Date();to.setDate(to.getDate()+300);
   const rng=ymd(from)+'-'+ymd(to);
-  // Landslið Íslands = lið 470 hjá ESPN; dagskrá liðsins í hverri keppni (spilaðir leikir + komandi)
-  const yr=new Date().getFullYear();const reqs=[];
-  NAT.forEach(id=>{reqs.push(get(API+id+'/teams/470/schedule',600000).then(j=>({id,j})).catch(()=>({id,j:null})));reqs.push(get(API+id+'/teams/470/schedule?fixture=true',600000).then(j=>({id,j})).catch(()=>({id,j:null})));reqs.push(get(API+id+'/teams/470/schedule?season='+(yr-1),86400000).then(j=>({id,j})).catch(()=>({id,j:null})))});
-  const res=await Promise.all(reqs);const seenE=new Set();
-  const evs=[];res.forEach(({id,j})=>(j?.events||[]).forEach(e=>{if(seenE.has(e.id))return;if(e.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='470'||c.team?.displayName==='Iceland')){seenE.add(e.id);evs.push([e,id])}}));
-  evs.sort((a,b)=>new Date(a[0].date)-new Date(b[0].date));
-  const now=Date.now();const past=evs.filter(([e])=>new Date(e.date)<now-3*3600e3).slice(-8).reverse(),next=evs.filter(([e])=>new Date(e.date)>=now-3*3600e3);
+  const yr=new Date().getFullYear();
+  const natEvs=async(tid,lgs)=>{const reqs=[];lgs.forEach(id=>{reqs.push(get(API+id+'/teams/'+tid+'/schedule',600000).then(j=>({id,j})).catch(()=>({id,j:null})));reqs.push(get(API+id+'/teams/'+tid+'/schedule?fixture=true',600000).then(j=>({id,j})).catch(()=>({id,j:null})));reqs.push(get(API+id+'/teams/'+tid+'/schedule?season='+(yr-1),86400000).then(j=>({id,j})).catch(()=>({id,j:null})))});
+    const res=await Promise.all(reqs);const seenE=new Set(),evs=[];
+    res.forEach(({id,j})=>(j?.events||[]).forEach(e=>{if(seenE.has(e.id))return;if(e.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)===String(tid))){seenE.add(e.id);evs.push([e,id])}}));
+    evs.sort((a,b)=>new Date(a[0].date)-new Date(b[0].date));const now=Date.now();
+    return {past:evs.filter(([e])=>new Date(e.date)<now-3*3600e3).slice(-6).reverse(),next:evs.filter(([e])=>new Date(e.date)>=now-3*3600e3)}};
+  const [M,W]=await Promise.all([natEvs(470,NAT),natEvs(3683,NAT_W)]);
   const name=id=>LEAGUES.find(l=>l.id===id)?.n||'';
-  let html=`<div class="grp">Karlalandsliðið – næstu leikir</div><section class="lg">${next.length?next.map(([e,id])=>`<div class="note" style="padding:8px 14px 0">${esc(name(id))} · ${esc(dlabel(new Date(e.date)))}</div>`+matchRow(e,id)).join(''):'<div class="empty">Engir leikir skráðir enn.</div>'}</section>`;
-  html+=`<div class="grp">Síðustu úrslit</div><section class="lg">${past.length?past.map(([e,id])=>`<div class="note" style="padding:8px 14px 0">${esc(name(id))} · ${esc(dlabel(new Date(e.date)))}</div>`+matchRow(e,id)).join(''):'<div class="empty">Engin úrslit fundust.</div>'}</section>`;
-  html+=`<div class="grp">Þjóðadeildin – riðill Íslands</div><div id="nlt"><div class="spin"></div></div>`;
+  const list=(arr,empty)=>`<section class="lg">${arr.length?arr.map(([e,id])=>`<div class="note" style="padding:8px 14px 0">${esc(name(id))} · ${esc(dlabel(new Date(e.date)))}</div>`+matchRow(e,id)).join(''):`<div class="empty" style="padding:22px 10px">${empty}</div>`}</section>`;
+  let html=`<div class="chips" style="margin:4px 0 2px"><button class="chip ${natSex==='m'?'on':''}" data-nat="m">Karlalandsliðið</button><button class="chip ${natSex==='w'?'on':''}" data-nat="w">Kvennalandsliðið</button></div>`;
+  const X=natSex==='w'?W:M,lbl=natSex==='w'?'Kvennalandsliðið':'Karlalandsliðið';
+  html+=`<div class="grp">${lbl} – næstu leikir</div>`+list(X.next,'Engir leikir skráðir enn.');
+  html+=`<div class="grp">Síðustu úrslit</div>`+list(X.past,'Engin úrslit fundust.');
+  html+=`<div class="grp">${natSex==='w'?'Undankeppni HM kvenna':'Þjóðadeildin'} – riðill Íslands</div><div id="nlt"><div class="spin"></div></div>`;
   html+=`<div class="grp">Íslensku mótin</div><section class="lg">${LEAGUES.filter(l=>l.isl).map(l=>`<button class="row" data-league="${esc(l.id)}"><div>${esc(l.n)}</div><span class="go">›</span></button>`).join('')}</section>`;
   view.innerHTML=html;stamp();
-  try{const st=await get(API2+'uefa.nations/standings',600000);const g=(st.children||[]).find(c=>c.standings?.entries?.some(e=>e.team?.displayName==='Iceland'));
-    $('#nlt').innerHTML=g?`<section class="lg" data-lgctx="uefa.nations"><div class="lgh">${esc(g.name)}</div>${tableHtml(g.standings.entries,[])}</section>`:'<div class="err">Riðill fannst ekki.</div>'}catch(e){$('#nlt').innerHTML='<div class="err">Gat ekki sótt stöðutöflu.</div>'}
+  const sl=natSex==='w'?'fifa.wworldq.uefa':'uefa.nations';
+  view.querySelectorAll('[data-nat]').forEach(b=>b.onclick=()=>{natSex=b.dataset.nat;store.set('natsex',natSex);renderIsland()});
+  try{const st=await get(API2+sl+'/standings',600000);const g=(st.children||[]).find(c=>c.standings?.entries?.some(e=>e.team?.displayName==='Iceland'));
+    $('#nlt').innerHTML=g?`<section class="lg" data-lgctx="${sl}"><div class="lgh">${esc(g.name)}</div>${tableHtml(g.standings.entries,[])}</section>`:'<div class="err">Riðill fannst ekki.</div>'}catch(e){$('#nlt').innerHTML='<div class="err">Gat ekki sótt stöðutöflu.</div>'}
 }
 // ---------- Uppáhald ----------
 
 // ---------- Sjónvarp ----------
 // Sýningarréttur 2026/27. Heimildir: livesoccertv.com, calcioefinanza.it, money.it, techradar.com, 90min.com (nóv. 2026)
 const TV={
- IS:{'eng.1':'Sýn Sport','eng.2':'Viaplay','eng.fa':'Viaplay','uefa.champions':'Sýn Sport · Viaplay','uefa.europa':'Sýn Sport · Viaplay','uefa.europa.conf':'Sýn Sport','ita.1':'Sýn Sport','esp.1':'Livey','ger.1':'Viaplay','isl.1':'Sýn Sport','uefa.nations':'Sýn Sport','uefa.euroq':'Sýn Sport','fifa.worldq.uefa':'Sýn Sport'},
+ IS:{'eng.1':'Sýn Sport','eng.2':'Viaplay','eng.fa':'Viaplay','uefa.champions':'Sýn Sport · Viaplay','uefa.europa':'Sýn Sport · Viaplay','uefa.europa.conf':'Sýn Sport','ita.1':'Sýn Sport','esp.1':'Livey','ger.1':'Viaplay','isl.1':'Sýn Sport','uefa.nations':'Sýn Sport','uefa.euroq':'Sýn Sport','fifa.worldq.uefa':'Sýn Sport','fifa.wworldq.uefa':'RÚV','uefa.weuro':'RÚV','fifa.wwc':'RÚV'},
  IT:{'eng.1':'Sky Sport · NOW','eng.fa':'DAZN · Eurosport','uefa.champions':'Sky Sport · NOW · Prime Video (stórleikur miðvikudags)','uefa.europa':'Sky Sport · NOW','uefa.europa.conf':'Sky Sport · NOW','ita.1':'DAZN · Sky Sport (3 leikir í umferð)','ita.coppa_italia':'Mediaset (Canale 5 / Italia 1)','esp.1':'DAZN','esp.copa_del_rey':'DAZN','ger.1':'Sky Sport · NOW','fra.1':'Ligue 1+'}
 };
 const CH={'Sýn Sport':['https://www.syn.is','#e30613'],'Viaplay':['https://viaplay.is','#1c1c3a'],'Sky Sport':['https://sport.sky.it','#0b2a6b'],'NOW':['https://www.nowtv.it','#00a19a'],'DAZN':['https://www.dazn.com','#0c161c'],'Prime Video':['https://www.primevideo.com','#1399ff'],'Mediaset':['https://www.mediasetinfinity.mediaset.it','#1e3a8a'],'Eurosport':['https://www.eurosport.it','#141b4d'],'Livey':[null,'#333'],'Ligue 1+':[null,'#091c3e']};
