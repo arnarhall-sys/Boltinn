@@ -1,0 +1,33 @@
+== fifa.wwc
+{"name":"FIFA Women's World Cup","n":32,"isl":[]}
+
+== uefa.weuro
+{"name":"UEFA Women's European Championship","n":16,"isl":[{"id":"3683","displayName":"Iceland"}]}
+
+== uefa.wnations
+{"name":null,"n":0,"isl":[]}
+
+== fifa.wworldq.uefa
+{"name":"FIFA Women's World Cup Qualifying - UEFA","n":53,"isl":[{"id":"3683","displayName":"Iceland"}]}
+
+== uefa.weuroq
+{"name":null,"n":0,"isl":[]}
+
+== fifa.friendly.w
+{"name":"Women's International Friendly","n":100,"isl":[]}
+
+== fifa.wworld
+{"name":null,"n":0,"isl":[]}
+
+== fifa.wfriendly
+{"name":null,"n":0,"isl":[]}
+
+== uefa.nations.w
+{"name":null,"n":0,"isl":[]}
+
+== KSÍ competitions containing landslið
+["A landslið karla - Ísland-Mexíkó","Faxaflóamót 2. flokkur kvenna 2026 - A riðill","Faxaflóamót 2. flokkur kvenna 2026 - B riðill","Faxaflóamót 3. flokkur kvenna 2026 - A lið A riðill","Faxaflóamót 3. flokkur kvenna 2026 - A lið B riðill","Faxaflóamót 3. flokkur kvenna 2026 - B lið A riðill","Faxaflóamót 3. flokkur kvenna 2026 - B lið B riðill","Faxaflóamót 4. flokkur kvenna 2026 - A lið A riðill","Faxaflóamót 4. flokkur kvenna 2026 - A lið B riðill","Faxaflóamót 4. flokkur kvenna 2026 - B lið A riðill","Faxaflóamót 4. flokkur kvenna 2026 - B lið B riðill","Faxaflóamót 4. flokkur kvenna 2026 - C lið A riðill","Faxaflóamót 5. flokkur kvenna 2026 - A lið A riðill","Faxaflóamót 5. flokkur kvenna 2026 - A lið B riðill","Faxaflóamót 5. flokkur kvenna 2026 - A lið C riðill","Faxaflóamót 5. flokkur kvenna 2026 - B lið A riðill","Faxaflóamót 5. flokkur kvenna 2026 - B lið B riðill","Faxaflóamót 5. flokkur kvenna 2026 - B lið C riðill","Faxaflóamót 5. flokkur kvenna 2026 - C lið A riðill","Faxaflóamót 5. flokkur kvenna 2026 - C lið B riðill","Faxaflóamót 5. flokkur kvenna 2026 - D lið A riðill","Lengjubikar kvenna 2026 - A deild Riðill 1","Lengjubikar kvenna 2026 - A deild Riðill 2","Lengjubikar kvenna 2026 - A deild Úrslit","Lengjubikar kvenna 2026 - B deild","Lengjubikar kvenna 2026 - C deild Riðill 1","Lengjubikar kvenna 2026 - C deild Riðill 2","Reykjavíkurmót 2. flokkur kvenna 2026 - A lið","Reykjavíkurmót 3. flokkur kvenna 2026 - A lið A riðill","Reykjavíkurmót 3. flokkur kvenna 2026 - A lið B riðill","Reykjavíkurmót 3. flokkur kvenna 2026 - B lið","Reykjavíkurmót 3. flokkur kvenna 2026 - Úrslit","Reykjavíkurmót 4. flokkur kvenna 2026 - A lið","Reykjavíkurmót 4. flokkur kvenna 2026 - B lið","Reykjavíkurmót 4. flokkur kvenna 2026 - C lið","Reykjavíkurmót 5. flokkur kvenna 2026 - A lið","Reykjavíkurmót 5. flokkur kvenna 2026 - B lið","Reykjavíkurmót 5. flokkur kvenna 2026 - C lið","Reykjavíkurmót 5. flokkur kvenna 2026 - D lið","Íslandsmót KSÍ 3. flokkur kvenna 2026 - A lið - A deild lota 1","Íslandsmót KSÍ 3. flokkur kvenna 2026 - A lið - B deild lota 1","Íslandsmót KSÍ 3. flokkur kvenna 2026 - A lið - C deild lota 1"]
+
+== sample match keys
+"[\"filterCategories\",\"paginatedList\"]"
+ct with number
