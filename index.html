@@ -88,6 +88,11 @@ tr[data-team]{cursor:pointer}tr[data-team]:hover td{background:var(--card2)}
 tr.fav td{background:color-mix(in srgb,var(--acc) 12%,transparent)}
 .zone{display:inline-block;width:3px;height:18px;border-radius:2px;vertical-align:middle}
 @media(max-width:520px){.hide-s{display:none}}
+@media(max-width:520px){.m{grid-template-columns:34px minmax(0,1fr) 46px minmax(0,1fr);gap:5px;padding:9px 10px}
+.st{font-size:10px;white-space:normal;line-height:1.15;text-align:center}
+.t{gap:5px;font-size:14px;white-space:normal}.t img{width:18px;height:18px}
+.t span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.2;word-break:break-word;hyphens:auto}
+.sc{font-size:18px}.sc.pre{font-size:13px}}
 .sheet{position:fixed;inset:0;z-index:10;background:var(--bg);overflow-y:auto;transform:translateY(100%);transition:transform .28s ease}
 .sheet.open{transform:none}
 @media(prefers-reduced-motion:reduce){.sheet{transition:none}}
