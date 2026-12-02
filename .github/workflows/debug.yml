@@ -1,0 +1,21 @@
+name: Greining uppstillingar
+on:
+  push:
+    paths: ['.github/workflows/debug.yml']
+permissions: { contents: write }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e; exec > data/net-debug.txt 2>&1
+          A=https://site.api.espn.com/apis/site/v2/sports/soccer
+          for D in 20261202 20261129 20261128; do
+            for E in $(curl -s "$A/eng.1/scoreboard?dates=$D" | jq -r '.events[].id' | head -4); do
+              curl -s "$A/eng.1/summary?event=$E" | jq -c '.rosters[]? | {team:.team.displayName, formation:(.formation // .formationName // null), keys:(keys), xi:[.roster[]|select(.starter)|{n:.athlete.displayName,pos:.position.abbreviation,pn:.position.name,fp:.formationPlace}]|sort_by(.fp|tonumber)}' | head -c 1800; echo
+            done
+          done
+      - run: |
+          git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
+          git add -f data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
