@@ -258,6 +258,12 @@ const DOW=['sun','mán','þri','mið','fim','fös','lau'],MON=['jan','feb','mar'
 const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
 const hm=d=>d.toLocaleTimeString('is-IS',{hour:'2-digit',minute:'2-digit'});
 const dlabel=d=>`${DOW[d.getDay()]} ${d.getDate()}. ${MON[d.getMonth()]}`;
+const calDays=d=>Math.round((new Date(d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
+const dayWord=d=>{const n=calDays(d);return n===0?'Í dag':n===1?'Á morgun':dlabel(new Date(d))};
+// Nákvæmur tími þar til leikur hefst: mínútur/klst. þegar stutt er í, annars dagar
+function until(d){const ms=new Date(d)-Date.now();if(ms<=0)return'';const m=Math.round(ms/6e4);
+  if(m<60)return `eftir ${m} mín.`;if(m<24*60){const hh=Math.floor(m/60),mm=m%60;return `eftir ${hh} klst.${mm&&hh<6?` ${mm} mín.`:''}`}
+  const n=calDays(d);return `eftir ${n} ${n===1?'dag':'daga'}`}
 const cache=new Map();
 async function get(url,ttl=60000){
   const c=cache.get(url);if(c&&Date.now()-c.t<ttl)return c.v;
@@ -528,8 +534,8 @@ async function teamCard(f){
   const st=e=>e.competitions?.[0]?.status?.type?.state;
   const next=evs.find(e=>st(e)!=='post');const past=evs.filter(e=>st(e)==='post').slice(-5);
   const res=e=>{const cs=e.competitions[0].competitors;const me=cs.find(c=>c.team?.id===f.id),op=cs.find(c=>c.team?.id!==f.id);const a=+(me?.score?.value??me?.score),b=+(op?.score?.value??op?.score);return a>b?'S':a<b?'T':'J'};
-  let nextH='';if(next){const cs=next.competitions[0].competitors;const op=cs.find(c=>c.team?.id!==f.id);const home=cs.find(c=>c.team?.id===f.id)?.homeAway==='home';const d=new Date(next.date);const days=Math.ceil((d-now)/864e5);
-    nextH=`<button class="nx" data-ev="${esc(next.id)}" data-lg="${esc(f.lg)}"><div><div class="sub">Næsti leikur${st(next)==='in'?' · <span style="color:var(--live)">Í gangi</span>':''}</div><b>${esc(tn(op?.team))}</b> <span class="sub">${home?'heima':'úti'}</span>${tvFor(f.lg)?`<span class="tvrow">${tvChips(f.lg,1)}</span>`:''}</div><div class="when">${esc(dlabel(d))}<small>${esc(hm(d))}${days>0&&st(next)!=='in'?` · eftir ${days} ${days===1?'dag':'daga'}`:''}</small></div></button>`}
+  let nextH='';if(next){const cs=next.competitions[0].competitors;const op=cs.find(c=>c.team?.id!==f.id);const home=cs.find(c=>c.team?.id===f.id)?.homeAway==='home';const d=new Date(next.date);
+    nextH=`<button class="nx" data-ev="${esc(next.id)}" data-lg="${esc(f.lg)}"><div><div class="sub">Næsti leikur${st(next)==='in'?' · <span style="color:var(--live)">Í gangi</span>':''}</div><b>${esc(tn(op?.team))}</b> <span class="sub">${home?'heima':'úti'}</span>${tvFor(f.lg)?`<span class="tvrow">${tvChips(f.lg,1)}</span>`:''}</div><div class="when">${esc(dayWord(d))}<small>${esc(hm(d))}${st(next)!=='in'&&until(d)?` · ${until(d)}`:''}</small></div></button>`}
   let inj=null;if(f.lg==='eng.1'){try{inj=await teamAbsences(T.displayName||f.name)}catch(e){}}
   let nx=null;if(next){const cs=next.competitions[0].competitors;nx={d:new Date(next.date),op:tn(cs.find(c=>c.team?.id!==f.id)?.team),home:cs.find(c=>c.team?.id===f.id)?.homeAway==='home',live:st(next)==='in',attr:`data-ev="${esc(next.id)}" data-lg="${esc(next._lg||f.lg)}"`}}
   return {nx,head:T.standingSummary||LEAGUES.find(l=>l.id===f.lg)?.n||'',next:nextH,
@@ -549,9 +555,9 @@ async function nextFavStrip(){
   const chips=rows.map(({f,nx})=>{
     if(!nx)return `<span class="fc off"><b>${esc(f.name)}</b><span class="tip">Enginn leikur á dagskrá</span></span>`;
     const days=Math.round((new Date(nx.d).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
-    const short=nx.live?'Í gangi':days===0?'Í dag '+hm(nx.d):days===1?'Á morgun':dlabel(nx.d);
-    const full=nx.live?'Spilar núna':`${days===0?'Í dag':days===1?'Á morgun':dlabel(nx.d)} kl. ${hm(nx.d)}`;
-    return `<button class="fc ${nx.live?'live':days===0?'today':''}" ${nx.attr}><b>${esc(f.name)}</b><small>${esc(short)}</small><span class="tip">${esc(full)}<br>${nx.home?'Heima gegn':'Úti gegn'} ${esc(nx.op)}${days>1&&!nx.live?`<br><span style="opacity:.7">eftir ${days} daga</span>`:''}</span></button>`}).join('');
+    const short=nx.live?'Í gangi':days===0?(new Date(nx.d)-Date.now()<3*36e5?until(nx.d).replace('eftir ','Eftir '):'Í dag '+hm(nx.d)):days===1?'Á morgun':dlabel(nx.d);
+    const full=nx.live?'Spilar núna':`${dayWord(nx.d)} kl. ${hm(nx.d)}`;
+    return `<button class="fc ${nx.live?'live':days===0?'today':''}" ${nx.attr}><b>${esc(f.name)}</b><small>${esc(short)}</small><span class="tip">${esc(full)}<br>${nx.home?'Heima gegn':'Úti gegn'} ${esc(nx.op)}${!nx.live&&until(nx.d)?`<br><span style="opacity:.7">${until(nx.d)}</span>`:''}</span></button>`}).join('');
   return `<div class="favc"><span class="favh">★ Næst hjá liðunum mínum</span>${chips}</div>`;
 }
 // ---------- Stöðutafla ----------
