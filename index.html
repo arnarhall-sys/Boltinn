@@ -126,7 +126,7 @@ h1{cursor:pointer;user-select:none}
 .pcard{position:relative;width:min(420px,100%);max-height:calc(100dvh - 32px);overflow:auto;border-radius:22px;background:var(--card);border:2px solid #d8b649;box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 4px rgba(216,182,73,.18);animation:pcin .22s ease}@keyframes pcin{from{transform:scale(.92) translateY(10px);opacity:0}}
 .pcx{position:absolute;top:10px;right:10px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:16px;cursor:pointer}
 .pctop{position:relative;display:flex;align-items:flex-end;gap:14px;padding:22px 18px 16px;background:linear-gradient(160deg,#2f6b42,#12301f 70%);border-bottom:2px solid #d8b649;border-radius:20px 20px 0 0}
-.pcph{width:118px;height:118px;border-radius:16px;border:2px solid rgba(255,255,255,.35)}.pcph span{font-size:40px}
+.pcph{width:132px;height:150px;border-radius:16px;border:2px solid rgba(255,255,255,.35);background:radial-gradient(circle at 50% 30%,#4a8d5e,#1d3a27)}.pcph img{object-position:50% 15%}.pph.has span,.pcph.has span{display:none}.pph img,.pcph img{animation:phin .25s ease}@keyframes phin{from{opacity:0}}.pcph span{font-size:40px}
 .pcno{position:absolute;top:14px;left:20px;font:700 30px/1 'Barlow Condensed',sans-serif;color:#d8b649;text-shadow:0 2px 6px rgba(0,0,0,.5)}
 .pcname{min-width:0;color:#fff}.pcname small{display:block;font-size:12px;opacity:.75}.pcname b{display:block;font:700 30px/1.05 'Barlow Condensed',sans-serif;letter-spacing:.3px}.pcclub{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;opacity:.95}.pcclub img{width:20px;height:20px;object-fit:contain}
 .pcbody{padding:14px 18px 18px}.pcfacts{display:flex;gap:14px;align-items:flex-start}.pcfacts>div{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.pf span{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}.pf b{font-weight:600;font-size:14px}
@@ -983,7 +983,7 @@ function playerBasic(pid,name){
     const dob=a.dateOfBirth?new Date(a.dateOfBirth):null;
     return{pid,name:a.displayName||name,full:a.fullName||name,jersey:a.jersey||'',pos,posIs:POS_IS[pos.toLowerCase()]||pos,age:a.age||(dob?Math.floor((Date.now()-dob)/3.15576e10):null),dob,cm:cmFrom(a),kg:a.weight?Math.round(a.weight*0.4536):null,
       nat:a.citizenship||a.citizenshipCountry?.name||'',flag:a.flag?.href||a.citizenshipCountry?.flag?.href||'',team:a.team?.displayName||'',teamLogo:a.team?.logos?.[0]?.href||a.team?.logo||'',
-      photo:a.headshot?.href||(pid?`https://a.espncdn.com/i/headshots/soccer/players/full/${pid}.png`:''),birth:a.displayBirthPlace||[a.birthPlace?.city,a.birthPlace?.country].filter(Boolean).join(', ')}
+      photo:a.headshot?.href||'',birth:a.displayBirthPlace||[a.birthPlace?.city,a.birthPlace?.country].filter(Boolean).join(', ')}
   })();
 }
 async function playerWiki(name){
@@ -1005,13 +1005,22 @@ async function playerWiki(name){
       car.forEach(c=>c.name=lab[c.q]||c.q);
       const lang=ent.sitelinks?.iswiki?'is':'en',title=ent.sitelinks?.[lang+'wiki']?.title||hit.title;
       let ext='';try{const sm=await get(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`,604800000);ext=sm.extract||''}catch(e){}
-      return{photo:pg.thumbnail?.source||'',career:car.sort((a,b)=>(a.from||0)-(b.from||0)),ext,lang,url:`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`};
+      const p18=C.P18?.[0]?.mainsnak?.datavalue?.value;
+      return{photo:pg.thumbnail?.source||(p18?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p18)}?width=500`:''),career:car.sort((a,b)=>(a.from||0)-(b.from||0)),ext,lang,url:`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`};
     }
     return null;
   })().catch(()=>null);
 }
+// Ljósmynd: opinber mynd úrvalsdeildarinnar (Fantasy-kóði) fyrir EPL-leikmenn, annars Wikipedia/Wikimedia
+function fplFind(b){const F=window.FPL;if(!F?.elements)return null;const full=norm(b.full||b.name),lastN=norm(b.name).split(' ').slice(-1)[0],tm=norm(b.team);
+  const tn2=id=>{const t=F.teams.find(x=>x.id===id);return t?norm(t.name):''};
+  return F.elements.find(e=>norm(e.first_name+' '+e.second_name)===full)||F.elements.find(e=>norm(e.web_name)===lastN&&tm&&(tm.includes(tn2(e.team))||norm(FPLTEAM[tm]||'')===tn2(e.team)))||null}
+function playerPhoto(b){const k='ph:'+(b.pid||b.name);if(PC[k])return PC[k];
+  return PC[k]=(async()=>{if(b.photo)return b.photo;try{await loadFpl();const e=fplFind(b);if(e?.code)return `https://resources.premierleague.com/premierleague/photos/players/250x250/p${e.code}.png`}catch(x){}
+    const w=await playerWiki(b.full||b.name);return w?.photo||''})()}
+function fillPhoto(box,b){playerPhoto(b).then(u=>{if(!u||!box.isConnected)return;const im=new Image();im.alt='';im.onload=()=>{box.querySelector('img')?.remove();box.prepend(im);box.classList.add('has')};im.src=u})}
 const initials=n=>String(n||'?').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
-function photoHtml(b,cls){const alt=esc(initials(b.name));return b.photo?`<div class="${cls}"><img src="${esc(b.photo)}" alt="" onerror="this.remove()"><span>${alt}</span></div>`:`<div class="${cls}"><span>${alt}</span></div>`}
+function photoHtml(b,cls){return `<div class="${cls}"><span>${esc(initials(b.name))}</span></div>`}
 function miniPitch(x,y){return `<svg class="mpitch" viewBox="0 0 68 100" aria-hidden="true"><rect x="1" y="1" width="66" height="98" rx="3"/><line x1="1" y1="50" x2="67" y2="50"/><circle cx="34" cy="50" r="8"/><rect x="18" y="1" width="32" height="14"/><rect x="18" y="85" width="32" height="14"/>${x!=null?`<circle class="dot" cx="${Math.max(6,Math.min(62,x*0.68))}" cy="${y}" r="5"/>`:''}</svg>`}
 function posXY(pos){const p=(pos||'').toLowerCase();if(/goal/.test(p))return[50,92];if(/left back|left wing.?back/.test(p))return[15,72];if(/right back|right wing.?back/.test(p))return[85,72];if(/defen|back/.test(p))return[50,75];if(/defensive mid/.test(p))return[50,60];if(/left (mid|wing)/.test(p))return[15,40];if(/right (mid|wing)/.test(p))return[85,40];if(/attacking/.test(p))return[50,35];if(/mid/.test(p))return[50,50];if(/forward|striker|wing/.test(p))return[50,18];return[null,null]}
 // Lítið spjald þegar farið er yfir leikmann með músinni
@@ -1021,6 +1030,7 @@ async function showPop(el){const pid=el.dataset.pid,name=el.dataset.pn;if(!name)
   const b=await playerBasic(pid,name);if(hovEl!==el)return;
   const role=el.dataset.pr||b.posIs;
   pop.innerHTML=`${photoHtml(b,'pph')}<div><b>${esc(b.name)}</b><div class="sub">${esc(role||'')}${b.age?' · '+esc(b.age)+' ára':''}</div><div class="sub">${b.flag?`<img src="${esc(b.flag)}" alt="" style="width:16px;vertical-align:-2px;margin-right:4px">`:''}${esc(NAT_IS[b.nat]||b.nat||'')}</div><div class="sub" style="opacity:.7;margin-top:2px">Smelltu fyrir leikmannaspjald</div></div>`;
+  fillPhoto(pop.querySelector('.pph'),b);
   const r=el.getBoundingClientRect();pop.classList.add('on');const pw=pop.offsetWidth,ph=pop.offsetHeight;
   let x=r.left+r.width/2-pw/2;x=Math.max(8,Math.min(innerWidth-pw-8,x));let y=r.top-ph-10;if(y<8)y=r.bottom+10;
   pop.style.left=x+'px';pop.style.top=y+'px'}
@@ -1059,9 +1069,8 @@ async function openPlayer(el){
    <div class="pcbody"><div class="pcfacts"><div>${facts.map(([k,v])=>`<div class="pf"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>${miniPitch(x,y)}</div>
    ${fplH}${stats}<div id="pcwiki"><h5>Ferill</h5><div class="spin" style="margin:14px auto"></div></div>
    <div class="pclinks">${pid?`<a href="https://www.espn.com/soccer/player/_/id/${esc(pid)}" target="_blank" rel="noopener">ESPN ↗</a>`:''}</div></div>`;
+  fillPhoto(card.querySelector('.pcph'),b);
   const w=await playerWiki(b.full||name);const box=$('#pcwiki');if(!box||!pcard.classList.contains('on'))return;
-  if(!b.photo&&w?.photo){const ph=card.querySelector('.pcph');if(ph)ph.innerHTML=`<img src="${esc(w.photo)}" alt=""><span>${esc(initials(b.name))}</span>`}
-  else if(w?.photo){const im=card.querySelector('.pcph img');if(im)im.onerror=()=>{im.src=w.photo;im.onerror=()=>im.remove()}}
   if(!w){box.innerHTML='<h5>Ferill</h5><p class="note">Ferill fannst ekki á Wikipedia.</p>';return}
   const car=w.career.filter(c=>c.from||c.to);
   box.innerHTML=(car.length?`<h5>Ferill</h5><div class="pcar">${car.map(c=>`<div class="${c.to?'':'now'}"><span class="yr">${esc(c.from||'?')}–${esc(c.to||'')}</span><span>${esc(c.name)}${c.loan?' <small>(lán)</small>':''}</span><span class="sub">${c.apps!=null?esc(c.apps)+' leikir':''}${c.goals!=null?' · '+esc(c.goals)+' mörk':''}</span></div>`).join('')}</div>`:'')

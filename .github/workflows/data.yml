@@ -20,7 +20,7 @@ jobs:
         run: |
           mkdir -p data
           if curl -sfL --max-time 40 -A "Mozilla/5.0 Boltinn" https://fantasy.premierleague.com/api/bootstrap-static/ -o /tmp/fpl.json; then
-            jq -c '{teams:[.teams[]|{id,name,short_name}],elements:[.elements[]|{team,status,news,chance_of_playing_next_round,web_name,first_name,second_name,element_type,now_cost,total_points,form,selected_by_percent,goals_scored,assists,minutes,event_points}]}' /tmp/fpl.json > /tmp/fpl.min.json
+            jq -c '{teams:[.teams[]|{id,name,short_name}],elements:[.elements[]|{code,team,status,news,chance_of_playing_next_round,web_name,first_name,second_name,element_type,now_cost,total_points,form,selected_by_percent,goals_scored,assists,minutes,event_points}]}' /tmp/fpl.json > /tmp/fpl.min.json
             { printf 'window.FPL='; cat /tmp/fpl.min.json; printf ';\n'; } > data/fpl.js
           fi
       - name: Íslensku mótin (KSÍ)
