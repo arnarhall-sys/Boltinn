@@ -1,0 +1,24 @@
+name: Greining mynda
+on:
+  push:
+    paths: ['.github/workflows/debug.yml']
+permissions: { contents: write }
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set +e; exec > data/net-debug.txt 2>&1
+          A=https://site.api.espn.com/apis/site/v2/sports/soccer
+          for T in 364 382 86 160; do L=eng.1; [ $T = 86 ] && L=esp.1; [ $T = 160 ] && L=fra.1
+            curl -s "$A/$L/teams/$T/roster" | jq -r '.athletes[0:6][]|"\(.id) \(.displayName)"' | while read ID N; do
+              printf "%s %s: " "$ID" "$N"; curl -s -o /tmp/i -w "%{http_code} %{size_download}" "https://a.espncdn.com/i/headshots/soccer/players/full/$ID.png"; md5sum /tmp/i | cut -c1-8
+            done; done
+          echo "fake:"; curl -s -o /tmp/i -w "%{http_code} %{size_download}\n" "https://a.espncdn.com/i/headshots/soccer/players/full/999999999.png"
+          curl -s https://fantasy.premierleague.com/api/bootstrap-static/ | jq -c '[.elements[0:3][]|{web_name,code,photo}]'
+          for S in 110x140 250x250; do curl -s -o /dev/null -w "$S %{http_code} %{size_download}\n" "https://resources.premierleague.com/premierleague/photos/players/$S/p219847.png"; done
+          curl -s -D /tmp/h -o /dev/null "https://resources.premierleague.com/premierleague/photos/players/250x250/p219847.png"; grep -i "content-type\|access-control" /tmp/h
+      - run: |
+          git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
+          git add -f data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
