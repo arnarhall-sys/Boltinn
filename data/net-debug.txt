@@ -1,0 +1,45 @@
+size 737131
+xmlns:atom="http://www.w3.org/2005/Atom"
+xmlns:content="http://purl.org/rss/1.0/modules/content/"
+xmlns:dc="http://purl.org/dc/elements/1.1/"
+xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"
+xmlns:media="http://search.yahoo.com/mrss/"
+xmlns:podcast="https://podcastindex.org/namespace/1.0"
+== alt/video counts
+9
+== first item
+<item><title>Helgaruppgjör Dr. Football - Titillinn nálgast Norður London og United nálgast botnsætið um jólin</title><description>Doc, Albert Ingason og Viktor Unnar
+Chapters
+
+00:00:00 Opnun og jólaspjall - Jólagjafir og bækur
+00:05:55 Netflix tryggja sér HM 2030/2034
+00:12:02 Undankeppni EM og íslenska kvennalandsliðið
+00:24:43 Manchester City 3-3 Chelsea - Skemmtilegt jafntefli
+00:30:42 Crystal Palace 2-1 Manchester United - United í erfiðleikum
+00:38:45 Liverpool 0-0 Leeds - Liverpool skora ekki á Anfield
+00:45:06 Brighton gegn Everton og fleiri úrslit - Helgaruppgjör
+00:50:36 Coventry 0-6 Aston Villa
+00:56:18 Newcastle, Brentford og fleiri úrslit
+00:57:33 Arsenal 4-1 Bournemouth - Var þetta víti?
+01:14:16 Lokaorð og Manchester City málið</description><guid isPermaLink="false">flightcast:01M9T70HA469JSSF5J61KG7CFS</guid><pubDate>Mon, 14 Dec 2026 12:09:16 -0000</pubDate><enclosure url="https://episode.flightcast.com/01M9T70HA469JSSF5J61KG7CFS.mp3" length="0" type="audio/mpeg"></enclosure><author>Hjörvar Hafliðason</author><content:encoded><![CDATA[<p class="text-node">Doc, Albert Ingason og Viktor Unnar</p><p class="text-node"></p><p class="text-node"><h3>Chapters</h3><ul><li><strong>00:00:00</strong> Opnun og jólaspjall - Jólagjafir og bækur</li><li><strong>00:05:55</strong> Netflix tryggja sér HM 2030/2034</li><li><strong>00:12:02</strong> Undankeppni EM og íslenska kvennalandsliðið</li><li><strong>00:24:43</strong> Manchester City 3-3 Chelsea - Skemmtilegt jafntefli</li><li><strong>00:30:42</strong> Crystal Palace 2-1 Manchester United - United í erfiðleikum</li><li><strong>00:38:45</strong> Liverpool 0-0 Leeds - Liverpool skora ekki á Anfield</li><li><strong>00:45:06</strong> Brighton gegn Everton og fleiri úrslit - Helgaruppgjör</li><li><strong>00:50:36</strong> Coventry 0-6 Aston Villa</li><li><strong>00:56:18</strong> Newcastle, Brentford og fleiri úrslit</li><li><strong>00:57:33</strong> Arsenal 4-1 Bournemouth - Var þetta víti?</li><li><strong>01:14:16</strong> Lokaorð og Manchester City málið</li></ul></p>]]></content:encoded><itunes:title>Helgaruppgjör Dr. Football - Titillinn nálgast Norður London og United nálgast botnsætið um jólin</itunes:title><itunes:author>Hjörvar Hafliðason</itunes:author><itunes:image href="https://files.flightcast.com/workspaces/h94rdt9e4tsx0beyjq3rfvc6/01M9T70VM0TF3ZA4W66Z3QBH6V/avatars_000560435826_nbbik1_original_ytjldlh_bawuewr.jpg"></itunes:image><itunes:episodeType>full</itunes:episodeType><itunes:duration>4619</itunes:duration><itunes:explicit>false</itunes:explicit><itunes:summary>Doc, Albert Ingason og Viktor Unnar
+Chapters
+
+00:00:00 Opnun og jólaspjall - Jólagjafir og bækur
+00:05:55 Netflix tryggja sér HM 2030/2034
+00:12:02 Undankeppni EM og íslenska kvennalandsliðið
+00:24:43 Manchester City 3-3 Chelsea - Skemmtilegt jafntefli
+00:30:42 Crystal Palace 2-1 Manchester United - United í erfiðleikum
+00:38:45 Liverpool 0-0 Leeds - Liverpool skora ekki á Anfield
+00:45:06 Brighton gegn Everton og fleiri úrslit - Helgaruppgjör
+00:50:36 Coventry 0-6 Aston Villa
+00:56:18 Newcastle, Brentford og fleiri úrslit
+00:57:33 Arsenal 4-1 Bournemouth - Var þetta víti?
+01:14:16 Lokaorð og Manchester City málið</itunes:summary><podcast:image href="https://files.flightcast.com/workspaces/h94rdt9e4tsx0beyjq3rfvc6/01M9T70S2WVENNXXFTG65RSZZW/doc_full_size.png" aspect-ratio="16/9"></podcast:image><media:thumbnail url="https://files.flightcast.com/workspaces/h94rdt9e4tsx0beyjq3rfvc6/01M9T70S2WVENNXXFTG65RSZZW/doc_f
+== channel tail
+aðvarp sem fjallar um fótbolta og stundum aðrar íþróttir.</description><language>is</language><copyright>All rights reserved</copyright><lastBuildDate>Mon, 14 Dec 2026 12:46:19 -0000</lastBuildDate><pubDate>Mon, 14 Dec 2026 12:09:16 -0000</pubDate><docs>https://rss2.flightcast.com/oc93y2au2em6nuna7rp6dmsl.xml</docs><generator>Flightcast RSS Feed Generator</generator><image><title>Dr. Football Podcast</title><url>https://files.flightcast.com/workspaces/h94rdt9e4tsx0beyjq3rfvc6/podcasts/oc93y2au2em6nuna7rp6dmsl/aygx5dj3moxkrb9fh9g5amx8.jpg</url><link>https://soundcloud.com/hj-rvar-hafli-ason</link></image><atom:link rel="self" href="https://rss2.flightcast.com/oc93y2au2em6nuna7rp6dmsl.xml" type="application/rss+xml"></atom:link><itunes:type>episodic</itunes:type><itunes:image href="https://files.flightcast.com/workspaces/h94rdt9e4tsx0beyjq3rfvc6/podcasts/oc93y2au2em6nuna7rp6dmsl/aygx5dj3moxkrb9fh9g5amx8.jpg"></itunes:image><itunes:author>Hjörvar Hafliðason</itunes:author><itunes:owner><itunes:name>Dr. Football Podcast</itunes:name><itunes:email>hjorvar80@gmail.com</itunes:email></itunes:owner><itunes:summary>Á toppnum síðan 2018. Í beinni frá Húsi fótboltans á Íslandi. Hlaðvarp sem fjallar um fótbolta og stundum aðrar íþróttir.</itunes:summary><itunes:subtitle>Á toppnum síðan 2018. Í beinni frá Húsi fótboltan…</itunes:subtitle><itunes:explicit>false</itunes:explicit><itunes:category text="Sports"></itunes:category><podcast:locked owner="hjorvar80@gmail.com">yes</podcast:locked>
+== YT channel
+     53 "canonicalBaseUrl":"/@Dr.FootballPodcast"
+     20 "canonicalBaseUrl":"/@drsportsmedia"
+      6 "canonicalBaseUrl":"/@soccereducationusa5290"
+      5 "canonicalBaseUrl":"/@tebodid"
+      5 "canonicalBaseUrl":"/@SKORNorthFootballTakes"
