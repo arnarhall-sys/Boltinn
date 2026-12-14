@@ -25,6 +25,8 @@ jobs:
           fi
       - name: Íslensku mótin (KSÍ)
         run: python3 scripts/ksi.py data || true
+      - name: Hlaðvörp
+        run: python3 scripts/pods.py data || true
       - name: Vista
         run: |
           git config user.name "boltinn-bot"; git config user.email "boltinn-bot@users.noreply.github.com"

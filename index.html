@@ -135,6 +135,20 @@ h1{cursor:pointer;user-select:none}
 .pcar>div{display:grid;grid-template-columns:86px 1fr auto;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.pcar .yr{color:var(--mute);font-variant-numeric:tabular-nums}.pcar .now span:nth-child(2){font-weight:600;color:var(--acc2)}
 .pcext{font-size:14px;line-height:1.5;color:var(--ink);margin:0}.pclinks{display:flex;gap:10px;margin-top:14px}.pclinks a{font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:inherit;text-decoration:none}
 .pfpl{margin-top:12px;padding:8px 12px;border-radius:12px;background:rgba(55,0,60,.35);border:1px solid rgba(160,90,200,.4);font-size:14px}.pfpl span{font-size:11px;text-transform:uppercase;letter-spacing:.4px;opacity:.8;margin-right:8px}
+#mplayer{position:fixed;left:0;right:0;bottom:calc(var(--navh,62px) + env(safe-area-inset-bottom));z-index:40;background:#17211b;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.35)}
+body.hasplayer main,body.hasplayer .sheet{padding-bottom:150px}body.sheeton #mplayer{bottom:0;padding-bottom:env(safe-area-inset-bottom)}
+.mpbar{height:5px;background:rgba(255,255,255,.12);cursor:pointer}.mpbar i{display:block;height:100%;background:var(--acc)}
+.mpin{display:flex;align-items:center;gap:8px;max-width:900px;margin:0 auto;padding:8px 12px}.mpin img{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:none}
+.mpinfo{flex:1;min-width:0}.mpinfo b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpinfo>span{font-size:12px;color:var(--mute)}
+.mpin button{flex:none;background:none;border:0;color:inherit;font-size:19px;width:38px;height:38px;border-radius:50%;cursor:pointer;position:relative}.mpin button small{position:absolute;font-size:8px;left:0;right:0;bottom:6px}.mpin button:hover{background:var(--line)}
+.mpin .mpp{background:var(--acc);color:#0d1210;font-size:15px}.mpin .mpp:hover{background:var(--acc2)}.mprate{font-size:13px!important;font-weight:700}
+@media(max-width:520px){.mprate{display:none}.mpin button{width:34px}}
+.podh{display:flex;gap:14px;align-items:center;padding:14px}.podh img{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none}.podh b{font:700 26px/1.1 'Barlow Condensed',sans-serif}
+.podl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.podl a{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:inherit;text-decoration:none}
+.ep{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}.ep:hover{background:var(--card2)}.ep.on{background:rgba(90,180,110,.08)}
+.epplay{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--acc);color:#0d1210;font-size:14px;cursor:pointer;margin-top:2px}.ep.heard .epplay{background:var(--line);color:inherit}
+.epm{flex:1;min-width:0}.epm b{display:block;font-size:15px;line-height:1.3}.epm p{margin:4px 0 0;font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.epbar{height:3px;border-radius:2px;background:transparent;margin-top:6px;overflow:hidden}.eppr{display:block;height:100%;width:0;background:var(--acc)}
 .hero .tm{font-weight:600;font-size:14px;position:relative;z-index:1}
 .hero .big{font-size:clamp(44px,12vw,64px);line-height:1;position:relative;z-index:1}
 .hero .hs{font-size:13px;opacity:.85;margin-top:6px;position:relative;z-index:1}
@@ -239,9 +253,10 @@ h1{cursor:pointer;user-select:none}
 </head>
 <body>
 <header>
-  <div class="top"><h1 id="logo" title="Forsíða">Bolt<span>inn</span></h1><div style="display:flex;gap:4px;align-items:center"><button class="upd" id="srch" aria-label="Leita að liði" style="font-size:20px;width:44px;height:44px">⌕</button><button class="upd" id="refresh" aria-label="Uppfæra">↻ <span id="updt"></span></button></div></div>
+  <div class="top"><h1 id="logo" title="Forsíða">Bolt<span>inn</span></h1><div style="display:flex;gap:4px;align-items:center"><button class="upd" id="podbtn" aria-label="Hlaðvörp" title="Hlaðvörp" style="font-size:19px;width:44px;height:44px">🎧</button><button class="upd" id="srch" aria-label="Leita að liði" style="font-size:20px;width:44px;height:44px">⌕</button><button class="upd" id="refresh" aria-label="Uppfæra">↻ <span id="updt"></span></button></div></div>
   <div class="dayrow" id="dayrow"><button class="darr" id="dprev" aria-label="Fyrri dagur">‹</button><div class="days" id="days"></div><button class="darr" id="dnext" aria-label="Næsti dagur">›</button></div>
 </header>
+<div id="mplayer" hidden></div>
 <main id="view"><div class="spin"></div></main>
 <nav>
   <button data-tab="leikir" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/></svg>Leikir</button>
@@ -1086,6 +1101,57 @@ async function openPlayer(el){
     +(w.ext?`<h5>Um leikmanninn</h5><p class="pcext">${esc(w.ext)}</p>`:'')+`<div class="pclinks"><a href="${esc(w.url)}" target="_blank" rel="noopener">Wikipedia ↗</a>${pid?`<a href="https://www.espn.com/soccer/player/_/id/${esc(pid)}" target="_blank" rel="noopener">ESPN ↗</a>`:''}</div>`;
   card.querySelectorAll('.pcbody > .pclinks').forEach(x=>x.remove());
 }
+
+// ---------- Hlaðvörp (RSS sótt af GitHub í data/pods.js) ----------
+let podP=null;
+function loadPods(){if(podP)return podP;podP=new Promise(res=>{if(window.PODS)return res(window.PODS);setTimeout(()=>res(window.PODS||null),8000);const s=document.createElement('script');s.src='data/pods.js?'+Math.floor(Date.now()/600000);s.onload=()=>res(window.PODS||null);s.onerror=()=>res(null);document.head.appendChild(s)});return podP}
+const fmtDur=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
+const durTxt=s=>{if(!s)return'';const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} klst. ${m} mín.`:`${m} mín.`};
+const audio=new Audio();audio.preload='metadata';let curEp=null;
+const podPos=()=>store.get('podpos',{});
+function savePos(){if(!curEp)return;const P=podPos();P[curEp.e.id]={t:Math.floor(audio.currentTime),d:Math.floor(audio.duration||curEp.e.dur||0)};const ks=Object.keys(P);if(ks.length>200)delete P[ks[0]];store.set('podpos',P)}
+let _spT=0;audio.addEventListener('timeupdate',()=>{drawPlayer(true);if(Date.now()-_spT>5000){_spT=Date.now();savePos()}});
+['play','pause','ended','loadedmetadata'].forEach(ev=>audio.addEventListener(ev,()=>{savePos();drawPlayer();document.querySelectorAll('[data-ep]').forEach(markEp)}));
+function playEp(pod,e){
+  if(curEp?.e.id===e.id){audio.paused?audio.play():audio.pause();return}
+  savePos();curEp={pod,e};audio.src=e.url;const P=podPos()[e.id];if(P&&P.t&&(!P.d||P.t<P.d-20))audio.currentTime=P.t;
+  audio.play().catch(()=>{});track('pod');store.set('podlast',{pid:pod.id,eid:e.id});
+  if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:e.t,artist:pod.name,artwork:[{src:e.img||pod.img,sizes:'512x512'}]});
+    navigator.mediaSession.setActionHandler('seekbackward',()=>audio.currentTime-=15);navigator.mediaSession.setActionHandler('seekforward',()=>audio.currentTime+=30)}
+  drawPlayer();
+}
+function drawPlayer(onlyTime){
+  const el=$('#mplayer');if(!curEp){el.hidden=true;document.body.classList.remove('hasplayer');return}
+  const d=audio.duration||curEp.e.dur||0,t=audio.currentTime||0;
+  if(onlyTime&&el.querySelector('.mpbar')){el.querySelector('.mpbar i').style.width=(d?t/d*100:0)+'%';el.querySelector('.mpt').textContent=`${fmtDur(t)} / ${fmtDur(d)}`;return}
+  el.hidden=false;document.body.classList.add('hasplayer');
+  el.innerHTML=`<div class="mpbar" title="Spóla"><i style="width:${d?t/d*100:0}%"></i></div><div class="mpin"><img src="${esc(curEp.e.img||curEp.pod.img)}" alt=""><div class="mpinfo"><b>${esc(curEp.e.t)}</b><span><span class="mpt">${fmtDur(t)} / ${fmtDur(d)}</span> · ${esc(curEp.pod.name)}</span></div>
+    <button data-mp="back" aria-label="Aftur um 15 sek.">↺<small>15</small></button><button data-mp="play" class="mpp" aria-label="${audio.paused?'Spila':'Stöðva'}">${audio.paused?'▶':'❚❚'}</button><button data-mp="fwd" aria-label="Áfram um 30 sek.">↻<small>30</small></button>
+    <button data-mp="rate" class="mprate" aria-label="Hraði">${audio.playbackRate}×</button><button data-mp="x" aria-label="Loka spilara">✕</button></div>`;
+}
+$('#mplayer').addEventListener('click',e=>{const b=e.target.closest('[data-mp]'),bar=e.target.closest('.mpbar');
+  if(bar){const r=bar.getBoundingClientRect(),d=audio.duration||0;if(d)audio.currentTime=(e.clientX-r.left)/r.width*d;return}
+  if(!b)return;const k=b.dataset.mp;
+  if(k==='play')audio.paused?audio.play():audio.pause();if(k==='back')audio.currentTime-=15;if(k==='fwd')audio.currentTime+=30;
+  if(k==='rate'){const R=[1,1.25,1.5,1.75,2,0.8];audio.playbackRate=R[(R.indexOf(audio.playbackRate)+1)%R.length];drawPlayer()}
+  if(k==='x'){savePos();audio.pause();curEp=null;drawPlayer()}});
+function markEp(row){const id=row.dataset.ep,P=podPos()[id],playing=curEp?.e.id===id&&!audio.paused;
+  row.querySelector('.epplay').textContent=playing?'❚❚':'▶';row.classList.toggle('on',curEp?.e.id===id);
+  const pr=row.querySelector('.eppr');if(pr){const pc=P&&P.d?Math.min(100,P.t/P.d*100):0;pr.style.width=pc+'%';row.classList.toggle('heard',pc>95)}}
+function openPods(){nav('pods',[]);track('pods');
+  openSheet('Hlaðvörp',async()=>{$('#sttl').textContent='Hlaðvörp';sbody.innerHTML='<div class="spin"></div>';
+    const pods=await loadPods();
+    if(!pods?.length){sbody.innerHTML='<div class="empty">Hlaðvörpin eru ekki komin inn enn. Prófaðu aftur eftir smástund.</div>';return}
+    sbody.innerHTML=pods.map(pod=>`<section class="lg podc"><div class="podh"><img src="${esc(pod.img)}" alt=""><div><b>${esc(pod.name)}</b><div class="sub">${esc(pod.host||'')}</div><div class="podl">${Object.entries(pod.links||{}).map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join('')}</div></div></div>
+      ${pod.eps.slice(0,40).map(e=>{const dt=e.d?new Date(e.d):null;return `<div class="ep" data-ep="${esc(e.id)}" data-pod="${esc(pod.id)}"><button class="epplay" aria-label="Spila">▶</button><div class="epm"><b>${esc(e.t)}</b><span class="sub">${dt?esc(dayWord(dt)):''}${e.dur?' · '+esc(durTxt(e.dur)):''}</span>${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="epbar"><i class="eppr"></i></div></div></div>`}).join('')}</section>`).join('')
+      +'<p class="note">Þættirnir eru sóttir sjálfkrafa úr opnum RSS-straumi hlaðvarpsins á 30 mínútna fresti. Appið man hvar þú hættir í hverjum þætti.</p>';
+    sbody.querySelectorAll('[data-ep]').forEach(markEp);
+    sbody.querySelectorAll('.ep').forEach(row=>row.addEventListener('click',e=>{if(e.target.closest('a'))return;const pod=pods.find(p=>p.id===row.dataset.pod),ep=pod?.eps.find(x=>x.id===row.dataset.ep);if(ep)playEp(pod,ep)}));
+  });
+}
+$('#podbtn').addEventListener('click',openPods);
+{const nv=document.querySelector('nav');if(nv)document.documentElement.style.setProperty('--navh',(nv.offsetHeight||62)-(parseFloat(getComputedStyle(nv).paddingBottom)||0)+'px')}
+new MutationObserver(()=>document.body.classList.toggle('sheeton',sheet.classList.contains('open'))).observe(sheet,{attributes:true,attributeFilter:['class']});
 // ---------- Saga viðureigna (síðustu 10 tímabil, allar keppnir í sama landi) ----------
 const h2hCache={};
 async function pool(tasks,n=6){const out=[];let i=0;await Promise.all([...Array(n)].map(async()=>{while(i<tasks.length){const k=i++;try{out[k]=await tasks[k]()}catch(e){out[k]=null}}}));return out}
@@ -1330,7 +1396,7 @@ function restoreNav(){
   if(['leikir','deildir','island','uppahald'].includes(n.tab)){tab=n.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));dayrow.style.display=tab==='leikir'?'':'none'}
   if(typeof n.day==='number'&&new Date(n.t).toDateString()===new Date().toDateString())day=n.day;
   const st=(n.stack||[]).filter(Boolean);
-  const F={match:openMatch,team:openTeam,league:openLeague,islmatch:openIslMatch,islteam:openIslTeam,search:openSearch,stats:openStats};
+  const F={pods:openPods,match:openMatch,team:openTeam,league:openLeague,islmatch:openIslMatch,islteam:openIslTeam,search:openSearch,stats:openStats};
   st.forEach((d,i)=>{const f=F[d.k];if(!f)return;_restoring=i<st.length-1;try{f(...(d.a||[]),d.sub)}catch(e){}});_restoring=false;
   if(n.ss||n.ws){let k=0;const tryS=()=>{if(n.ss&&sheet.classList.contains('open')&&sheet.scrollHeight>n.ss+200){sheet.scrollTop=n.ss}else if(n.ws&&!st.length&&document.body.scrollHeight>n.ws+200){window.scrollTo(0,n.ws)}else if(k++<20)setTimeout(tryS,250)};setTimeout(tryS,300)}
   return st.length>0;
