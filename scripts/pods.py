@@ -15,6 +15,8 @@ PODS = [
     {"id": "fotboltinet", "name": "Fotbolti.net", "host": "Útvarpsþátturinn, Innkastið o.fl.",
      "rss": "https://fotbolti.net/podcast_fn.php",
      "links": {"fotbolti.net": "https://fotbolti.net", "Apple Podcasts": "https://podcasts.apple.com/podcast/id1094854161"}},
+    {"id": "bestasaetid", "name": "Besta sætið", "host": "Vísir / Sýn", "search": "Besta sætið", "artist": "", "country": "is",
+     "links": {"Vísir": "https://www.visir.is/k/bestasaetid"}},
     # Erlend (ensk) – RSS-slóð fundin í gegnum Apple Podcasts leitina
     {"id": "therestisfootball", "name": "The Rest Is Football", "host": "Gary Lineker, Alan Shearer, Micah Richards", "search": "The Rest Is Football", "artist": "Goalhanger", "en": True},
     {"id": "footballweekly", "name": "Football Weekly", "host": "The Guardian", "search": "Football Weekly Guardian", "artist": "Guardian", "en": True},
@@ -23,7 +25,7 @@ PODS = [
 
 def find_feed(P):
     q = urllib.parse.quote(P["search"])
-    j = json.load(urllib.request.urlopen(f"https://itunes.apple.com/search?media=podcast&country=gb&limit=10&term={q}", timeout=30))
+    j = json.load(urllib.request.urlopen(f"https://itunes.apple.com/search?media=podcast&country={P.get("country","gb")}&limit=10&term={q}", timeout=30))
     for r in j.get("results", []):
         if r.get("feedUrl") and P["name"].lower() in r.get("collectionName", "").lower() and P.get("artist", "").lower() in r.get("artistName", "").lower():
             P.setdefault("links", {})["Apple Podcasts"] = r.get("collectionViewUrl", "").split("?")[0]
