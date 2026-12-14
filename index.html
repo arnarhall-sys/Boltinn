@@ -1111,11 +1111,20 @@ let podP=null;
 function loadPods(){if(podP)return podP;podP=new Promise(res=>{if(window.PODS)return res(window.PODS);setTimeout(()=>res(window.PODS||null),8000);const s=document.createElement('script');s.src='data/pods.js?'+Math.floor(Date.now()/600000);s.onload=()=>res(window.PODS||null);s.onerror=()=>res(null);document.head.appendChild(s)});return podP}
 const fmtDur=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
 const durTxt=s=>{if(!s)return'';const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} klst. ${m} mín.`:`${m} mín.`};
-const audio=new Audio();audio.preload='metadata';let curEp=null;
+const audio=new Audio();audio.preload='metadata';audio.setAttribute('playsinline','');let curEp=null;
+// iOS 17+: segja kerfinu að þetta sé spilun (eins og tónlistarforrit), svo hljóðið haldi áfram í bakgrunni og með hljóðlausa takkanum
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+// Ef annað forrit (t.d. auglýsing í leik) stöðvar hljóðið höldum við áfram sjálfkrafa um leið og hægt er
+let userPaused=false,interrupted=false,resumeT=null;
+function tryResume(){if(!interrupted||!curEp||userPaused)return;audio.play().then(()=>{interrupted=false;clearInterval(resumeT)}).catch(()=>{})}
+audio.addEventListener('pause',()=>{if(!userPaused&&!audio.ended&&curEp){interrupted=true;clearInterval(resumeT);let n=0;resumeT=setInterval(()=>{if(++n>120||!interrupted)return clearInterval(resumeT);tryResume()},2000)}});
+audio.addEventListener('play',()=>{interrupted=false;userPaused=false});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tryResume()});window.addEventListener('focus',tryResume);window.addEventListener('pageshow',tryResume);
+function userPause(){userPaused=true;interrupted=false;audio.pause()}
 // Svefnteljari: stöðvar spilun eftir valinn tíma eða í lok þáttar
 let sleepAt=0,sleepEnd=false,sleepT=null;
 function setSleep(min){clearInterval(sleepT);sleepAt=0;sleepEnd=false;audio.volume=1;
-  if(min==='end')sleepEnd=true;else if(min>0){sleepAt=Date.now()+min*6e4;sleepT=setInterval(()=>{const left=sleepAt-Date.now();if(left<=0){clearInterval(sleepT);sleepAt=0;audio.pause();audio.volume=1;drawPlayer()}else{if(left<10000)audio.volume=Math.max(0.05,left/10000);drawPlayer(true)}},1000)}
+  if(min==='end')sleepEnd=true;else if(min>0){sleepAt=Date.now()+min*6e4;sleepT=setInterval(()=>{const left=sleepAt-Date.now();if(left<=0){clearInterval(sleepT);sleepAt=0;userPause();audio.volume=1;drawPlayer()}else{if(left<10000)audio.volume=Math.max(0.05,left/10000);drawPlayer(true)}},1000)}
   drawPlayer()}
 audio.addEventListener('ended',()=>{if(sleepEnd){sleepEnd=false;drawPlayer()}});
 const sleepLbl=()=>sleepEnd?'Til enda':sleepAt?fmtDur((sleepAt-Date.now())/1000):'';
@@ -1124,11 +1133,11 @@ function savePos(){if(!curEp)return;const P=podPos();P[curEp.e.id]={t:Math.floor
 let _spT=0;audio.addEventListener('timeupdate',()=>{drawPlayer(true);if(Date.now()-_spT>5000){_spT=Date.now();savePos()}});
 ['play','pause','ended','loadedmetadata'].forEach(ev=>audio.addEventListener(ev,()=>{savePos();drawPlayer();document.querySelectorAll('[data-ep]').forEach(markEp)}));
 function playEp(pod,e){
-  if(curEp?.e.id===e.id){audio.paused?audio.play():audio.pause();return}
+  if(curEp?.e.id===e.id){audio.paused?audio.play():userPause();return}
   savePos();curEp={pod,e};audio.src=e.url;const P=podPos()[e.id];if(P&&P.t&&(!P.d||P.t<P.d-20))audio.currentTime=P.t;
   audio.play().catch(()=>{});track('pod');store.set('podlast',{pid:pod.id,eid:e.id});
   if('mediaSession' in navigator){navigator.mediaSession.metadata=new MediaMetadata({title:e.t,artist:pod.name,artwork:[{src:e.img||pod.img,sizes:'512x512'}]});
-    navigator.mediaSession.setActionHandler('seekbackward',()=>audio.currentTime-=15);navigator.mediaSession.setActionHandler('seekforward',()=>audio.currentTime+=30)}
+    navigator.mediaSession.setActionHandler('play',()=>audio.play());navigator.mediaSession.setActionHandler('pause',()=>userPause());navigator.mediaSession.setActionHandler('seekbackward',()=>audio.currentTime-=15);navigator.mediaSession.setActionHandler('seekforward',()=>audio.currentTime+=30)}
   drawPlayer();
 }
 function drawPlayer(onlyTime){
@@ -1146,9 +1155,9 @@ $('#mplayer').addEventListener('click',e=>{const b=e.target.closest('[data-mp]')
   const sv=e.target.closest('[data-sleep]');if(sv){const v=sv.dataset.sleep;setSleep(v==='end'?'end':+v);return}
   if(!b){return}const k=b.dataset.mp;
   if(k==='sleep'){const m=$('#mplayer .mpmenu');m.hidden=!m.hidden;return}
-  if(k==='play')audio.paused?audio.play():audio.pause();if(k==='back')audio.currentTime-=15;if(k==='fwd')audio.currentTime+=30;
+  if(k==='play')audio.paused?audio.play():userPause();if(k==='back')audio.currentTime-=15;if(k==='fwd')audio.currentTime+=30;
   if(k==='rate'){const R=[1,1.25,1.5,1.75,2,0.8];audio.playbackRate=R[(R.indexOf(audio.playbackRate)+1)%R.length];drawPlayer()}
-  if(k==='x'){savePos();audio.pause();setSleep(0);curEp=null;drawPlayer()}});
+  if(k==='x'){savePos();userPause();setSleep(0);curEp=null;drawPlayer()}});
 document.addEventListener('click',e=>{if(!e.target.closest('#mplayer')){const m=$('#mplayer .mpmenu');if(m)m.hidden=true}});
 function markEp(row){const id=row.dataset.ep,P=podPos()[id],playing=curEp?.e.id===id&&!audio.paused;
   row.querySelector('.epplay').textContent=playing?'❚❚':'▶';row.classList.toggle('on',curEp?.e.id===id);
