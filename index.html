@@ -152,6 +152,10 @@ body.hasplayer main,body.hasplayer .sheet{padding-bottom:150px}body.sheeton #mpl
 .ep{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}.ep:hover{background:var(--card2)}.ep.on{background:rgba(90,180,110,.08)}
 .epplay{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--acc);color:#0d1210;font-size:14px;cursor:pointer;margin-top:2px}.ep.heard .epplay{background:var(--line);color:inherit}
 .epm{flex:1;min-width:0}.epm b{display:block;font-size:15px;line-height:1.3}.epm p{margin:4px 0 0;font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.epvid{margin-top:8px;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--acc);background:rgba(90,180,110,.12);color:var(--acc2);cursor:pointer}.epvid:hover{background:rgba(90,180,110,.25)}
+.vwrap{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}.vwrap.on{display:flex}
+.vbox{width:min(1100px,100%)}.vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#fff}.vhead b{flex:1;font-size:15px;line-height:1.3}.vx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:17px;cursor:pointer}
+.vbox video{width:100%;max-height:calc(100dvh - 110px);background:#000;border-radius:12px;display:block}.vnote{margin-top:6px;color:#aab}
 .epbar{height:3px;border-radius:2px;background:transparent;margin-top:6px;overflow:hidden}.eppr{display:block;height:100%;width:0;background:var(--acc)}
 .hero .tm{font-weight:600;font-size:14px;position:relative;z-index:1}
 .hero .big{font-size:clamp(44px,12vw,64px);line-height:1;position:relative;z-index:1}
@@ -1162,6 +1166,26 @@ document.addEventListener('click',e=>{if(!e.target.closest('#mplayer')){const m=
 function markEp(row){const id=row.dataset.ep,P=podPos()[id],playing=curEp?.e.id===id&&!audio.paused;
   row.querySelector('.epplay').textContent=playing?'❚❚':'▶';row.classList.toggle('on',curEp?.e.id===id);
   const pr=row.querySelector('.eppr');if(pr){const pc=P&&P.d?Math.min(100,P.t/P.d*100):0;pr.style.width=pc+'%';row.classList.toggle('heard',pc>95)}}
+// Myndbandsspilari fyrir þætti með myndbandi (HLS-streymi úr RSS). Safari spilar HLS beint, aðrir vafrar fá hls.js.
+const vwrap=document.createElement('div');vwrap.className='vwrap';vwrap.innerHTML='<div class="vbox"><div class="vhead"><b></b><button class="vx" aria-label="Loka">✕</button></div><video controls playsinline webkit-playsinline preload="metadata"></video><div class="vnote sub"></div></div>';document.body.appendChild(vwrap);
+const vid=vwrap.querySelector('video');let vEp=null,hlsObj=null;
+function loadHlsJs(){return window.Hls?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+function saveVidPos(){if(!vEp)return;const P=podPos();P[vEp.e.id]={t:Math.floor(vid.currentTime),d:Math.floor(vid.duration||vEp.e.dur||0)};store.set('podpos',P)}
+vid.addEventListener('timeupdate',()=>{if(Date.now()-_spT>5000){_spT=Date.now();saveVidPos()}});
+async function watchEp(pod,e){
+  track('podvideo');if(curEp&&!audio.paused){savePos();userPause()}
+  vEp={pod,e};vwrap.querySelector('.vhead b').textContent=e.t;vwrap.querySelector('.vnote').textContent=pod.name+(e.d?' · '+dayWord(new Date(e.d)):'');
+  vwrap.classList.add('on');document.documentElement.style.overflow='hidden';
+  const P=podPos()[e.id],start=P&&P.t&&(!P.d||P.t<P.d-20)?P.t:0;
+  if(hlsObj){hlsObj.destroy();hlsObj=null}
+  const isHls=/\.m3u8/i.test(e.video);
+  if(!isHls||vid.canPlayType('application/vnd.apple.mpegurl')){vid.src=e.video}
+  else{try{await loadHlsJs();hlsObj=new Hls();hlsObj.loadSource(e.video);hlsObj.attachMedia(vid)}catch(x){vwrap.querySelector('.vnote').textContent='Þessi vafri getur ekki spilað myndbandið. Prófaðu Safari.';return}}
+  vid.addEventListener('loadedmetadata',function f(){vid.removeEventListener('loadedmetadata',f);if(start)vid.currentTime=start;vid.play().catch(()=>{})});
+}
+function closeVideo(){saveVidPos();vid.pause();if(hlsObj){hlsObj.destroy();hlsObj=null}vid.removeAttribute('src');vid.load();vEp=null;vwrap.classList.remove('on');document.documentElement.style.overflow='';document.querySelectorAll('[data-ep]').forEach(markEp)}
+vwrap.addEventListener('click',e=>{if(e.target===vwrap||e.target.closest('.vx'))closeVideo()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vwrap.classList.contains('on'))closeVideo()});
 function openPods(){nav('pods',[]);track('pods');
   openSheet('Hlaðvörp',async()=>{$('#sttl').textContent='Hlaðvörp';sbody.innerHTML='<div class="spin"></div>';
     const pods=await loadPods();
@@ -1171,10 +1195,11 @@ function openPods(){nav('pods',[]);track('pods');
     const isl=pods.filter(p=>!p.en),en=pods.filter(p=>p.en);
     const tabs=pods.length>1?`<div class="podtabs">${isl.map(tabBtn).join('')}${en.length?`<span class="podsep">Erlend</span>`+en.map(tabBtn).join(''):''}</div>`:'';
     sbody.innerHTML=tabs+[cur].map(pod=>`<section class="lg podc"><div class="podh"><img src="${esc(pod.img)}" alt=""><div><b>${esc(pod.name)}</b><div class="sub">${esc(pod.host||'')}</div><div class="podl">${Object.entries(pod.links||{}).map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join('')}</div></div></div>
-      ${pod.eps.slice(0,40).map(e=>{const dt=e.d?new Date(e.d):null;return `<div class="ep" data-ep="${esc(e.id)}" data-pod="${esc(pod.id)}"><button class="epplay" aria-label="Spila">▶</button><div class="epm"><b>${esc(e.t)}</b><span class="sub">${dt?esc(dayWord(dt)):''}${e.dur?' · '+esc(durTxt(e.dur)):''}</span>${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="epbar"><i class="eppr"></i></div></div></div>`}).join('')}</section>`).join('')
+      ${pod.eps.slice(0,40).map(e=>{const dt=e.d?new Date(e.d):null;return `<div class="ep" data-ep="${esc(e.id)}" data-pod="${esc(pod.id)}"><button class="epplay" aria-label="Spila">▶</button><div class="epm"><b>${esc(e.t)}</b><span class="sub">${dt?esc(dayWord(dt)):''}${e.dur?' · '+esc(durTxt(e.dur)):''}</span>${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="epbar"><i class="eppr"></i></div>${e.video?`<button class="epvid" data-vid="${esc(e.id)}">📺 Horfa</button>`:''}</div></div>`}).join('')}</section>`).join('')
       +'<p class="note">Þættirnir eru sóttir sjálfkrafa úr opnum RSS-straumi hlaðvarpsins á 30 mínútna fresti. Appið man hvar þú hættir í hverjum þætti.</p>';
     sbody.querySelectorAll('[data-ep]').forEach(markEp);
     sbody.querySelectorAll('[data-podsel]').forEach(b=>b.onclick=()=>{store.set('podsel',b.dataset.podsel);sheetStack[sheetStack.length-1]();sheet.scrollTop=0});
+    sbody.querySelectorAll('[data-vid]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();const row=b.closest('.ep');const pod=pods.find(p=>p.id===row.dataset.pod),ep=pod?.eps.find(x=>x.id===row.dataset.ep);if(ep)watchEp(pod,ep)}));
     sbody.querySelectorAll('.ep').forEach(row=>row.addEventListener('click',e=>{if(e.target.closest('a'))return;const pod=pods.find(p=>p.id===row.dataset.pod),ep=pod?.eps.find(x=>x.id===row.dataset.ep);if(ep)playEp(pod,ep)}));
   });
 }

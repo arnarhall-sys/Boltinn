@@ -30,6 +30,7 @@ def find_feed(P):
             return r["feedUrl"]
     raise RuntimeError("fann ekki straum")
 IT = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
+PI = "{https://podcastindex.org/namespace/1.0}"
 
 def txt(s, n=320):
     s = re.sub(r"<[^>]+>", " ", s or "")
@@ -61,10 +62,17 @@ for P in PODS:
             try: d = parsedate_to_datetime(it.findtext("pubDate")).isoformat()
             except Exception: d = ""
             ie = it.find(IT + "image")
+            video = ""
+            for ae in it.findall(PI + "alternateEnclosure"):
+                t = (ae.get("type") or "").lower()
+                src = ae.find(PI + "source")
+                if src is not None and ("mpegurl" in t or t.startswith("video/")):
+                    video = src.get("uri") or ""; break
+            if not video and (enc.get("type") or "").startswith("video/"): video = enc.get("url")
             eps.append({"id": (it.findtext("guid") or enc.get("url"))[-40:], "t": txt(it.findtext("title"), 200), "d": d,
                         "dur": dur(it.findtext(IT + "duration")), "url": enc.get("url"), "type": enc.get("type", ""),
                         "desc": txt(it.findtext("description") or it.findtext(IT + "summary")),
-                        "img": ie.get("href") if ie is not None else ""})
+                        "img": ie.get("href") if ie is not None else "", **({"video": video} if video else {})})
         out.append({**{k: v for k, v in P.items() if k not in ("rss", "search", "artist")}, "img": img, "desc": txt(ch.findtext("description"), 300), "eps": eps})
         print(P["name"], len(eps), "þættir", file=sys.stderr)
     except Exception as e:
