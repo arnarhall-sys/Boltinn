@@ -137,7 +137,10 @@ h1{cursor:pointer;user-select:none}
 .pfpl{margin-top:12px;padding:8px 12px;border-radius:12px;background:rgba(55,0,60,.35);border:1px solid rgba(160,90,200,.4);font-size:14px}.pfpl span{font-size:11px;text-transform:uppercase;letter-spacing:.4px;opacity:.8;margin-right:8px}
 #mplayer{position:fixed;left:0;right:0;bottom:calc(var(--navh,62px) + env(safe-area-inset-bottom));z-index:40;background:#17211b;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.35)}
 body.hasplayer main,body.hasplayer .sheet{padding-bottom:150px}body.sheeton #mplayer{bottom:0;padding-bottom:env(safe-area-inset-bottom)}
-.mpbar{height:5px;background:rgba(255,255,255,.12);cursor:pointer}.mpbar i{display:block;height:100%;background:var(--acc)}
+.mpbar{position:relative;height:30px;padding:0 16px;display:flex;align-items:center;cursor:pointer;touch-action:none;max-width:900px;margin:0 auto}
+.mptrack{position:relative;flex:1;height:8px;border-radius:4px;background:rgba(255,255,255,.18)}.mptrack i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--acc)}
+.mptrack b{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);transition:transform .1s}.mpbar:hover .mptrack b,.mpbar.drag .mptrack b{transform:scale(1.25)}
+.mptip{position:absolute;bottom:18px;transform:translateX(-50%);background:#f4f6f5;color:#0d1210;font-size:13px;font-weight:700;padding:3px 8px;border-radius:8px;display:none;pointer-events:none;font-variant-numeric:tabular-nums}.mpbar.drag .mptip{display:block}
 .mpin{display:flex;align-items:center;gap:8px;max-width:900px;margin:0 auto;padding:8px 12px}.mpin img{width:42px;height:42px;border-radius:8px;object-fit:cover;flex:none}
 .mpinfo{flex:1;min-width:0}.mpinfo b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpinfo>span{font-size:12px;color:var(--mute)}
 .mpin button{flex:none;background:none;border:0;color:inherit;font-size:19px;width:38px;height:38px;border-radius:50%;cursor:pointer;position:relative}.mpin button small{position:absolute;font-size:8px;left:0;right:0;bottom:6px}.mpin button:hover{background:var(--line)}
@@ -1139,6 +1142,14 @@ const podPos=()=>store.get('podpos',{});
 function savePos(){if(!curEp)return;const P=podPos();P[curEp.e.id]={t:Math.floor(audio.currentTime),d:Math.floor(audio.duration||curEp.e.dur||0)};const ks=Object.keys(P);if(ks.length>200)delete P[ks[0]];store.set('podpos',P)}
 let _spT=0;audio.addEventListener('timeupdate',()=>{drawPlayer(true);if(Date.now()-_spT>5000){_spT=Date.now();savePos()}});
 ['play','pause','ended','loadedmetadata'].forEach(ev=>audio.addEventListener(ev,()=>{savePos();drawPlayer();document.querySelectorAll('[data-ep]').forEach(markEp)}));
+// Spólunarstika: ýta hvar sem er eða draga (mús og fingur)
+let seeking=false;
+function seekFrac(bar,x){const r=bar.querySelector('.mptrack').getBoundingClientRect();return Math.max(0,Math.min(1,(x-r.left)/r.width))}
+function seekShow(bar,f){const d=audio.duration||curEp?.e.dur||0,pc=f*100+'%';bar.querySelector('.mptrack i').style.width=pc;bar.querySelector('.mptrack b').style.left=pc;const tip=bar.querySelector('.mptip');tip.textContent=fmtDur(f*d);tip.style.left=pc;bar.classList.add('drag')}
+$('#mplayer').addEventListener('pointerdown',e=>{const bar=e.target.closest('.mpbar');if(!bar)return;e.preventDefault();seeking=true;bar.setPointerCapture?.(e.pointerId);seekShow(bar,seekFrac(bar,e.clientX))});
+$('#mplayer').addEventListener('pointermove',e=>{if(!seeking)return;const bar=$('#mplayer .mpbar');if(bar)seekShow(bar,seekFrac(bar,e.clientX))});
+const seekEnd=e=>{if(!seeking)return;seeking=false;const bar=$('#mplayer .mpbar');if(!bar)return;const f=seekFrac(bar,e.clientX),d=audio.duration||0;if(d)audio.currentTime=f*d;bar.classList.remove('drag');savePos();drawPlayer(true)};
+$('#mplayer').addEventListener('pointerup',seekEnd);$('#mplayer').addEventListener('pointercancel',()=>{seeking=false;$('#mplayer .mpbar')?.classList.remove('drag')});
 function playEp(pod,e){
   if(curEp?.e.id===e.id){audio.paused?audio.play():userPause();return}
   savePos();curEp={pod,e};audio.src=e.url;const P=podPos()[e.id];if(P&&P.t&&(!P.d||P.t<P.d-20))audio.currentTime=P.t;
@@ -1150,15 +1161,15 @@ function playEp(pod,e){
 function drawPlayer(onlyTime){
   const el=$('#mplayer');if(!curEp){el.hidden=true;document.body.classList.remove('hasplayer');return}
   const d=audio.duration||curEp.e.dur||0,t=audio.currentTime||0;
-  if(onlyTime&&el.querySelector('.mpbar')){el.querySelector('.mpbar i').style.width=(d?t/d*100:0)+'%';el.querySelector('.mpt').textContent=`${fmtDur(t)} / ${fmtDur(d)}`;const sl=el.querySelector('.mpsl');if(sl)sl.textContent=sleepLbl();return}
+  if(onlyTime&&el.querySelector('.mpbar')){if(!seeking){const pc=(d?t/d*100:0)+'%';el.querySelector('.mpbar i').style.width=pc;el.querySelector('.mpbar b').style.left=pc}el.querySelector('.mpt').textContent=`${fmtDur(t)} / ${fmtDur(d)}`;const sl=el.querySelector('.mpsl');if(sl)sl.textContent=sleepLbl();return}
   el.hidden=false;document.body.classList.add('hasplayer');
-  el.innerHTML=`<div class="mpbar" title="Spóla"><i style="width:${d?t/d*100:0}%"></i></div><div class="mpin"><img src="${esc(curEp.e.img||curEp.pod.img)}" alt=""><div class="mpinfo"><b>${esc(curEp.e.t)}</b><span><span class="mpt">${fmtDur(t)} / ${fmtDur(d)}</span> · ${esc(curEp.pod.name)}</span></div>
+  el.innerHTML=`<div class="mpbar" title="Dragðu eða ýttu til að spóla"><div class="mptrack"><i style="width:${d?t/d*100:0}%"></i><b style="left:${d?t/d*100:0}%"></b><span class="mptip"></span></div></div><div class="mpin"><img src="${esc(curEp.e.img||curEp.pod.img)}" alt=""><div class="mpinfo"><b>${esc(curEp.e.t)}</b><span><span class="mpt">${fmtDur(t)} / ${fmtDur(d)}</span> · ${esc(curEp.pod.name)}</span></div>
     <button data-mp="back" aria-label="Aftur um 15 sek.">↺<small>15</small></button><button data-mp="play" class="mpp" aria-label="${audio.paused?'Spila':'Stöðva'}">${audio.paused?'▶':'❚❚'}</button><button data-mp="fwd" aria-label="Áfram um 30 sek.">↻<small>30</small></button>
     <button data-mp="sleep" class="mpsleep ${sleepAt||sleepEnd?'on':''}" aria-label="Svefnteljari" title="Svefnteljari">☾<small class="mpsl">${esc(sleepLbl())}</small></button><button data-mp="rate" class="mprate" aria-label="Hraði">${audio.playbackRate}×</button><button data-mp="x" aria-label="Loka spilara">✕</button></div>
     <div class="mpmenu" hidden><div class="sub" style="padding:4px 10px 6px">Stöðva spilun eftir</div>${[[5,'5 mín.'],[15,'15 mín.'],[30,'30 mín.'],[45,'45 mín.'],[60,'1 klst.'],['end','Lok þáttar'],[0,'Slökkva á teljara']].map(([v,l])=>`<button data-sleep="${v}" class="${(v==='end'&&sleepEnd)?'on':''}">${l}</button>`).join('')}</div>`;
 }
 $('#mplayer').addEventListener('click',e=>{const b=e.target.closest('[data-mp]'),bar=e.target.closest('.mpbar');
-  if(bar){const r=bar.getBoundingClientRect(),d=audio.duration||0;if(d)audio.currentTime=(e.clientX-r.left)/r.width*d;return}
+  if(bar)return;
   const sv=e.target.closest('[data-sleep]');if(sv){const v=sv.dataset.sleep;setSleep(v==='end'?'end':+v);return}
   if(!b){return}const k=b.dataset.mp;
   if(k==='sleep'){const m=$('#mplayer .mpmenu');m.hidden=!m.hidden;return}
