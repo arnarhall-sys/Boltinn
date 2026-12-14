@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Sækir RSS-strauma fótboltahlaðvarpa og skrifar data/pods.js (window.PODS=...).
 Fyrst í listanum: Dr. Football (Hjörvar Hafliðason)."""
-import json, re, sys, urllib.request, xml.etree.ElementTree as ET
+import json, re, sys, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 
 PODS = [
@@ -15,7 +15,20 @@ PODS = [
     {"id": "fotboltinet", "name": "Fotbolti.net", "host": "Útvarpsþátturinn, Innkastið o.fl.",
      "rss": "https://fotbolti.net/podcast_fn.php",
      "links": {"fotbolti.net": "https://fotbolti.net", "Apple Podcasts": "https://podcasts.apple.com/podcast/id1094854161"}},
+    # Erlend (ensk) – RSS-slóð fundin í gegnum Apple Podcasts leitina
+    {"id": "therestisfootball", "name": "The Rest Is Football", "host": "Gary Lineker, Alan Shearer, Micah Richards", "search": "The Rest Is Football", "artist": "Goalhanger", "en": True},
+    {"id": "footballweekly", "name": "Football Weekly", "host": "The Guardian", "search": "Football Weekly Guardian", "artist": "Guardian", "en": True},
+    {"id": "sticktofootball", "name": "Stick to Football", "host": "Gary Neville, Jamie Carragher, Roy Keane, Ian Wright, Jill Scott", "search": "Stick to Football", "artist": "Overlap", "en": True},
 ]
+
+def find_feed(P):
+    q = urllib.parse.quote(P["search"])
+    j = json.load(urllib.request.urlopen(f"https://itunes.apple.com/search?media=podcast&country=gb&limit=10&term={q}", timeout=30))
+    for r in j.get("results", []):
+        if r.get("feedUrl") and P["name"].lower() in r.get("collectionName", "").lower() and P.get("artist", "").lower() in r.get("artistName", "").lower():
+            P.setdefault("links", {})["Apple Podcasts"] = r.get("collectionViewUrl", "").split("?")[0]
+            return r["feedUrl"]
+    raise RuntimeError("fann ekki straum")
 IT = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
 
 def txt(s, n=320):
@@ -36,6 +49,7 @@ def dur(v):
 out = []
 for P in PODS:
     try:
+        if "rss" not in P: P["rss"] = find_feed(P)
         req = urllib.request.Request(P["rss"], headers={"User-Agent": "Mozilla/5.0 Boltinn"})
         root = ET.fromstring(urllib.request.urlopen(req, timeout=40).read())
         ch = root.find("channel")
@@ -51,7 +65,7 @@ for P in PODS:
                         "dur": dur(it.findtext(IT + "duration")), "url": enc.get("url"), "type": enc.get("type", ""),
                         "desc": txt(it.findtext("description") or it.findtext(IT + "summary")),
                         "img": ie.get("href") if ie is not None else ""})
-        out.append({**{k: v for k, v in P.items() if k != "rss"}, "img": img, "desc": txt(ch.findtext("description"), 300), "eps": eps})
+        out.append({**{k: v for k, v in P.items() if k not in ("rss", "search", "artist")}, "img": img, "desc": txt(ch.findtext("description"), 300), "eps": eps})
         print(P["name"], len(eps), "þættir", file=sys.stderr)
     except Exception as e:
         print("Villa", P["name"], e, file=sys.stderr)
