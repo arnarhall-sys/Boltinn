@@ -11,14 +11,13 @@ jobs:
       - run: |
           set +e; exec > data/net-debug.txt 2>&1
           curl -sL -A "Mozilla/5.0" https://rss2.flightcast.com/oc93y2au2em6nuna7rp6dmsl.xml -o /tmp/f.xml
-          echo "size $(wc -c </tmp/f.xml)"; grep -o 'xmlns:[a-z]*="[^"]*"' /tmp/f.xml | sort -u
-          echo "== alt/video counts"; grep -c "alternateEnclosure" /tmp/f.xml; grep -o 'type="video/[^"]*"' /tmp/f.xml | sort | uniq -c; grep -o 'youtu[^"<& ]*' /tmp/f.xml | head -5
-          echo "== first item"; python3 -c "
-          import re;s=open('/tmp/f.xml').read();i=s.find('<item');print(s[i:i+3500])"
-          echo "== channel tail"; python3 -c "
-          import re;s=open('/tmp/f.xml').read();i=s.find('<item');print(s[max(0,i-1500):i])"
-          echo "== YT channel"; curl -sL -A "Mozilla/5.0" "https://www.youtube.com/@drfootball" | grep -o '"channelId":"[^"]*"' | head -2
-          curl -sL -A "Mozilla/5.0" "https://www.youtube.com/results?search_query=Dr.+Football+Hj%C3%B6rvar" | grep -o '"canonicalBaseUrl":"/@[^"]*"' | sort | uniq -c | sort -rn | head -5
+          echo "== alt"; python3 -c "
+          import re;s=open('/tmp/f.xml').read()
+          for m in list(re.finditer('<podcast:alternateEnclosure',s))[:3]:
+            j=s.rfind('<title>',0,m.start());print(s[j:j+90]);print(s[m.start():m.start()+700]);print('--')
+          print('items',s.count('<item>'))"
+          CID=$(curl -sL -A "Mozilla/5.0" -H "Accept-Language: en" "https://www.youtube.com/@Dr.FootballPodcast" | grep -o '"externalId":"[^"]*"' | head -1 | cut -d'"' -f4); echo "CID=$CID"
+          curl -sL "https://www.youtube.com/feeds/videos.xml?channel_id=$CID" | grep -o "<title>[^<]*</title>\|<yt:videoId>[^<]*\|<published>[^<]*" | head -12
       - run: |
           git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
           git add -f data/net-debug.txt; git commit -m 'Greining' && git pull --rebase && git push
