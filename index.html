@@ -1193,8 +1193,15 @@ async function watchEp(pod,e){
   const P=podPos()[e.id],start=P&&P.t&&(!P.d||P.t<P.d-20)?P.t:0;
   if(hlsObj){hlsObj.destroy();hlsObj=null}
   const isHls=/\.m3u8/i.test(e.video);
-  if(!isHls||vid.canPlayType('application/vnd.apple.mpegurl')){vid.src=e.video}
-  else{try{await loadHlsJs();hlsObj=new Hls();hlsObj.loadSource(e.video);hlsObj.attachMedia(vid)}catch(x){vwrap.querySelector('.vnote').textContent='Þessi vafri getur ekki spilað myndbandið. Prófaðu Safari.';return}}
+  const ytLink=`<a href="https://www.youtube.com/results?search_query=${encodeURIComponent(pod.name+' '+e.t)}" target="_blank" rel="noopener" style="color:var(--acc2)">Opna á YouTube ↗</a>`;
+  const fail=()=>{vwrap.querySelector('.vnote').innerHTML=`Myndbandið vildi ekki spilast í þessum vafra. ${ytLink}`};
+  // Safari (iPhone/Mac) spilar HLS sjálft; Chrome á Android segist geta það en getur það ekki, svo þar og annars staðar er hls.js notað
+  const safari=/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+  if(!isHls||(safari&&vid.canPlayType('application/vnd.apple.mpegurl'))){vid.src=e.video}
+  else{try{await loadHlsJs();if(!Hls.isSupported()){if(vid.canPlayType('application/vnd.apple.mpegurl'))vid.src=e.video;else return fail()}
+    else{hlsObj=new Hls({capLevelToPlayerSize:true});hlsObj.on(Hls.Events.ERROR,(ev,d)=>{if(d.fatal){if(d.type===Hls.ErrorTypes.NETWORK_ERROR)hlsObj.startLoad();else if(d.type===Hls.ErrorTypes.MEDIA_ERROR)hlsObj.recoverMediaError();else fail()}});hlsObj.loadSource(e.video);hlsObj.attachMedia(vid)}}
+    catch(x){return fail()}}
+  vid.onerror=fail;
   vid.addEventListener('loadedmetadata',function f(){vid.removeEventListener('loadedmetadata',f);if(start)vid.currentTime=start;vid.play().catch(()=>{})});
 }
 function closeVideo(){saveVidPos();vid.pause();if(hlsObj){hlsObj.destroy();hlsObj=null}vid.removeAttribute('src');vid.load();vEp=null;vwrap.classList.remove('on');document.documentElement.style.overflow='';document.querySelectorAll('[data-ep]').forEach(markEp)}
