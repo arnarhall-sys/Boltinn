@@ -9,6 +9,12 @@ PODS = [
      "rss": "https://rss2.flightcast.com/oc93y2au2em6nuna7rp6dmsl.xml",
      "links": {"Spotify": "https://open.spotify.com/show/0GfAPzXy3KIN089YC4MSHq",
                "Apple Podcasts": "https://podcasts.apple.com/podcast/id1403578726"}},
+    {"id": "thungavigtin", "name": "Þungavigtin", "host": "Tal",
+     "rss": "https://rss.buzzsprout.com/1861099.rss",
+     "links": {"Apple Podcasts": "https://podcasts.apple.com/podcast/id1588387328"}},
+    {"id": "fotboltinet", "name": "Fotbolti.net", "host": "Útvarpsþátturinn, Innkastið o.fl.",
+     "rss": "https://fotbolti.net/podcast_fn.php",
+     "links": {"fotbolti.net": "https://fotbolti.net", "Apple Podcasts": "https://podcasts.apple.com/podcast/id1094854161"}},
 ]
 IT = "{http://www.itunes.com/dtds/podcast-1.0.dtd}"
 

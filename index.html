@@ -143,6 +143,7 @@ body.hasplayer main,body.hasplayer .sheet{padding-bottom:150px}body.sheeton #mpl
 .mpin button{flex:none;background:none;border:0;color:inherit;font-size:19px;width:38px;height:38px;border-radius:50%;cursor:pointer;position:relative}.mpin button small{position:absolute;font-size:8px;left:0;right:0;bottom:6px}.mpin button:hover{background:var(--line)}
 .mpin .mpp{background:var(--acc);color:#0d1210;font-size:15px}.mpin .mpp:hover{background:var(--acc2)}.mprate{font-size:13px!important;font-weight:700}
 @media(max-width:520px){.mprate{display:none}.mpin button{width:34px}}
+.podtabs{display:flex;gap:8px;overflow-x:auto;margin:2px 0 12px;scrollbar-width:none}.podtabs button{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:14px;cursor:pointer}.podtabs button.on{border-color:var(--acc);background:rgba(90,180,110,.14);font-weight:600}.podtabs img{width:30px;height:30px;border-radius:50%;object-fit:cover}.podnew{position:absolute;top:3px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .podh{display:flex;gap:14px;align-items:center;padding:14px}.podh img{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none}.podh b{font:700 26px/1.1 'Barlow Condensed',sans-serif}
 .podl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.podl a{font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:inherit;text-decoration:none}
 .ep{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}.ep:hover{background:var(--card2)}.ep.on{background:rgba(90,180,110,.08)}
@@ -1142,10 +1143,13 @@ function openPods(){nav('pods',[]);track('pods');
   openSheet('Hlaðvörp',async()=>{$('#sttl').textContent='Hlaðvörp';sbody.innerHTML='<div class="spin"></div>';
     const pods=await loadPods();
     if(!pods?.length){sbody.innerHTML='<div class="empty">Hlaðvörpin eru ekki komin inn enn. Prófaðu aftur eftir smástund.</div>';return}
-    sbody.innerHTML=pods.map(pod=>`<section class="lg podc"><div class="podh"><img src="${esc(pod.img)}" alt=""><div><b>${esc(pod.name)}</b><div class="sub">${esc(pod.host||'')}</div><div class="podl">${Object.entries(pod.links||{}).map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join('')}</div></div></div>
+    const sel=store.get('podsel',pods[0].id),cur=pods.find(p=>p.id===sel)||pods[0];
+    const tabs=pods.length>1?`<div class="podtabs">${pods.map(p=>`<button data-podsel="${esc(p.id)}" class="${p.id===cur.id?'on':''}"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span>${p.eps[0]&&calDays(p.eps[0].d)>=-1?'<i class="podnew"></i>':''}</button>`).join('')}</div>`:'';
+    sbody.innerHTML=tabs+[cur].map(pod=>`<section class="lg podc"><div class="podh"><img src="${esc(pod.img)}" alt=""><div><b>${esc(pod.name)}</b><div class="sub">${esc(pod.host||'')}</div><div class="podl">${Object.entries(pod.links||{}).map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join('')}</div></div></div>
       ${pod.eps.slice(0,40).map(e=>{const dt=e.d?new Date(e.d):null;return `<div class="ep" data-ep="${esc(e.id)}" data-pod="${esc(pod.id)}"><button class="epplay" aria-label="Spila">▶</button><div class="epm"><b>${esc(e.t)}</b><span class="sub">${dt?esc(dayWord(dt)):''}${e.dur?' · '+esc(durTxt(e.dur)):''}</span>${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="epbar"><i class="eppr"></i></div></div></div>`}).join('')}</section>`).join('')
       +'<p class="note">Þættirnir eru sóttir sjálfkrafa úr opnum RSS-straumi hlaðvarpsins á 30 mínútna fresti. Appið man hvar þú hættir í hverjum þætti.</p>';
     sbody.querySelectorAll('[data-ep]').forEach(markEp);
+    sbody.querySelectorAll('[data-podsel]').forEach(b=>b.onclick=()=>{store.set('podsel',b.dataset.podsel);sheetStack[sheetStack.length-1]();sheet.scrollTop=0});
     sbody.querySelectorAll('.ep').forEach(row=>row.addEventListener('click',e=>{if(e.target.closest('a'))return;const pod=pods.find(p=>p.id===row.dataset.pod),ep=pod?.eps.find(x=>x.id===row.dataset.ep);if(ep)playEp(pod,ep)}));
   });
 }
