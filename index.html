@@ -155,6 +155,7 @@ body.hasplayer main,body.hasplayer .sheet{padding-bottom:150px}body.sheeton #mpl
 .ep{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line);cursor:pointer}.ep:hover{background:var(--card2)}.ep.on{background:rgba(90,180,110,.08)}
 .epplay{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--acc);color:#0d1210;font-size:14px;cursor:pointer;margin-top:2px}.ep.heard .epplay{background:var(--line);color:inherit}
 .epm{flex:1;min-width:0}.epm b{display:block;font-size:15px;line-height:1.3}.epm p{margin:4px 0 0;font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.radio{margin:10px 0 4px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.radio>span{font-weight:600;font-size:14px;margin-right:4px}.radio a{font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(90,180,110,.14);border:1px solid var(--acc);color:var(--acc2);text-decoration:none}.radio a small{opacity:.75}.radio .sub{flex-basis:100%;font-size:11px}
 .epvid{margin-top:8px;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--acc);background:rgba(90,180,110,.12);color:var(--acc2);cursor:pointer}.epvid:hover{background:rgba(90,180,110,.25)}
 .vwrap{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}.vwrap.on{display:flex}
 .vbox{width:min(1100px,100%)}.vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#fff}.vhead b{flex:1;font-size:15px;line-height:1.3}.vx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:17px;cursor:pointer}
@@ -701,7 +702,7 @@ function openIslMatch(id){nav('islmatch',[id]);
       return `<section class="lg"><h4>${esc(cid===m.hid?m.home:m.away)}</h4>${Object.entries(groups).map(([r,list])=>`<div class="grp" style="margin:8px 14px 4px">${esc(r)}</div>${list.map(p=>`<div class="pl"><b>${esc(p.shirt??'')}</b><span>${esc(p.name)}${p.captain?' <small style="color:var(--mute)">(F)</small>':''}${p.pos==='G'?' <small style="color:var(--mute)">markv.</small>':''}</span></div>`).join('')}`).join('')}<div style="height:8px"></div></section>`};
     const luh=pl.length?`<div class="grp">Leikskýrsla – liðin</div><div class="lu">${side(m.hid)}${side(m.aid)}</div>`:'';
     sbody.innerHTML=`<div class="hero"><div class="tm" data-islteam="${esc(m.home)}" data-lg="${esc(m.lg||'')}">${img(m.hlogo)}${esc(m.home)}</div><div><div class="big num">${pre?esc(hm(d)):`${esc(m.hs)}<span style="opacity:.5"> - </span>${esc(m.as)}`}</div><div class="hs">${esc(pre?dlabel(d):'Lokið'+(m.ht?` · hálfl. ${m.ht}`:''))}</div></div><div class="tm" data-islteam="${esc(m.away)}" data-lg="${esc(m.lg||'')}">${img(m.alogo)}${esc(m.away)}</div></div>
-    <div class="meta">${esc(m.comp||'')}${m.round?` · ${esc(m.round)}. umferð`:''}${m.venue?' · '+esc(m.venue):''}${m.att?` · ${esc(m.att)} áhorfendur`:''}</div>${m.hs==null?tvLine(m.lg):highlightsBtn(m.home,m.away,d,'mörkin')}
+    <div class="meta">${esc(m.comp||'')}${m.round?` · ${esc(m.round)}. umferð`:''}${m.venue?' · '+esc(m.venue):''}${m.att?` · ${esc(m.att)} áhorfendur`:''}</div>${m.hs==null?tvLine(m.lg)+(d-Date.now()<3*36e5?radioLine(m.lg):''):highlightsBtn(m.home,m.away,d,'mörkin')}
     ${evh}${luh}${!evh&&!luh?`<div class="empty">${pre?'Leikskýrsla birtist hjá KSÍ þegar liðin eru tilkynnt.':'Engin atvik skráð.'}</div>`:''}<p class="note">Heimild: KSÍ</p>`;
   });
 }
@@ -894,7 +895,7 @@ function openMatch(id,lg,isub){nav('match',[id,lg],isub);
         +(h2.length?`<div class="grp">Fyrri viðureignir</div><section class="lg">${h2.slice(0,8).map(e=>`<div class="row"><span class="sub">${esc(new Date(e.gameDate).toLocaleDateString('is-IS'))}</span><span style="margin-left:auto">${esc(e.homeTeamScore??'')}–${esc(e.awayTeamScore??'')}</span><span class="sub">${esc(e.atVs==='@'?'úti':'heima')} gegn ${esc(e.opponent?.displayName||'')}</span></div>`).join('')}</section>`:'')||'<div class="empty">Engar upplýsingar.</div>';
       }
       sbody.innerHTML=`<div class="hero"><div class="tm" data-team="${esc(H.team?.id)}" data-lg="${esc(lg)}">${img(logo(H.team))}${esc(tn(H.team))}</div><div><div class="big num">${s.pre?esc(hm(d)):`${esc(scoreVal(H.score)||0)}<span style="opacity:.5"> - </span>${esc(scoreVal(A.score)||0)}`}</div><div class="hs ${s.live?'live':''}">${s.live?'<i class="pulse"></i>':''}${esc(s.pre?dlabel(d):s.txt)}</div></div><div class="tm" data-team="${esc(A.team?.id)}" data-lg="${esc(lg)}">${img(logo(A.team))}${esc(tn(A.team))}</div></div>
-      <div class="meta">${esc(L?.n||'')}${venue?' · '+esc(venue):''}</div>${s.done?highlightsBtn(tn(H.team),tn(A.team),d):tvLine(lg)}
+      <div class="meta">${esc(L?.n||'')}${venue?' · '+esc(venue):''}</div>${s.done?highlightsBtn(tn(H.team),tn(A.team),d):tvLine(lg)+((s.live||(d-Date.now()<2*36e5))?radioLine(lg,H.team?.displayName,A.team?.displayName):'')}
       <div class="tabs">${[['lysing','Lýsing'],['gangur','Atvik'],['tolfr','Tölfræði'],['lid','Liðin'],['meira','Staðan']].map(([k,v])=>`<button data-msub="${k}" class="${k===sub?'on':''}">${v}</button>`).join('')}</div>${body}`;
       sbody.querySelectorAll('[data-msub]').forEach(b=>b.onclick=()=>{sub=b.dataset.msub;navSub(sub);draw()});
       if(sub==='lid')renderLineups(j,H,A,lg,comp,s,()=>sub==='lid'&&window._mTok===token);
@@ -970,6 +971,21 @@ function matchSummaryText(j,H,A,s){
 }
 function ttsBar(){if(!window.speechSynthesis)return'<p class="note">Upplestur er ekki studdur í þessum vafra.</p>';
   return `<div class="ttsbar"><button class="ttsb ${TTS.on?'on':''}" id="ttsbtn">${TTS.on?'⏹ Hætta upplestri':'🔊 Lesa leikinn upp'}</button>${TTS.on?`<span class="sub">${TTS.lang==='is'?'Íslensk rödd':'Ensk rödd (engin íslensk rödd í tækinu)'} · nýjar færslur lesnar jafnóðum</span>`:''}</div>`}
+// Útvarpslýsingar: stöðvar sem lýsa leikjum í hverri keppni (bein útsending á vef stöðvarinnar)
+const RADIO={
+ isl:[['Rás 2','https://www.ruv.is/utvarp/beint/ras-2']],
+ eng:[['talkSPORT','https://talksport.com/radio/listen/'],['BBC Radio 5 Live','https://www.bbc.co.uk/sounds/play/live:bbc_radio_five_live','aðeins í Bretlandi']],
+ ita:[['Rai Radio 1 – Tutto il calcio','https://www.raiplaysound.it/radio1']],
+ esp:[['Cadena SER – Carrusel','https://cadenaser.com/directo/'],['COPE – Tiempo de juego','https://www.cope.es/directos/net1']],
+ ger:[['ARD Bundesliga-Konferenz','https://www.sportschau.de/fussball/bundesliga/']],
+ fra:[['RMC','https://rmc.bfmtv.com/']]
+};
+function radioFor(lg,home,away){
+  if(/^isl\./.test(lg)||[home,away].some(t=>/^(Iceland|Ísland)$/.test(t||'')))return RADIO.isl;
+  const k=(lg||'').split('.')[0];return RADIO[k]||null;
+}
+function radioLine(lg,home,away){const R=radioFor(lg,home,away);if(!R)return'';
+  return `<div class="radio"><span>📻 Útvarpslýsing</span>${R.map(([n,u,note])=>`<a href="${esc(u)}" target="_blank" rel="noopener" onclick="track('radio')">${esc(n)}${note?` <small>(${esc(note)})</small>`:''} ↗</a>`).join('')}<div class="sub">Stöðvar sem lýsa leikjum í þessari keppni beint. Ekki víst að þessi leikur sé á dagskrá hjá þeim.</div></div>`}
 function highlightsBtn(home,away,date,extra){const q=`${home} ${away} ${extra||'highlights'} ${date.getFullYear()}`;return `<a class="ytb" onclick="track('yt')" href="https://www.youtube.com/results?search_query=${encodeURIComponent(q)}" target="_blank" rel="noopener"><span>▶</span> Samantekt og mörk á YouTube</a>`}
 
 // ---------- Skiptingar ----------
