@@ -1,0 +1,14 @@
+== Þungavigtin
+{"n":"Þungavigtin","a":"Tal","id":1588387328,"f":"https://rss.buzzsprout.com/1861099.rss","last":"2026-12-04T10:00:00Z","c":273}
+== Thungavigtin
+{"n":"Þungavigtin","a":"Tal","id":1588387328,"f":"https://rss.buzzsprout.com/1861099.rss","last":"2026-12-04T10:00:00Z","c":273}
+== fotbolti.net
+{"n":"Fotbolti.net","a":"Fotbolti.net","id":1094854161,"f":"https://fotbolti.net/podcast_fn.php","last":"2026-12-12T14:00:00Z","c":1991}
+== Fótbolti.net
+{"n":"Fotbolti.net","a":"Fotbolti.net","id":1094854161,"f":"https://fotbolti.net/podcast_fn.php","last":"2026-12-12T14:00:00Z","c":1991}
+== Innkastið
+{"n":"Fotbolti.net","a":"Fotbolti.net","id":1094854161,"f":"https://fotbolti.net/podcast_fn.php","last":"2026-12-12T14:00:00Z","c":1991}
+{"n":"Gullkastið","a":"Kop.is","id":1473530074,"f":"https://rss.libsyn.com/shows/131632/destinations/802518.xml","last":"2026-12-01T19:22:00Z","c":420}
+== Útvarpsþátturinn fotbolti
+{"n":"Handkastið","a":"Vísir","id":1639111612,"f":"https://www.visir.is/rss/podcast/383","last":"2023-06-02T13:58:00Z","c":108}
+{"n":"Fotbolti.net","a":"Fotbolti.net","id":1094854161,"f":"https://fotbolti.net/podcast_fn.php","last":"2026-12-12T14:00:00Z","c":1991}
