@@ -142,6 +142,9 @@ body.hasplayer main,body.hasplayer .sheet{padding-bottom:150px}body.sheeton #mpl
 .mpinfo{flex:1;min-width:0}.mpinfo b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpinfo>span{font-size:12px;color:var(--mute)}
 .mpin button{flex:none;background:none;border:0;color:inherit;font-size:19px;width:38px;height:38px;border-radius:50%;cursor:pointer;position:relative}.mpin button small{position:absolute;font-size:8px;left:0;right:0;bottom:6px}.mpin button:hover{background:var(--line)}
 .mpin .mpp{background:var(--acc);color:#0d1210;font-size:15px}.mpin .mpp:hover{background:var(--acc2)}.mprate{font-size:13px!important;font-weight:700}
+.mpsleep{width:auto!important;min-width:38px;padding:0 6px;border-radius:19px!important;display:flex;align-items:center;gap:4px}.mpsleep small.mpsl{position:static!important;font-size:11px!important;font-variant-numeric:tabular-nums}.mpsleep.on{color:var(--acc2)}
+#mplayer{overflow:visible}.mpmenu{position:absolute;right:12px;bottom:calc(100% + 8px);background:#f4f6f5;color:#0d1210;border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.45);min-width:180px;display:flex;flex-direction:column}.mpmenu[hidden]{display:none}.mpmenu .sub{color:#4a5650;font-size:12px}
+.mpmenu button{background:none;border:0;text-align:left;padding:9px 12px;border-radius:9px;font:inherit;font-size:15px;color:inherit;cursor:pointer}.mpmenu button:hover,.mpmenu button.on{background:#dfe7e2}.mpmenu button:last-child{color:#a33;font-size:13px}
 @media(max-width:520px){.mprate{display:none}.mpin button{width:34px}}
 .podtabs{display:flex;gap:8px;overflow-x:auto;margin:2px 0 12px;scrollbar-width:none}.podtabs button{position:relative;flex:none;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:14px;cursor:pointer}.podtabs button.on{border-color:var(--acc);background:rgba(90,180,110,.14);font-weight:600}.podtabs img{width:30px;height:30px;border-radius:50%;object-fit:cover}.podnew{position:absolute;top:3px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .podh{display:flex;gap:14px;align-items:center;padding:14px}.podh img{width:84px;height:84px;border-radius:12px;object-fit:cover;flex:none}.podh b{font:700 26px/1.1 'Barlow Condensed',sans-serif}
@@ -1109,6 +1112,13 @@ function loadPods(){if(podP)return podP;podP=new Promise(res=>{if(window.PODS)re
 const fmtDur=s=>{s=Math.max(0,Math.round(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`:`${m}:${String(x).padStart(2,'0')}`};
 const durTxt=s=>{if(!s)return'';const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?`${h} klst. ${m} mín.`:`${m} mín.`};
 const audio=new Audio();audio.preload='metadata';let curEp=null;
+// Svefnteljari: stöðvar spilun eftir valinn tíma eða í lok þáttar
+let sleepAt=0,sleepEnd=false,sleepT=null;
+function setSleep(min){clearInterval(sleepT);sleepAt=0;sleepEnd=false;audio.volume=1;
+  if(min==='end')sleepEnd=true;else if(min>0){sleepAt=Date.now()+min*6e4;sleepT=setInterval(()=>{const left=sleepAt-Date.now();if(left<=0){clearInterval(sleepT);sleepAt=0;audio.pause();audio.volume=1;drawPlayer()}else{if(left<10000)audio.volume=Math.max(0.05,left/10000);drawPlayer(true)}},1000)}
+  drawPlayer()}
+audio.addEventListener('ended',()=>{if(sleepEnd){sleepEnd=false;drawPlayer()}});
+const sleepLbl=()=>sleepEnd?'Til enda':sleepAt?fmtDur((sleepAt-Date.now())/1000):'';
 const podPos=()=>store.get('podpos',{});
 function savePos(){if(!curEp)return;const P=podPos();P[curEp.e.id]={t:Math.floor(audio.currentTime),d:Math.floor(audio.duration||curEp.e.dur||0)};const ks=Object.keys(P);if(ks.length>200)delete P[ks[0]];store.set('podpos',P)}
 let _spT=0;audio.addEventListener('timeupdate',()=>{drawPlayer(true);if(Date.now()-_spT>5000){_spT=Date.now();savePos()}});
@@ -1124,18 +1134,22 @@ function playEp(pod,e){
 function drawPlayer(onlyTime){
   const el=$('#mplayer');if(!curEp){el.hidden=true;document.body.classList.remove('hasplayer');return}
   const d=audio.duration||curEp.e.dur||0,t=audio.currentTime||0;
-  if(onlyTime&&el.querySelector('.mpbar')){el.querySelector('.mpbar i').style.width=(d?t/d*100:0)+'%';el.querySelector('.mpt').textContent=`${fmtDur(t)} / ${fmtDur(d)}`;return}
+  if(onlyTime&&el.querySelector('.mpbar')){el.querySelector('.mpbar i').style.width=(d?t/d*100:0)+'%';el.querySelector('.mpt').textContent=`${fmtDur(t)} / ${fmtDur(d)}`;const sl=el.querySelector('.mpsl');if(sl)sl.textContent=sleepLbl();return}
   el.hidden=false;document.body.classList.add('hasplayer');
   el.innerHTML=`<div class="mpbar" title="Spóla"><i style="width:${d?t/d*100:0}%"></i></div><div class="mpin"><img src="${esc(curEp.e.img||curEp.pod.img)}" alt=""><div class="mpinfo"><b>${esc(curEp.e.t)}</b><span><span class="mpt">${fmtDur(t)} / ${fmtDur(d)}</span> · ${esc(curEp.pod.name)}</span></div>
     <button data-mp="back" aria-label="Aftur um 15 sek.">↺<small>15</small></button><button data-mp="play" class="mpp" aria-label="${audio.paused?'Spila':'Stöðva'}">${audio.paused?'▶':'❚❚'}</button><button data-mp="fwd" aria-label="Áfram um 30 sek.">↻<small>30</small></button>
-    <button data-mp="rate" class="mprate" aria-label="Hraði">${audio.playbackRate}×</button><button data-mp="x" aria-label="Loka spilara">✕</button></div>`;
+    <button data-mp="sleep" class="mpsleep ${sleepAt||sleepEnd?'on':''}" aria-label="Svefnteljari" title="Svefnteljari">☾<small class="mpsl">${esc(sleepLbl())}</small></button><button data-mp="rate" class="mprate" aria-label="Hraði">${audio.playbackRate}×</button><button data-mp="x" aria-label="Loka spilara">✕</button></div>
+    <div class="mpmenu" hidden><div class="sub" style="padding:4px 10px 6px">Stöðva spilun eftir</div>${[[5,'5 mín.'],[15,'15 mín.'],[30,'30 mín.'],[45,'45 mín.'],[60,'1 klst.'],['end','Lok þáttar'],[0,'Slökkva á teljara']].map(([v,l])=>`<button data-sleep="${v}" class="${(v==='end'&&sleepEnd)?'on':''}">${l}</button>`).join('')}</div>`;
 }
 $('#mplayer').addEventListener('click',e=>{const b=e.target.closest('[data-mp]'),bar=e.target.closest('.mpbar');
   if(bar){const r=bar.getBoundingClientRect(),d=audio.duration||0;if(d)audio.currentTime=(e.clientX-r.left)/r.width*d;return}
-  if(!b)return;const k=b.dataset.mp;
+  const sv=e.target.closest('[data-sleep]');if(sv){const v=sv.dataset.sleep;setSleep(v==='end'?'end':+v);return}
+  if(!b){return}const k=b.dataset.mp;
+  if(k==='sleep'){const m=$('#mplayer .mpmenu');m.hidden=!m.hidden;return}
   if(k==='play')audio.paused?audio.play():audio.pause();if(k==='back')audio.currentTime-=15;if(k==='fwd')audio.currentTime+=30;
   if(k==='rate'){const R=[1,1.25,1.5,1.75,2,0.8];audio.playbackRate=R[(R.indexOf(audio.playbackRate)+1)%R.length];drawPlayer()}
-  if(k==='x'){savePos();audio.pause();curEp=null;drawPlayer()}});
+  if(k==='x'){savePos();audio.pause();setSleep(0);curEp=null;drawPlayer()}});
+document.addEventListener('click',e=>{if(!e.target.closest('#mplayer')){const m=$('#mplayer .mpmenu');if(m)m.hidden=true}});
 function markEp(row){const id=row.dataset.ep,P=podPos()[id],playing=curEp?.e.id===id&&!audio.paused;
   row.querySelector('.epplay').textContent=playing?'❚❚':'▶';row.classList.toggle('on',curEp?.e.id===id);
   const pr=row.querySelector('.eppr');if(pr){const pc=P&&P.d?Math.min(100,P.t/P.d*100):0;pr.style.width=pc+'%';row.classList.toggle('heard',pc>95)}}
