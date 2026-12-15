@@ -1,8 +1,49 @@
-== https://www.figc.it/it/serie-a-women/competizioni/serie-a-women/calendario-e-risultati
-404 153330
-<!DOCTYPE html><html id="root-site" lang="it"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width"/><meta name="isMobile" content="false"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/><link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png"/><link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png"/><link rel="apple-touch-icon" sizes="72x72" href="/apple-touch-icon-72x72.png"/><link rel="apple-touch-icon" sizes="144x144" href="/apple-touch-icon-144x144.png"/><link rel="apple-touch-icon" sizes="60x60" href="/apple-touch-icon-60x60.png"/><link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png"/><link rel="apple-touch-icon" sizes="76x76" href="/apple-touch-icon-76x76.png"/><link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png"/><link rel="apple-touch-icon-precomposed" href="/apple-touch-icon-precomposed.png"/><link rel="apple-touch-icon-precomposed" sizes="57x57" href="/apple-touch-icon-57x57.png"/><link rel="apple-touch-icon-precomposed" sizes="114x114" href="/apple-touch-icon-114x114.png"/><link rel="apple-touch-icon-precomposed" sizes="72x72" href="/apple-touch-icon-72x72.png"/><link rel="apple-touch-icon-precomposed" sizes="144x144" href="/apple-touch-icon-144x144.png"/><link rel="apple-touch-icon-precomposed" sizes="60x60" href="/apple-touch-icon-60x60.png"/><link rel="apple-touch-icon-precomposed" sizes="120x120" href="/apple-touch-icon
+/it/serie-a-women/competizioni/campionato-primavera-1
+/it/serie-a-women/competizioni/coppa-italia-primavera-women
+/it/serie-a-women/competizioni/coppa-italia-women
+/it/serie-a-women/competizioni/serie-a-womens-cup/serie-a-womens-cup
+/it/serie-a-women/competizioni/supercoppa-frecciarossa/supercoppa-women
+https://www.figc.it/it/nazionali/news/italia-finlandia-e-la-supercoppa-women-taranto-capitale-del-calcio-femminile-soncin-entusiasmo-travolgente-cappelletti-un-evento-unico-nlmv7yeu\
+https://www.figc.it/it/serie-a-women/mediagallery/the-life-captain-armband-serie-a-women-e-athora-italia-celebrano-le-donne-capitane-della-propria-vita-bowuue5r
+https://www.figc.it/it/serie-a-women/mediagallery/the-life-captain-armband-serie-a-women-e-athora-italia-celebrano-le-donne-capitane-della-propria-vita-bowuue5r\
+calendar -1 
+calendario -1 
+classifica 16744 esteggiano vittorie importanti\",\"disableFallback\":false,\"teaserOvertitle\":\"\",\"mediaPlayInline\":false,\"text\":\"<p><em>Tripudio nerazzurro e classifica ridisegnata. Rimonta bianconera sul Como Women, 2-0 rossonero sulla Fiorentina. Domenica Como 1907-Parma e non solo.</em></p>\\n\",\"longText\":\"\",\"byline\":\"\",\"media\":{\"baseUrl\":\"https://images.figc.it/view/acePublic/alias/conte
+standing -1 
+match 2246 edi", "signUp": "Registrati", "signOut": "Esci"}, "comunicatoMassimaSearch": {"delete": "Cancella", "done": "Fatto", "selectAll": "Seleziona tutte", "matchMode": "Modalit\u00e0 di ricerca", "allTerms": "Tutte le parole", "anyTerms": "Qualunque parola", "exactPhrase": "Frase esatta", "advancedSearch": "Ricerca Avanzata", "basicSearch": "Ricerca Base", "allWordsPlaceholder": "Che contenga tutte le s
+giornata 21139 entid/NmEyNmMzYjMtMjQyYS00\",\"title\":\"Dalla notte di Taranto al ritorno della Serie A Women Athora: il big match tra Roma e Inter illumina la nona giornata. Nuovi allenatori per Milan e Como 1907\",\"disableFallback\":false,\"teaserOvertitle\":\"\",\"mediaPlayInline\":false,\"text\":\"<p><em>Giallorosse e nerazzurre di fronte sabato alle 15 (in diretta anche su RaiSport e RaiPlay): la squadra d
+== wiki results
+==League table==
+<onlyinclude>{{#invoke:Sports table|main|style=WDL |show_limit=5
+|source=[https://www.soccerway.com/italy/serie-a-women/standings/zPOvOZPF/standings/overall/ Soccerway]
+|update=12 December 2026
+|team_order=ROM, INT, JUV, FIO, COM, MIL, PAR, FCC, TER, NAP, SAS, LAZ
 
-== https://www.figc.it/it/serie-a-women/competizioni/serie-a-women/classifica
-404 153320
-<!DOCTYPE html><html id="root-site" lang="it"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width"/><meta name="isMobile" content="false"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/><link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png"/><link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png"/><link rel="apple-touch-icon" sizes="72x72" href="/apple-touch-icon-72x72.png"/><link rel="apple-touch-icon" sizes="144x144" href="/apple-touch-icon-144x144.png"/><link rel="apple-touch-icon" sizes="60x60" href="/apple-touch-icon-60x60.png"/><link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png"/><link rel="apple-touch-icon" sizes="76x76" href="/apple-touch-icon-76x76.png"/><link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png"/><link rel="apple-touch-icon-precomposed" href="/apple-touch-icon-precomposed.png"/><link rel="apple-touch-icon-precomposed" sizes="57x57" href="/apple-touch-icon-57x57.png"/><link rel="apple-touch-icon-precomposed" sizes="114x114" href="/apple-touch-icon-114x114.png"/><link rel="apple-touch-icon-precomposed" sizes="72x72" href="/apple-touch-icon-72x72.png"/><link rel="apple-touch-icon-precomposed" sizes="144x144" href="/apple-touch-icon-144x144.png"/><link rel="apple-touch-icon-precomposed" sizes="60x60" href="/apple-touch-icon-60x60.png"/><link rel="apple-touch-icon-precomposed" sizes="120x120" href="/apple-touch-icon
+|win_COM=4 |draw_COM=2 |loss_COM=2 |gf_COM=19 |ga_COM=15
+|win_FCC=2 |draw_FCC=2 |loss_FCC=5 |gf_FCC=5 |ga_FCC=12
+|win_FIO=5 |draw_FIO=1 |loss_FIO=3 |gf_FIO=16 |ga_FIO=12
+|win_INT=7 |draw_INT=1 |loss_INT=1 |gf_INT=23 |ga_INT=3
+|win_JUV=6 |draw_JUV=0 |loss_JUV=3 |gf_JUV=22 |ga_JUV=18
+|win_LAZ=0 |draw_LAZ=3 |loss_LAZ=5 |gf_LAZ=3 |ga_LAZ=14
+|win_MIL=4 |draw_MIL=1 |loss_MIL=4 |gf_MIL=16 |ga_MIL=18
+|win_NAP=1 |draw_NAP=3 |loss_NAP=4 |gf_NAP=10 |ga_NAP=13
+|win_PAR=2 |draw_PAR=2 |loss_PAR=4 |gf_PAR=10 |ga_PAR=13
+|win_ROM=8 |draw_ROM=0 |loss_ROM=1 |gf_ROM=29 |ga_ROM=16
+|win_SAS=0 |draw_SAS=3 |loss_SAS=5 |gf_SAS=8 |ga_SAS=17
+|win_TER=2 |draw_TER=2 |loss_TER=4 |gf_TER=6 |ga_TER=16
 
+|name_COM=[[Como 1907 (women)|Como 1907]]
+|name_FCC=[[FC Como Women|FC Como]]
+|name_FIO=[[ACF Fiorentina (women)|Fiorentina]]
+|name_INT=[[Inter Milan (women)|Inter Milan]]
+|name_JUV=[[Juventus FC (women)|Juventus]]
+|name_LAZ=[[SS Lazio Women 2015|Lazio]]
+|name_MIL=[[AC Milan Women|Milan]]
+|name_NAP=[[Napoli Women|Napoli]]
+|name_PAR=[[Parma Calcio 2022|Parma]]
+|name_ROM=[[AS Roma (women)|Roma]]
+|name_SAS=[[US Sassuolo Calcio (women)|Sassuolo]]
+|name_TER=[[Ternana Women|Ternana]]
+
+<!--Team status-->
+|class_rules = 1) Points; 2) Tiebr
