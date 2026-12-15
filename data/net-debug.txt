@@ -1,9 +1,14 @@
-== sofascore search
-{"error": {"code": 403, "reason": "Forbidden" }}
+== tsdb 123
+{"countries":[{"idLeague":"4506","idAPIfootball":"8389","idAPIfootballv3":"137","strSport":"Soccer","strLeague":"Coppa Italia","strLeagueAlternate":"","intDivision":"99","idCup":"1","strCurrentSeason":"2026-2027","intFormedYear":"1922","dateFirstEvent":"2018-07-29","strGender":"Male","strCountry":"Italy","strWebsite":"www.legaseriea.it\/en\/coppa-italia","strFacebook":"www.facebook.com\/SerieA","strInstagram":"www.instagram.com\/seriea\/","strTwitter":"twitter.com\/SerieA","strYoutube":"www.youtube.com\/c\/seriea","strRSS":"","strDescriptionEN":"Coppa Italia (lit. 'Italy Cup') is the annual domestic cup of Italian football. The knockout competition was organized by the DDS and the Lega Calcio until the 2009–10 season and by Lega Serie A ever since.\r\n\r\nJuventus is the competition's most successful club with fifteen wins, followed by Inter Milan with ten. Juventus has contested the most finals with 22, followed by Roma with 17 finals. The holder can wear a cockade of Italy (Italian: coccarda), akin to the roundels that appear on military aircraft. The winner automatically qualifies for both the UEFA Europa League league phase and the Supercoppa Italiana the following year.","
+== tsdb 3
+The old '3' Free Sports API key is permanently disabled, Please use the new test key "123" or sign up to premium here https://www.thesportsdb.com/pricing
+ID=5632
 []
 
-== thesportsdb
+[{"strEvent":"Juventus Women vs Roma Women","dateEvent":"2026-05-24","intHomeScore":"0","intAwayScore":"1"}]
 
-== fotmob
 
-ror: Invalid numeric literal at line 1, column 4
+{"n":0}
+
+== wiki
+["2026–27 Serie A (women)","2025–26 Serie A (women)","Serie A Women"]
