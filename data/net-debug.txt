@@ -1,26 +1,8 @@
-== https://www.figc.it/it/femminile/serie-a-femminile/calendario-e-risultati/
-404 153297 https://www.figc.it/it/femminile/serie-a-femminile/calendario-e-risultati
-href="https://www.figc.it/it/serie-a-women"
-== https://www.figc.it/it/femminile/serie-a-femminile/classifica/
-404 153285 https://www.figc.it/it/femminile/serie-a-femminile/classifica
-href="https://www.figc.it/it/serie-a-women"
-== https://www.figc.it/it/femminile/
-200 727090 https://www.figc.it/it/serie-a-women
-href="/it/serie-a-women"
-href="/serie-a-women/mediagallery"
-href="/serie-a-women/news"
-href="https://www.figc.it/it/serie-a-women"
-href="https://www.figc.it/it/serie-a-women/club"
-href="https://www.figc.it/it/serie-a-women/competizioni"
-href="https://www.figc.it/it/serie-a-women/competizioni/campionato-primavera-1"
-href="https://www.figc.it/it/serie-a-women/competizioni/coppa-italia-primavera-women"
-href="https://www.figc.it/it/serie-a-women/competizioni/coppa-italia-women"
-href="https://www.figc.it/it/serie-a-women/competizioni/serie-a-womens-cup/serie-a-womens-cup"
-href="https://www.figc.it/it/serie-a-women/competizioni/supercoppa-frecciarossa/supercoppa-women"
-href="https://www.figc.it/it/serie-a-women/comunicati-ufficiali"
-href="https://www.figc.it/it/serie-a-women/comunicati-ufficiali/circolare-n32-variazione-gare-2-turno-coppa-italia-women-k27dp9ro"
-href="https://www.figc.it/it/serie-a-women/comunicati-ufficiali/circolare-n33-variazioni-gare-2-giornata-coppa-italia-primavera-women-i1zn4gjr"
-href="https://www.figc.it/it/serie-a-women/comunicati-ufficiali/circolare-n34-programmazione-gare-9-giornata-di-andata-primavera-1-women-dqxb50o7"
-<title>Serie A Women | FIGC 
-== wiki table
-["Teams","Changes","Stadiums and locations","Personnel and kits","Managerial changes","League table","Positions by round","Results","Results by round","Season statistics","Top scorers","Hat-tricks","Clean sheets","Discipline","Player","Club","Awards","Seasonal awards","References","External links"]
+== https://www.figc.it/it/serie-a-women/competizioni/serie-a-women/calendario-e-risultati
+404 153330
+<!DOCTYPE html><html id="root-site" lang="it"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width"/><meta name="isMobile" content="false"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/><link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png"/><link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png"/><link rel="apple-touch-icon" sizes="72x72" href="/apple-touch-icon-72x72.png"/><link rel="apple-touch-icon" sizes="144x144" href="/apple-touch-icon-144x144.png"/><link rel="apple-touch-icon" sizes="60x60" href="/apple-touch-icon-60x60.png"/><link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png"/><link rel="apple-touch-icon" sizes="76x76" href="/apple-touch-icon-76x76.png"/><link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png"/><link rel="apple-touch-icon-precomposed" href="/apple-touch-icon-precomposed.png"/><link rel="apple-touch-icon-precomposed" sizes="57x57" href="/apple-touch-icon-57x57.png"/><link rel="apple-touch-icon-precomposed" sizes="114x114" href="/apple-touch-icon-114x114.png"/><link rel="apple-touch-icon-precomposed" sizes="72x72" href="/apple-touch-icon-72x72.png"/><link rel="apple-touch-icon-precomposed" sizes="144x144" href="/apple-touch-icon-144x144.png"/><link rel="apple-touch-icon-precomposed" sizes="60x60" href="/apple-touch-icon-60x60.png"/><link rel="apple-touch-icon-precomposed" sizes="120x120" href="/apple-touch-icon
+
+== https://www.figc.it/it/serie-a-women/competizioni/serie-a-women/classifica
+404 153320
+<!DOCTYPE html><html id="root-site" lang="it"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width"/><meta name="isMobile" content="false"/><link rel="apple-touch-icon" href="/apple-touch-icon.png"/><link rel="apple-touch-icon" sizes="57x57" href="/apple-touch-icon-57x57.png"/><link rel="apple-touch-icon" sizes="114x114" href="/apple-touch-icon-114x114.png"/><link rel="apple-touch-icon" sizes="72x72" href="/apple-touch-icon-72x72.png"/><link rel="apple-touch-icon" sizes="144x144" href="/apple-touch-icon-144x144.png"/><link rel="apple-touch-icon" sizes="60x60" href="/apple-touch-icon-60x60.png"/><link rel="apple-touch-icon" sizes="120x120" href="/apple-touch-icon-120x120.png"/><link rel="apple-touch-icon" sizes="76x76" href="/apple-touch-icon-76x76.png"/><link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152x152.png"/><link rel="apple-touch-icon-precomposed" href="/apple-touch-icon-precomposed.png"/><link rel="apple-touch-icon-precomposed" sizes="57x57" href="/apple-touch-icon-57x57.png"/><link rel="apple-touch-icon-precomposed" sizes="114x114" href="/apple-touch-icon-114x114.png"/><link rel="apple-touch-icon-precomposed" sizes="72x72" href="/apple-touch-icon-72x72.png"/><link rel="apple-touch-icon-precomposed" sizes="144x144" href="/apple-touch-icon-144x144.png"/><link rel="apple-touch-icon-precomposed" sizes="60x60" href="/apple-touch-icon-60x60.png"/><link rel="apple-touch-icon-precomposed" sizes="120x120" href="/apple-touch-icon
+
