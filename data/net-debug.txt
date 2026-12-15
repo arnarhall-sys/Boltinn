@@ -1,0 +1,29 @@
+ita.w.1: jq: parse error: Invalid numeric literal at line 2, column 0
+
+jq: parse error: Invalid numeric literal at line 1, column 14
+
+ita.1.w: jq: parse error: Invalid numeric literal at line 2, column 0
+
+jq: parse error: Invalid numeric literal at line 1, column 14
+
+ita.w1: jq: parse error: Invalid numeric literal at line 2, column 0
+
+jq: parse error: Invalid numeric literal at line 1, column 14
+
+ita.wom.1: jq: parse error: Invalid numeric literal at line 2, column 0
+
+jq: parse error: Invalid numeric literal at line 1, column 14
+
+ita.women: jq: parse error: Invalid numeric literal at line 2, column 0
+
+jq: parse error: Invalid numeric literal at line 2, column 0
+
+ita.w.coppa: jq: parse error: Invalid numeric literal at line 2, column 0
+
+jq: parse error: Invalid numeric literal at line 2, column 0
+
+ita.w.cup: jq: parse error: Invalid numeric literal at line 2, column 0
+
+jq: parse error: Invalid numeric literal at line 2, column 0
+
+{"n":"Gullkastið","a":"Kop.is","f":"https://rss.libsyn.com/shows/131632/destinations/802518.xml"}
