@@ -156,6 +156,8 @@ body.hasplayer main,body.hasplayer .sheet{padding-bottom:150px}body.sheeton #mpl
 .epplay{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:var(--acc);color:#0d1210;font-size:14px;cursor:pointer;margin-top:2px}.ep.heard .epplay{background:var(--line);color:inherit}
 .epm{flex:1;min-width:0}.epm b{display:block;font-size:15px;line-height:1.3}.epm p{margin:4px 0 0;font-size:13px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .radio{margin:10px 0 4px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.radio>span{font-weight:600;font-size:14px;margin-right:4px}.radio a{font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(90,180,110,.14);border:1px solid var(--acc);color:var(--acc2);text-decoration:none}.radio a small{opacity:.75}.radio .sub{flex-basis:100%;font-size:11px}
+.wbadge{flex:none;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:700 9px sans-serif;color:#fff}.tcell{display:flex;align-items:center;gap:8px}
+.wres{display:grid;grid-template-columns:1fr 64px 1fr;gap:8px;align-items:center;padding:9px 14px;border-top:1px solid var(--line);font-size:14px}.wres span:first-child{text-align:right}.wres b{text-align:center;font-variant-numeric:tabular-nums}.wres .win{font-weight:700}
 .epvid{margin-top:8px;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--acc);background:rgba(90,180,110,.12);color:var(--acc2);cursor:pointer}.epvid:hover{background:rgba(90,180,110,.25)}
 .vwrap{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}.vwrap.on{display:flex}
 .vbox{width:min(1100px,100%)}.vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#fff}.vhead b{flex:1;font-size:15px;line-height:1.3}.vx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:17px;cursor:pointer}
@@ -287,13 +289,13 @@ const LEAGUES=[
  {g:'England',id:'eng.fa',n:'FA bikarinn',cup:1},{g:'England',id:'eng.league_cup',n:'Deildabikarinn (Carabao)',cup:1},{g:'England',id:'eng.trophy',n:'EFL Trophy',cup:1},
  {g:'Ísland',id:'isl.1',n:'Besta deild karla',isl:1},{g:'Ísland',id:'isl.w1',n:'Besta deild kvenna',isl:1},{g:'Ísland',id:'isl.2',n:'Lengjudeild karla',isl:1},{g:'Ísland',id:'isl.w2',n:'Lengjudeild kvenna',isl:1},{g:'Ísland',id:'isl.cup',n:'Mjólkurbikar karla',isl:1,cup:1},{g:'Ísland',id:'isl.wcup',n:'Mjólkurbikar kvenna',isl:1,cup:1},{g:'Ísland',id:'isl.lcup',n:'Lengjubikarinn',isl:1,cup:1},
  {g:'Evrópa',id:'uefa.champions',n:'Meistaradeildin',cup:1},{g:'Evrópa',id:'uefa.europa',n:'Evrópudeildin',cup:1},{g:'Evrópa',id:'uefa.europa.conf',n:'Sambandsdeildin',cup:1},
- {g:'Ítalía',id:'ita.1',n:'Serie A'},{g:'Ítalía',id:'ita.coppa_italia',n:'Coppa Italia',cup:1},
+ {g:'Ítalía',id:'ita.1',n:'Serie A'},{g:'Ítalía',id:'itaw',n:'Serie A Women (konur)',ext:1},{g:'Ítalía',id:'ita.coppa_italia',n:'Coppa Italia',cup:1},
  {g:'Spánn',id:'esp.1',n:'La Liga'},{g:'Spánn',id:'esp.copa_del_rey',n:'Copa del Rey',cup:1},
  {g:'Þýskaland',id:'ger.1',n:'Bundesliga'},{g:'Þýskaland',id:'ger.dfb_pokal',n:'DFB-Pokal',cup:1},
  {g:'Frakkland',id:'fra.1',n:'Ligue 1'},{g:'Frakkland',id:'fra.coupe_de_france',n:'Coupe de France',cup:1},
  {g:'Landslið',id:'uefa.nations',n:'Þjóðadeildin'},{g:'Landslið',id:'uefa.euroq',n:'Undankeppni EM'},{g:'Landslið',id:'fifa.worldq.uefa',n:'Undankeppni HM'},{g:'Landslið',id:'fifa.world',n:'HM',cup:1},{g:'Landslið',id:'uefa.euro',n:'EM',cup:1},{g:'Landslið',id:'fifa.friendly',n:'Vináttulandsleikir',cup:1},{g:'Landslið',id:'fifa.wworldq.uefa',n:'Undankeppni HM kvenna'},{g:'Landslið',id:'uefa.weuro',n:'EM kvenna',cup:1},{g:'Landslið',id:'fifa.wwc',n:'HM kvenna',cup:1},{g:'Landslið',id:'fifa.friendly.w',n:'Vináttulandsleikir kvenna',cup:1}
 ];
-const ESPN_LG=LEAGUES.filter(l=>!l.isl);
+const ESPN_LG=LEAGUES.filter(l=>!l.isl&&!l.ext);
 const NAT=['uefa.nations','uefa.euroq','fifa.worldq.uefa','fifa.world','uefa.euro','fifa.friendly'];
 const NAT_W=['fifa.wworldq.uefa','uefa.weuro','fifa.wwc','fifa.friendly.w']; // kvennalandsliðið = lið 3683 hjá ESPN
 const $=s=>document.querySelector(s);
@@ -413,7 +415,7 @@ function lgBadge(l,size=40){
   return `<span class="lgb ini" style="width:${size}px;height:${size}px;background:${bg};color:${fg}">${l.isl?'<svg viewBox="0 0 24 24" width="55%" height="55%"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 6l4 3-1.5 4.5h-5L8 9z" fill="currentColor"/></svg>':esc(ini)}</span>`;
 }
 async function fetchLgLogos(){
-  const need=LEAGUES.filter(l=>!l.isl&&!lgLogos[l.id]);if(!need.length)return false;
+  const need=LEAGUES.filter(l=>!l.isl&&!l.ext&&!lgLogos[l.id]);if(!need.length)return false;
   await Promise.all(need.map(l=>get(API+l.id+'/scoreboard',86400000).then(j=>{const ls=j.leagues?.[0]?.logos||[];const def=ls.find(x=>(x.rel||[]).includes('default'))?.href||ls[0]?.href;const dark=ls.find(x=>(x.rel||[]).includes('dark'))?.href;if(def)lgLogos[l.id]={def,dark}}).catch(()=>{})));
   store.set('lglogos',lgLogos);return true;
 }
@@ -640,6 +642,7 @@ function openLeague(id,isub){nav('league',[id],isub);
   track('league');
   const L=LEAGUES.find(l=>l.id===id);
   if(L.isl)return openSheet(L.n,async()=>islLeague(L,isub));
+  if(L.ext)return openSheet(L.n,async()=>itawLeague(L,isub));
   let sub=isub||(L.cup?'leikir':'tafla');
   openSheet(L.n,async()=>{
     const draw=async()=>{
@@ -762,7 +765,7 @@ function fplTable(list,withTeam,f){
 }
 
 // Allir leikir liðs í öllum keppnum (deild, bikarar, Evrópa)
-const GROUP_LGS=g=>LEAGUES.filter(l=>l.g===g&&!l.isl).map(l=>l.id);
+const GROUP_LGS=g=>LEAGUES.filter(l=>l.g===g&&!l.isl&&!l.ext).map(l=>l.id);
 async function teamAllEvents(id,lg){
   const L=LEAGUES.find(l=>l.id===lg);if(!L)return[];
   let cands=L.g==='Landslið'?GROUP_LGS('Landslið'):L.g==='Evrópa'?[lg,...DOMESTIC]:[...GROUP_LGS(L.g),...GROUP_LGS('Evrópa')];
@@ -1243,12 +1246,37 @@ function openPods(){nav('pods',[]);track('pods');
 $('#podbtn').addEventListener('click',openPods);
 {const nv=document.querySelector('nav');if(nv)document.documentElement.style.setProperty('--navh',(nv.offsetHeight||62)-(parseFloat(getComputedStyle(nv).paddingBottom)||0)+'px')}
 new MutationObserver(()=>document.body.classList.toggle('sheeton',sheet.classList.contains('open'))).observe(sheet,{attributes:true,attributeFilter:['class']});
+
+// ---------- Ítalska kvennadeildin (Wikipedia, sótt af GitHub í data/itaw.js) ----------
+let itawP=null;
+function loadItaw(){if(itawP)return itawP;itawP=new Promise(res=>{if(window.ITAW)return res(window.ITAW);setTimeout(()=>res(window.ITAW||null),8000);const s=document.createElement('script');s.src='data/itaw.js?'+Math.floor(Date.now()/1800000);s.onload=()=>res(window.ITAW||null);s.onerror=()=>res(null);document.head.appendChild(s)});return itawP}
+const ITAW_NM={'Inter Milan':'Inter'};
+const wNm=n=>ITAW_NM[n]||n;
+const wBadge=(n)=>{let x=0;for(const c of n)x=(x*31+c.charCodeAt(0))%360;return `<span class="wbadge" style="background:hsl(${x} 45% 32%)">${esc(n.replace(/[^A-ZÀ-Ý0-9]/g,'').slice(0,2)||n.slice(0,2))}</span>`};
+async function itawLeague(L,isub){
+  $('#sttl').textContent=L.n;sbody.innerHTML='<div class="spin"></div>';
+  const D=await loadItaw();
+  if(!D){sbody.innerHTML='<div class="empty">Gögnin eru ekki komin inn enn. Prófaðu aftur eftir smástund.</div>';return}
+  let sub=isub||'tafla';const N=c=>wNm(D.names[c]||c);
+  const draw=()=>{
+    const tabs=`<div class="tabs">${[['tafla','Staðan'],['urslit','Úrslit'],['mork','Markahæstar']].map(([k,v])=>`<button data-wsub="${k}" class="${sub===k?'on':''}">${v}</button>`).join('')}</div>`;
+    let body='';
+    if(sub==='tafla'){const zc=i=>i===0?'#1b8e3e':i<3?'#7cc48d':i===D.table.length-1?'#c0392b':'';
+      body=`<section class="lg"><div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th class="hide-s">S</th><th class="hide-s">J</th><th class="hide-s">T</th><th class="hide-s">Mörk</th><th>+/-</th><th>St</th></tr></thead><tbody>${D.table.map((t,i)=>`<tr><td>${zc(i)?`<span class="zone" style="background:${zc(i)}"></span>`:''}${t.pos}</td><td><div class="tcell">${wBadge(wNm(t.name))}<span>${esc(wNm(t.name))}</span></div></td><td>${t.p}</td><td class="hide-s">${t.w}</td><td class="hide-s">${t.d}</td><td class="hide-s">${t.l}</td><td class="hide-s">${t.gf}:${t.ga}</td><td>${t.gf-t.ga>0?'+':''}${t.gf-t.ga}</td><td><b>${t.pts}</b></td></tr>`).join('')}</tbody></table></div></section>
+      <p class="note"><span class="zone" style="background:#1b8e3e"></span> Meistaradeild Evrópu &nbsp; <span class="zone" style="background:#7cc48d"></span> Forkeppni Meistaradeildar &nbsp; <span class="zone" style="background:#c0392b"></span> Fellur í Serie B<br>${esc(String(D.remaining))} leikir eftir af tímabilinu.</p>`}
+    if(sub==='urslit'){const byTeam={};D.results.forEach(r=>{(byTeam[r.h]??=[]).push(r)});
+      body=`<p class="note" style="margin-top:0">Öll úrslit tímabilsins, raðað eftir heimaliði. Wikipedia birtir ekki dagsetningar leikja.</p>`+D.table.map(t=>{const rs=byTeam[t.code]||[];if(!rs.length)return'';return `<div class="grp">${esc(wNm(t.name))} heima</div><section class="lg">${rs.map(r=>{const [a,b]=r.s.split('–').map(Number);return `<div class="wres"><span class="${a>b?'win':''}">${esc(N(r.h))}</span><b>${esc(r.s.replace('–',' – '))}</b><span class="${b>a?'win':''}">${esc(N(r.a))}</span></div>`}).join('')}</section>`}).join('')}
+    if(sub==='mork')body=`<section class="lg">${D.scorers.map(s=>`<div class="row"><b class="num" style="width:24px;color:var(--mute)">${esc(s.rank)}</b><div><div>${esc(s.name)}</div><div class="sub">${esc(wNm(s.club))}${s.flag?' · '+esc(s.flag):''}</div></div><b class="num" style="margin-left:auto;font-size:20px">${esc(s.g)}</b><span class="sub">mörk</span></div>`).join('')}</section>`;
+    sbody.innerHTML=tabs+body+`<p class="note">Heimild: <a href="${esc(D.url)}" target="_blank" rel="noopener">Wikipedia</a> (uppfært ${esc(D.updated)}), sem byggir á Soccerway. Næstu leikir og beinar útsendingar: <a href="https://www.figc.it/it/serie-a-women" target="_blank" rel="noopener">FIGC ↗</a> · Leikir sýndir á RaiSport/RaiPlay og DAZN.</p>`;
+    sbody.querySelectorAll('[data-wsub]').forEach(b=>b.onclick=()=>{sub=b.dataset.wsub;navSub(sub);draw()});
+  };draw();
+}
 // ---------- Saga viðureigna (síðustu 10 tímabil, allar keppnir í sama landi) ----------
 const h2hCache={};
 async function pool(tasks,n=6){const out=[];let i=0;await Promise.all([...Array(n)].map(async()=>{while(i<tasks.length){const k=i++;try{out[k]=await tasks[k]()}catch(e){out[k]=null}}}));return out}
 async function h2hData(hid,aid,lg){
   const key=[hid,aid].sort().join('-');if(h2hCache[key])return h2hCache[key];
-  const L=LEAGUES.find(l=>l.id===lg);const comps=L&&L.g!=='Evrópa'?LEAGUES.filter(l=>l.g===L.g&&!l.isl).map(l=>l.id):[lg];
+  const L=LEAGUES.find(l=>l.id===lg);const comps=L&&L.g!=='Evrópa'?LEAGUES.filter(l=>l.g===L.g&&!l.isl&&!l.ext).map(l=>l.id):[lg];
   const y0=new Date().getFullYear()-(new Date().getMonth()<6?1:0);const seasons=[...Array(10)].map((_,i)=>y0-i);
   const tasks=[];comps.forEach(c=>seasons.forEach(y=>tasks.push(()=>get(API+c+'/teams/'+hid+'/schedule?season='+y,86400000).then(j=>({c,j})))));
   const res=await pool(tasks,8);
