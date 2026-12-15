@@ -10,12 +10,10 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set +e; exec > data/net-debug.txt 2>&1
-          A=https://site.api.espn.com/apis/site/v2/sports/soccer
-          for L in ita.w.1 ita.1.w ita.w1 ita.wom.1 ita.women ita.w.coppa ita.w.cup; do
-            printf "%s: " $L; curl -s "$A/$L/scoreboard" | jq -c '{name:.leagues[0].name,n:(.events|length),cal:(.leagues[0].calendar|length)}' 2>&1 | head -c 200; echo
-            curl -s "https://site.api.espn.com/apis/v2/sports/soccer/$L/standings" | jq -c '{n:(.children[0].standings.entries|length), t:[.children[0].standings.entries[0:3][]?.team.displayName]}' 2>&1 | head -c 200; echo
-          done
-          curl -s "https://itunes.apple.com/search?media=podcast&country=is&limit=5&term=Gullkasti%C3%B0" | jq -c '.results[]|{n:.collectionName,a:.artistName,f:.feedUrl}'
+          curl -s "https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000" | jq -r '.items[]."$ref"' | sed 's#.*/leagues/##;s#?.*##' > /tmp/l.txt; wc -l /tmp/l.txt
+          grep -i "w\.\|wom\|fem" /tmp/l.txt | tr '\n' ' '; echo
+          grep -i "^ita" /tmp/l.txt | tr '\n' ' '; echo
+          for L in $(grep -i "^ita" /tmp/l.txt); do printf "%s: " $L; curl -s "https://sports.core.api.espn.com/v2/sports/soccer/leagues/$L" | jq -r '.name' ; done
           true
       - run: |
           git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
