@@ -10,11 +10,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set +e; exec > data/net-debug.txt 2>&1
-          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15"
-          echo "== sofascore search"; curl -s -A "$UA" "https://api.sofascore.com/api/v1/search/unique-tournaments?q=Serie%20A%20Women" | head -c 800; echo
-          curl -s -A "$UA" "https://www.sofascore.com/api/v1/search/all?q=serie%20a%20femminile" | jq -c '[.results[]?|select(.type=="uniqueTournament")|.entity|{id,name,cat:.category.name}]' 2>&1 | head -c 600; echo
-          echo "== thesportsdb"; curl -s "https://www.thesportsdb.com/api/v1/json/3/search_all_leagues.php?c=Italy&s=Soccer" | jq -c '[.countries[]?|{idLeague,strLeague}]' | head -c 1500; echo
-          echo "== fotmob"; curl -s -A "$UA" "https://www.fotmob.com/api/leagues?id=9437" -o /tmp/fm; head -c 300 /tmp/fm; echo
+          for K in 123 3; do echo "== tsdb $K"; curl -s "https://www.thesportsdb.com/api/v1/json/$K/search_all_leagues.php?c=Italy&s=Soccer" | head -c 1200; echo; done
+          ID=$(curl -s "https://www.thesportsdb.com/api/v1/json/123/search_all_leagues.php?c=Italy&s=Soccer" | jq -r '.countries[]|select(.strLeague|test("Wom|Femm";"i"))|.idLeague' | head -1); echo "ID=$ID"
+          curl -s "https://www.thesportsdb.com/api/v1/json/123/eventsnextleague.php?id=$ID" | jq -c '[.events[]?|{strEvent,dateEvent,strTime}]' | head -c 500; echo
+          curl -s "https://www.thesportsdb.com/api/v1/json/123/eventspastleague.php?id=$ID" | jq -c '[.events[]?|{strEvent,dateEvent,intHomeScore,intAwayScore}]' | head -c 500; echo
+          curl -s "https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l=$ID&s=2026-2027" | jq -c '[.table[]?|{strTeam,intPoints,intPlayed}]' | head -c 600; echo
+          curl -s "https://www.thesportsdb.com/api/v1/json/123/eventsseason.php?id=$ID&s=2026-2027" | jq -c '{n:(.events|length)}'; echo
+          echo "== wiki"; curl -s "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=2026%E2%80%9327%20Serie%20A%20women&format=json" | jq -c '[.query.search[0:3][].title]'
           true
       - run: |
           git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
