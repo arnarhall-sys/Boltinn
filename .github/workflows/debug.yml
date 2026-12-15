@@ -10,10 +10,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           set +e; exec > data/net-debug.txt 2>&1
-          curl -s "https://sports.core.api.espn.com/v2/sports/soccer/leagues?limit=1000" | jq -r '.items[]."$ref"' | sed 's#.*/leagues/##;s#?.*##' > /tmp/l.txt; wc -l /tmp/l.txt
-          grep -i "w\.\|wom\|fem" /tmp/l.txt | tr '\n' ' '; echo
-          grep -i "^ita" /tmp/l.txt | tr '\n' ' '; echo
-          for L in $(grep -i "^ita" /tmp/l.txt); do printf "%s: " $L; curl -s "https://sports.core.api.espn.com/v2/sports/soccer/leagues/$L" | jq -r '.name' ; done
+          UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15"
+          echo "== sofascore search"; curl -s -A "$UA" "https://api.sofascore.com/api/v1/search/unique-tournaments?q=Serie%20A%20Women" | head -c 800; echo
+          curl -s -A "$UA" "https://www.sofascore.com/api/v1/search/all?q=serie%20a%20femminile" | jq -c '[.results[]?|select(.type=="uniqueTournament")|.entity|{id,name,cat:.category.name}]' 2>&1 | head -c 600; echo
+          echo "== thesportsdb"; curl -s "https://www.thesportsdb.com/api/v1/json/3/search_all_leagues.php?c=Italy&s=Soccer" | jq -c '[.countries[]?|{idLeague,strLeague}]' | head -c 1500; echo
+          echo "== fotmob"; curl -s -A "$UA" "https://www.fotmob.com/api/leagues?id=9437" -o /tmp/fm; head -c 300 /tmp/fm; echo
           true
       - run: |
           git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
