@@ -1,29 +1,7 @@
-ita.w.1: jq: parse error: Invalid numeric literal at line 2, column 0
-
-jq: parse error: Invalid numeric literal at line 1, column 14
-
-ita.1.w: jq: parse error: Invalid numeric literal at line 2, column 0
-
-jq: parse error: Invalid numeric literal at line 1, column 14
-
-ita.w1: jq: parse error: Invalid numeric literal at line 2, column 0
-
-jq: parse error: Invalid numeric literal at line 1, column 14
-
-ita.wom.1: jq: parse error: Invalid numeric literal at line 2, column 0
-
-jq: parse error: Invalid numeric literal at line 1, column 14
-
-ita.women: jq: parse error: Invalid numeric literal at line 2, column 0
-
-jq: parse error: Invalid numeric literal at line 2, column 0
-
-ita.w.coppa: jq: parse error: Invalid numeric literal at line 2, column 0
-
-jq: parse error: Invalid numeric literal at line 2, column 0
-
-ita.w.cup: jq: parse error: Invalid numeric literal at line 2, column 0
-
-jq: parse error: Invalid numeric literal at line 2, column 0
-
-{"n":"Gullkastið","a":"Kop.is","f":"https://rss.libsyn.com/shows/131632/destinations/802518.xml"}
+220 /tmp/l.txt
+eng.w.1 eng.w.promotion.relegation concacaf.womens.championship uefa.w.nations usa.w.usl.1 eng.w.fa eng.w.league_cup esp.w.1 fra.w.1 fifa.w.champions_cup aus.w.1 fifa.w.olympics concacaf.w.gold concacaf.w.champions_cup conmebol.america.femenina mex.w.1 global.w.finalissima afc.w.asian.cup caf.w.nations can.w.nsl uefa.w.europa fifa.w.concacaf.olympicsq ned.w.knvb_cup ned.w.1 usa.ncaa.w.1 
+ita.1 ita.coppa_italia ita.super_cup ita.2 
+ita.1: Italian Serie A
+ita.coppa_italia: Coppa Italia
+ita.super_cup: Italian Supercoppa
+ita.2: Italian Serie B
