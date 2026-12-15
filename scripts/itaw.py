@@ -64,16 +64,25 @@ for c, t in targets.items():
     try:
         w = raw(t)
         mg = re.search(r"\|\s*(?:manager|head_coach|coach)\s*=\s*([^\n]*)", w)
-        sq = re.search(r"===\s*Current squad\s*===(.*?)(?:\n===?[^=]|\Z)", w, re.S)
-        squad = []
-        for m in re.finditer(r"\{\{\s*[Ff]s player\s*\|([^\n]*)\}\}", sq.group(1) if sq else ""):
-            f = dict((a.split("=", 1)[0].strip(), a.split("=", 1)[1].strip()) for a in re.split(r"\|(?![^\[]*\]\])", m.group(1)) if "=" in a)
+        # Leikmenn: {{Fs player}} eða {{Football squad player}} undir fyrsta "squad"-kaflanum (ekki lán/ungmenni/fyrrverandi)
+        squad, head, started = [], "", False
+        for line in w.split("\n"):
+            hm_ = re.match(r"^=+\s*(.*?)\s*=+\s*$", line)
+            if hm_:
+                head = hm_.group(1).lower()
+                if started and re.search(r"loan|youth|primavera|former|notable|retired|staff|record|honour|history", head): break
+                continue
+            m = re.match(r"\s*\{\{\s*(?:[Ff]s player|[Ff]ootball squad player|[Ff]s2 player)\s*\|(.*)\}\}\s*$", line)
+            if not m or re.search(r"loan|youth|primavera|former|notable|retired", head): continue
+            started = True
+            f = dict((a.split("=", 1)[0].strip(), a.split("=", 1)[1].strip()) for a in re.split(r"\|(?![^\[]*\]\])(?![^{]*\}\})", m.group(1)) if "=" in a)
             nm = f.get("name", "")
             wt = (re.search(r"\[\[([^|\]]+)", nm) or [None, ""])[1]
-            squad.append({"no": f.get("no", ""), "pos": f.get("pos", ""), "nat": f.get("nat", ""), "name": link_text(nm), "wt": wt, "cap": "captain" in f.get("other", "").lower()})
+            squad.append({"no": f.get("no", ""), "pos": f.get("pos", "").upper()[:2], "nat": f.get("nat", ""), "name": link_text(nm), "wt": wt, "cap": "captain" in f.get("other", "").lower()})
         teams[c] = {"title": t, "coach": link_text(mg.group(1)) if mg else "", "squad": squad}
     except Exception as e:
         print("lið", c, e, file=sys.stderr)
+print("Hópar:", {c: len(t["squad"]) for c, t in teams.items()}, file=sys.stderr)
 
 out = {"title": title, "updated": upd, "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_")),
        "names": names, "table": table, "results": results, "remaining": len(remaining), "scorers": scorers[:40], "teams": teams}
