@@ -1,18 +1,301 @@
-/it/serie-a-women/competizioni/campionato-primavera-1
-/it/serie-a-women/competizioni/coppa-italia-primavera-women
-/it/serie-a-women/competizioni/coppa-italia-women
-/it/serie-a-women/competizioni/serie-a-womens-cup/serie-a-womens-cup
-/it/serie-a-women/competizioni/supercoppa-frecciarossa/supercoppa-women
-https://www.figc.it/it/nazionali/news/italia-finlandia-e-la-supercoppa-women-taranto-capitale-del-calcio-femminile-soncin-entusiasmo-travolgente-cappelletti-un-evento-unico-nlmv7yeu\
-https://www.figc.it/it/serie-a-women/mediagallery/the-life-captain-armband-serie-a-women-e-athora-italia-celebrano-le-donne-capitane-della-propria-vita-bowuue5r
-https://www.figc.it/it/serie-a-women/mediagallery/the-life-captain-armband-serie-a-women-e-athora-italia-celebrano-le-donne-capitane-della-propria-vita-bowuue5r\
-calendar -1 
-calendario -1 
-classifica 16744 esteggiano vittorie importanti\",\"disableFallback\":false,\"teaserOvertitle\":\"\",\"mediaPlayInline\":false,\"text\":\"<p><em>Tripudio nerazzurro e classifica ridisegnata. Rimonta bianconera sul Como Women, 2-0 rossonero sulla Fiorentina. Domenica Como 1907-Parma e non solo.</em></p>\\n\",\"longText\":\"\",\"byline\":\"\",\"media\":{\"baseUrl\":\"https://images.figc.it/view/acePublic/alias/conte
-standing -1 
-match 2246 edi", "signUp": "Registrati", "signOut": "Esci"}, "comunicatoMassimaSearch": {"delete": "Cancella", "done": "Fatto", "selectAll": "Seleziona tutte", "matchMode": "Modalit\u00e0 di ricerca", "allTerms": "Tutte le parole", "anyTerms": "Qualunque parola", "exactPhrase": "Frase esatta", "advancedSearch": "Ricerca Avanzata", "basicSearch": "Ricerca Base", "allWordsPlaceholder": "Che contenga tutte le s
-giornata 21139 entid/NmEyNmMzYjMtMjQyYS00\",\"title\":\"Dalla notte di Taranto al ritorno della Serie A Women Athora: il big match tra Roma e Inter illumina la nona giornata. Nuovi allenatori per Milan e Como 1907\",\"disableFallback\":false,\"teaserOvertitle\":\"\",\"mediaPlayInline\":false,\"text\":\"<p><em>Giallorosse e nerazzurre di fronte sabato alle 15 (in diretta anche su RaiSport e RaiPlay): la squadra d
-== wiki results
+{{Short description|Italian women's football top division, 2026–27 season}}
+{{Use dmy dates|date=September 2026}}
+{{Infobox football league season
+| name                        = [[Serie A Women]]
+| season                      = 2026–27
+| dates                       = 26 September 2026 – 16 May 2027
+| champions                   = 
+| relegated                   = 
+| continental_cup1            = [[2026–27 UEFA Women's Champions League|Champions League]]
+| continental_cup1_qualifiers = 
+| matches                     = 51
+| goals                       = 167
+| top_goalscorer              = [[Manuela Giugliano]]<br>(9 goals)
+| best_goalkeeper             = [[Cecilía Rán Rúnarsdóttir]]<br>(8 clean sheets)
+| biggest_home_win            = [[Como 1907 (women)|Como 1907]] 4–1 [[AC Milan Women|Milan]]<br>27 September 2026<br>[[Inter Milan (women)|Inter Milan]] 3–0 [[Parma Calcio 2022|Parma]]<br>18 October 2026<br>[[AC Milan Women|Milan]] 3–0 [[Ternana Women|Ternana]]<br>24 October 2026<br>Inter Milan 3–0 [[SS Lazio Women 2015|Lazio]]<br>1 November 2026
+| biggest_away_win           = [[Como 1907 (women)|Como 1907]] 0–4 [[AS Roma (women)|Roma]]<br>7 November 2026<br>Ternana 0–4 [[ACF Fiorentina (women)|Fiorentina]]<br>8 November 2026<br>Ternana 0–4 Inter Milan<br>22 November 2026<br>Lazio 1–5 Juventus<br>22 November 2026<br>Roma 0–4 Inter Milan<br>12 December 2026
+| highest_scoring             = Roma 6–5 Parma<br>14 November 2026
+| longest_winning_run         = 8 games<br>Roma
+| longest_unbeaten_run        = 8 games<br>Roma
+| longest_winless_run         = 8 games<br>Lazio<br>Sassuolo
+| longest_losing_run          = 3 games<br>Juventus<br>Parma<br>Sassuolo
+| total_attendance            = 
+| highest_attendance          = 
+| lowest_attendance           = 
+| average_attendance          = 
+| prev_season                 = [[2025–26 Serie A (women)|2025–26]]
+| next_season                 = ''[[2027–28 Serie A (women)|2027–28]]''
+| updated                     = 12 December 2026
+}}
+The '''2026–27 Serie A Women''', known as the '''2026–27 Serie A Women Athora''' for [[Sponsor (commercial)|sponsorship]] reasons,<ref>{{Cite web|url=https://www.sportbusiness.com/news/athora-ousts-ebay-as-serie-a-women-title-sponsor/|title=Athora ousts eBay as Serie A Women title sponsor|publisher=SportBusiness|first=Faaez|last=Samadi|date=3 October 2025}}</ref> will be the 60th season of the [[Serie A Women]], the [[Italian women's football league system|top division]] of [[women's football in Italy]]. The season will begin on 26 September 2026 and will conclude on 16 May 2027.<ref>{{Cite web|url=https://files.figc.it/version/c:MjAzZGUwMTYtMmZkNy00:NjY3MDJjZmYtMjEwMC00/CU%20105-%20DATE%20STAGIONE%20SPORTIVA%202026-2027.pdf|title=Comunicato ufficiale nº 105/DAF — date stagione sportiva 2026-2027|trans-title=Official statement no. 105/DAF — 2026–2027 sporting season dates|publisher=[[Italian Football Federation]]|date=29 May 2026|lang=it}}</ref>
+
+[[AS Roma (women)|Roma]] are the reigning champions, having won their third [[scudetto]] as part of their [[domestic double]] in the [[2025–26 Serie A (women)|previous season]].
+
+==Teams==
+
+===Changes===
+{| class=wikitable
+|-
+! {{increase}} Promoted from the [[2025–26 Serie B (women)|2025–26 Serie B]]
+! {{decrease}} Relegated to the [[2026–27 Serie B (women)|2026–27 Serie B]]
+|- valign=top
+|[[Como 1907 (women)|Como 1907]]
+|[[Genoa CFC Women|Genoa]]
+|}
+
+===Stadiums and locations===
+{{Location map+|Italy|width=400|float=right|caption=Locations of the 2026–27 Serie A Women teams|places=
+<div style="position:absolute; left:0; bottom:0; border:1px #aaa solid;">{{Location map+|Italy Lombardy|width=170|caption=
+|places=
+{{Location map~|Italy Lombardy|lat=45.8103|long=9.08614|label=[[Como 1907 (women)|Como 1907]]|position=right}}
+{{Location map~|Italy Lombardy|lat=45.6505|long=9.2052|label=[[FC Como Women|FC Como]]|position=right}}
+{{Location map~|Italy Lombardy|lat=45.475833|long=9.179167|label=[[Inter Milan (women)|Inter Milan]]|position=right}}
+{{Location map~|Italy Lombardy|lat=45.410761|long=9.180200|label=[[AC Milan Women|Milan]]|position=bottom}}
+}}</div>
+{{Location map~|Italy|lat=45.585556|long=9.930278|label='''[[Lombardy]]'''|position=right|mark=Green pog.svg}}
+{{Location map~|Italy |lat=43.7575001 |long=11.3201135|label=[[ACF Fiorentina (women)|Fiorentina]]|position=bottom}}
+{{Location map~|Italy |lat=45.5528|long=8.05813|label=[[Juventus FC (women)|Juventus]]|position=bottom}}
+{{Location map~|Italy|lat=42.0496886|long=12.4071285|label=[[SS Lazio Women 2015|Lazio]]|position=left}}
+{{Location map~|Italy|lat=40.8679568|long=14.3593458|label=[[Napoli Women|Napoli]]|position=left}}
+{{Location map~|Italy |lat=44.8046693|long=10.1816833|label=[[Parma Calcio 2022|Parma]]|position=right}}
+{{Location map~|Italy|lat=41.841111|long=12.47|label=[[AS Roma (women)|Roma]]|position=bottom}}
+{{Location map~|Italy|lat=44.5406975|long=10.7883285|label=[[US Sassuolo Calcio (women)|Sassuolo]]|position=bottom}}
+{{Location map~|Italy|lat=42.5178718 |long=12.5232219|label=[[Ternana Women|Ternana]]|position=right}}
+
+<!-- DISPLAY OF LOMBARD TEAMS IN LOWER RIGHT CORNER -->
+{{location map~|Italy|mark=TransparentPlaceholder.png|marksize=1|lat=37.5|long=18.5|label_size=90|label='''{{nowrap|Lombardy teams:}}'''<br>[[Como 1907 (women)|Como 1907]]<br>[[FC Como Women|FC Como]]<br>[[Inter Milan (women)|Inter Milan]]<br>[[AC Milan Women|Milan]]
+}}
+}}
+
+{| class="wikitable sortable"
+|-
+! Team
+! Location
+! Stadium
+! Capacity
+|-
+| [[Como 1907 (women)|Como 1907]]
+| [[Erba, Lombardy|Erba]]
+| [[Centro Sportivo Lambrone]]
+| 1,000
+|-
+| [[FC Como Women|FC Como]]
+| [[Seregno]]
+| {{ill|Stadio Ferrucio|it|Stadio Ferruccio}}
+| 2,000
+|-
+| [[ACF Fiorentina (women)|Fiorentina]]
+| [[Bagno a Ripoli]]
+| {{ill|Viola Park (Bagno a Ripoli){{!}}Viola Park|it|Viola Park}}
+| 3,000
+|-
+| [[Inter Milan (women)|Inter Milan]]
+| [[Milan]] {{small|([[Porta Sempione]])}}
+| [[Arena Civica]]
+| 10,000
+|-
+| [[Juventus FC (women)|Juventus]]
+| [[Biella]]
+| {{ill|Stadio La Marmora-Pozzo|fr|Stade La Marmora-Pozzo|it|Campo polisportivo Alessandro La Marmora - Stadio Vittorio Pozzo|no|Stadio La Marmora-Pozzo}}
+| 5,827
+|-
+| [[SS Lazio Women 2015|Lazio]]
+| [[Formello]]
+| [[Centro Sportivo di Formello]]
+| 3,000
+|-
+| [[AC Milan Women|Milan]]
+| [[Fiorenzuola d'Arda]]
+| {{ill|Velodromo Attilio Pavesi|de|Stadio comunale di Fiorenzuola – Velodromo Attilio Pavesi|it|Stadio comunale (Fiorenzuola d'Arda)}}
+| 4,000
+|-
+| [[Napoli Women|Napoli]]
+| [[Cercola]]
+| [[Stadio Giuseppe Piccolo]]
+| 3,947
+|-
+| [[Parma Calcio 2022|Parma]]
+| [[Noceto]]
+| {{ill|Stadio Il Noce|it|Stadio Il Noce}}
+| 800
+|-
+| [[AS Roma (women)|Roma]]
+| [[Rome]] {{small|([[EUR, Rome|EUR]])}}
+| [[Stadio Tre Fontane]]
+| 4,000
+|-
+| [[US Sassuolo Calcio (women)|Sassuolo]]
+| [[Sassuolo]]
+| [[Stadio Enzo Ricci]]
+| 4,008
+|-
+| [[Ternana Women|Ternana]]
+| [[Narni]]
+| [[Stadio Moreno Gubbiotti]]
+| 800
+|}
+
+===Personnel and kits===
+{| class="wikitable sortable" style="text-align: left;"
+! Team
+! Manager
+! Captain<ref>{{Cite web|url=https://www.instagram.com/p/DPWnj7MCDo9/?igsh=OXdzMzR6eDdjZTBi|title=Fascia al braccio, carisma, leadership. Le capitane della nuova stagione di Serie A Women ©️ 🔥 #SerieAWomenAthora|trans-title=Armband, charisma, leadership. The captains of the new Serie A Women season ©️ 🔥 #SerieAWomenAthora|publisher=[[Serie A Femminile (football)|Serie A Femminile]]|website=[[Instagram]]|date=3 October 2025|lang=it}}</ref>
+! Kit manufacturer
+! Shirt sponsors (front)
+! Shirt sponsors (back)
+! Shirt sponsors (sleeve)
+! Shorts sponsors
+|-
+| [[FC Como Women|FC Como]]
+| {{flagicon|ITA}} [[Paolo Tramezzani]]
+| {{flagicon|ITA}} {{ill|Giulia Rizzon|it|Giulia Rizzon}}
+| {{flagicon|USA}} [[Nike, Inc.|Nike]]
+| A Pay E-Wallet
+| ''None''
+| TLT Srl
+| 2 Aeffe
+|-
+|[[Como 1907 (women)|Como 1907]]
+|{{flagicon|DEN}} [[Nils Nielsen]]
+|{{flagicon|BEL}} [[Tessa Wullaert]]
+|{{flagicon|GER}} [[Adidas]]
+|''None''
+|''None''
+|[[Revolut]]
+|''None''
+|-
+| [[ACF Fiorentina (women)|Fiorentina]]
+| {{flagicon|SWE}} [[Pablo Piñones Arce]]
+| {{flagicon|ITA}} [[Emma Severini]]
+| {{flagicon|ITA}} [[Kappa (brand)|Kappa]]
+| [[Mediacom]]
+| Yogurt Greco Altoproteico
+| Subbyx
+| Barberino Outlet
+|-
+| [[Inter Milan (women)|Inter Milan]]
+| {{flagicon|ITA}} {{ill|David Sassarini|it}}
+| {{flagicon|ITA}} {{ill|Irene Santi|it}}
+| {{flagicon|USA}} [[Nike, Inc.|Nike]]
+| [[Betsson|Betsson.sport]]
+| U-Power
+| Gate.io
+| [[TIM Group|TIM]]
+|-
+| [[Juventus FC (women)|Juventus]]
+| {{flagicon|ESP}} [[Isaac Guerrero]]
+| {{flagicon|ITA}} [[Martina Rosucci]]
+| {{flagicon|GER}} [[Adidas]]
+| [[Jeep]], [[Detroit|Visit Detroit]]
+| [[Allianz]]
+| [[TIM Group|TIM]]
+| ''None''
+|-
+| [[SS Lazio Women 2015|Lazio]]
+| {{flagicon|ITA}} [[Gianluca Grassadonia]]
+| {{flagicon|ITA}} {{ill|Antonietta Castiello|it|Antonietta Castiello}}
+| {{flagicon|JPN}} [[Mizuno]]
+| [[TIM Group|TIM]]
+| ''None''
+| ''None''
+| ''None''
+|-
+| [[AC Milan Women|Milan]]
+| {{flagicon|ITA}} [[Marco Bruzzano]]
+| {{flagicon|SCO}} [[Christy Grimshaw]]
+| {{flagicon|GER}} [[Puma (brand)|Puma]]
+| [[Banco BPM]]
+| [[TIM Group|TIM]]
+| [[MSC Cruises]]
+| ''None''
+|-
+| [[Napoli Women|Napoli]]
+| {{flagicon|ITA}} [[Alessandro Spugna]]
+| {{flagicon|ITA}} [[Tecla Pettenuzzo]]
+| {{flagicon|ITA}} [[Acerbis]]
+| Spirulina Becagli
+| ''None''
+| ''None''
+| ''None''
+|-
+| [[Parma Calcio 2022|Parma]]
+| {{flagicon|ITA}} {{ill|Stefano Sotilli|it}}
+| {{flagicon|ITA}} [[Caterina Ambrosi]]
+| {{flagicon|GER}} [[Puma (brand)|Puma]]
+| inX.aero
+| Lavoropiù
+| ''None''
+| ''None''
+|-
+| [[AS Roma (women)|Roma]]
+| {{flagicon|ITA}} [[Gianpiero Piovani]]
+| {{flagicon|ITA}} [[Manuela Giugliano]]
+| {{flagicon|GER}} [[Adidas]]
+| [[TIM Group|TIM]]
+| [[Auberge Collection]]
+| ''None'' 
+| HDI Assicurazioni
+|-
+| [[US Sassuolo Calcio (women)|Sassuolo]]
+| {{flagicon|ITA}} [[Salvatore Colantuono]]
+| {{flagicon|SCO}} [[Lana Clelland]]
+| {{flagicon|GER}} [[Puma (brand)|Puma]]
+| [[Mapei]]
+| ''None''
+| ''None''
+| ''None''
+|-
+| [[Ternana Women|Ternana]]
+| {{flagicon|ITA}} [[Marino Defendi]]
+| {{flagicon|ITA}} [[Eleonora Pacioni]]
+| {{flagicon|ITA}} [[Macron (sportswear)|Macron]]
+| [[Unicusano]]
+| ''None''
+| Connesi
+| ''None''
+|}
+
+===Managerial changes===
+{| class="wikitable sortable"
+|-
+! Team
+! Outgoing manager
+! Manner of departure
+! Date of vacancy
+! Position in table
+! Incoming manager
+! Date of appointment
+|-
+| [[Juventus FC (women)|Juventus]]
+| {{flagicon|ITA}} [[Massimiliano Canzi]]
+| Mutual consent
+| 3 June 2026<ref>{{Cite web|url=https://www.juventus.com/en/news/articles/thanks-for-everything-massimiliano-canzi-03-06-26|title=Thank you for everything, Massimiliano Canzi!|publisher=[[Juventus FC|Juventus]]|date=3 June 2026}}</ref>
+| rowspan="3" | ''Pre-season''
+| {{flagicon|ESP}} [[Isaac Guerrero]]
+| 2 July 2026<ref>{{Cite web|url=https://www.juventus.com/en/news/articles/isaac-guerrero-appointed-as-juventus-women-coach|title=Isaac Guerrero appointed as Juventus Women coach!|publisher=[[Juventus FC|Juventus]]|date=3 July 2026}}</ref>
+|-
+| [[Inter Milan (women)|Inter Milan]]
+| {{flagicon|ITA}} [[Gianpiero Piovani]]
+| End of contract
+| 23 June 2026<ref>{{Cite web|url=https://www.inter.it/en/news/inter-thank-gianpiero-piovani|title=Inter thank Gianpiero Piovani|publisher=[[Inter Milan]]|date=23 June 2026}}</ref>
+| {{flagicon|ITA}} {{ill|David Sassarini|it|David Sassarini}}
+| 3 July 2026<ref>{{Cite web|url=https://www.inter.it/en/news/inter-women-david-sassarini-new-coach|title=David Sassarini is the new Inter Women coach|publisher=[[Inter Milan]]|date=3 July 2026}}</ref>
+|-
+| [[AS Roma (women)|Roma]]
+| {{flagicon|ITA}} [[Luca Rossettini]]
+| rowspan="2" | Sacked
+| 3 July 2026<ref>{{Cite web|url=https://www.asroma.com/en/news/75560/club-statement-luca-rossettini|title=Club Statement: Luca Rossettini|publisher=[[AS Roma|Roma]]|date=3 July 2026}}</ref>
+| {{flagicon|ITA}} [[Gianpiero Piovani]]
+| 4 July 2026<ref>{{Cite web|url=https://www.asroma.com/en/news/75570/gianpiero-piovani-appointed-head-coach-of-as-roma-women|title=Gianpiero Piovani appointed head coach of AS Roma Women|publisher=[[AS Roma|Roma]]|date=4 July 2026}}</ref>
+|-
+| [[Parma Calcio 2022|Parma]]
+| {{flagicon|ITA}} Giovanni Valenti
+| 7 October 2026<ref>{{Cite web|url=https://www.parmacalcio1913.com/en/main-news/club-statement-giovanni-valenti/ |title=Club Satatement Giovanni Valenti |publisher=[[Parma Calcio 2022|Parma]]|date=7 October 2026}}</ref>
+| align="center" | 9th
+| {{flagicon|ITA}} {{ill|Stefano Sottili|it|Stefano Sottili}}
+| 8 October 2026<ref>{{Cite web|url=https://www.parmacalcio1913.com/en/main-news/stefano-sottili-new-head-coach-parma-calcio-women/ |title=Stefano Sottili is the new Head Coach of Parma Calcio Women |publisher=[[Parma Calcio 2022|Parma]]|date=8 October 2026}}</ref>
+|}
+
 ==League table==
 <onlyinclude>{{#invoke:Sports table|main|style=WDL |show_limit=5
 |source=[https://www.soccerway.com/italy/serie-a-women/standings/zPOvOZPF/standings/overall/ Soccerway]
@@ -46,4 +329,430 @@ giornata 21139 entid/NmEyNmMzYjMtMjQyYS00\",\"title\":\"Dalla notte di Taranto a
 |name_TER=[[Ternana Women|Ternana]]
 
 <!--Team status-->
-|class_rules = 1) Points; 2) Tiebr
+|class_rules = 1) Points; 2) Tiebreaker for the Champions League team and the relegated team; 3) Head-to-head points; 4) Head-to-head goal difference; 5) Goal difference; 6) Goals scored; 7) Draw
+
+|result1=CLLS|result2=LP1|result3=LP2|result12=REL
+|res_col_header=Q
+
+|col_CLLS=green1|text_CLLS=Qualification for the [[2027–28 UEFA Women's Champions League#League phase|Champions League league phase]]
+|col_LP1=green2 |text_LP1=Qualification for the [[2027–28 UEFA Women's Champions League#Third qualifying round|Champions League third qualifying round]]
+|col_LP2=green3 |text_LP2=Qualification for the [[2027–28 UEFA Women's Champions League#Second qualifying round|Champions League second qualifying round]]
+|col_REL=red1 |text_REL = Relegation to the [[Serie B Women|Serie B]]
+}}
+</onlyinclude>
+
+===Positions by round===
+{{#invoke:sports rbr table|table|sortable = y|legendpos = br
+
+| team1 = [[AS Roma (women)|Roma]] | pos1 = 3/1/2/1/1/1/1/1//////////////
+| team2 = [[Inter Milan (women)|Inter Milan]] | pos2 = 4/3/1/2/2/2/2/2//////////////
+| team3 = [[ACF Fiorentina (women)|Fiorentina]] | pos3 = 11/6/5/4/5/4/4/3//////////////
+| team4 = [[Juventus FC (women)|Juventus]] | pos4 = 2/7/7/9/8/5/5/4//////////////
+| team5 = [[Como 1907 (women)|Como 1907]] | pos5 = 1/2/3/3/3/3/3/5//////////////
+| team6 = [[AC Milan Women|Milan]] | pos6 = 12/5/8/5/7/8/8/6//////////////
+| team7 = [[Parma Calcio 2022|Parma]] | pos7 = 7/9/11/11/10/10/10/7//////////////
+| team8 = [[FC Como Women|FC Como]] | pos8 = 5/4/6/7/4/6/6/8//////////////
+| team9 = [[Ternana Women|Ternana]] | pos9 = 8/8/4/6/6/7/7/9//////////////
+| team10 = [[Napoli Women|Napoli]] | pos10 = 9/11/9/8/9/9/9/10//////////////
+| team11 = [[US Sassuolo Calcio (women)|Sassuolo]] | pos11 = 10/12/12/12/12/11/12/11//////////////
+| team12 = [[SS Lazio Women 2015|Lazio]] | pos12 = 6/10/10/10/11/12/11/12//////////////
+<!-- -->
+
+| color_1 = #FFD700|text_1 = Leader and [[2026–27 UEFA Women's Champions League#League stage|UEFA Champions League league stage]]
+| color_2 = #CCF3FF|text_2 = [[2027–28 UEFA Women's Champions League qualifying rounds#Third qualifying round|UEFA Champions League third qualifying round]]
+| color_3 = green2 |text_3=[[2027–28 UEFA Women's Champions League qualifying rounds#Second qualifying round|UEFA Champions League second qualifying round]]
+| color_12 = #FFCCCC|text_12 = Relegation to the [[2027–28 Serie B (women)|Serie B]]
+| update = 3 December 2026
+| source = [https://www.soccerway.com/italy/serie-a-women/standings/zPOvOZPF/standings/overall/ Soccerway]
+}}
+
+==Results==
+{{#invoke:sports results|main
+|matches_style=FBR|match_col_width=40
+|update=12 December 2026
+|a_note=yes
+|source=[https://www.soccerway.com/italy/serie-a-women/#/zPOvOZPF/standings/overall/ Soccerway]
+
+|team1=COM |team2=FCC |team3=FIO |team4=INT |team5=JUV |team6=LAZ |team7=MIL |team8=NAP |team9=PAR |team10=ROM |team11=SAS |team12=TER
+
+|name_COM=[[Como 1907 (women)|Como 1907]]
+|name_FCC=[[FC Como Women|FC Como]]
+|name_FIO=[[ACF Fiorentina (women)|Fiorentina]]
+|name_INT=[[Inter Milan (women)|Inter Milan]]
+|name_JUV=[[Juventus FC (women)|Juventus]]
+|name_LAZ=[[SS Lazio Women 2015|Lazio]]
+|name_MIL=[[AC Milan Women|Milan]]
+|name_NAP=[[Napoli Women|Napoli]]
+|name_PAR=[[Parma Calcio 2022|Parma]]
+|name_ROM=[[AS Roma (women)|Roma]]
+|name_SAS=[[US Sassuolo Calcio (women)|Sassuolo]]
+|name_TER=[[Ternana Women|Ternana]]
+
+| match_COM_FCC = 3–0
+| match_COM_FIO = 
+| match_COM_INT = 
+| match_COM_JUV = 
+| match_COM_LAZ = 
+| match_COM_MIL = 4–1
+| match_COM_NAP = 
+| match_COM_PAR = 
+| match_COM_ROM = 0–4
+| match_COM_SAS = 2–2
+| match_COM_TER = 
+
+| match_FCC_COM = 
+| match_FCC_FIO = 1–1
+| match_FCC_INT = 0–2
+| match_FCC_JUV = 
+| match_FCC_LAZ = 
+| match_FCC_MIL = 1–0
+| match_FCC_NAP = 
+| match_FCC_PAR = 
+| match_FCC_ROM = 0–2
+| match_FCC_SAS = 
+| match_FCC_TER = 
+
+| match_FIO_COM = 4–3
+| match_FIO_FCC = 
+| match_FIO_INT = 
+| match_FIO_JUV = [[ACF Fiorentina–Juventus FC rivalry|1–2]]
+| match_FIO_LAZ = 2–1
+| match_FIO_MIL = 
+| match_FIO_NAP = 
+| match_FIO_PAR = 
+| match_FIO_ROM = 
+| match_FIO_SAS = 2–0
+| match_FIO_TER = 
+
+| match_INT_COM = 
+| match_INT_FCC = 
+| match_INT_FIO = 2–0
+| match_INT_JUV = [[Derby d'Italia|2–3]]
+| match_INT_LAZ = 3–0
+| match_INT_MIL = [[Derby della Madonnina|a]]
+| match_INT_NAP = 
+| match_INT_PAR = 3–0
+| match_INT_ROM = 
+| match_INT_SAS = 
+| match_INT_TER = 
+
+| match_JUV_COM = 2–4
+| match_JUV_FCC = 2–1
+| match_JUV_FIO = [[ACF Fiorentina–Juventus FC rivalry|a]]
+| match_JUV_INT = [[Derby d'Italia|a]]
+| match_JUV_LAZ = 
+| match_JUV_MIL = [[Juventus FC–AC Milan rivalry|a]]
+| match_JUV_NAP = [[Juventus FC–SSC Napoli rivalry|3–1]]
+| match_JUV_PAR = 
+| match_JUV_ROM = 2–5
+| match_JUV_SAS = 2–1
+| match_JUV_TER = 
+
+| match_LAZ_COM = 
+| match_LAZ_FCC = 0–0
+| match_LAZ_FIO = 
+| match_LAZ_INT = 
+| match_LAZ_JUV = 1–5
+| match_LAZ_MIL = 
+| match_LAZ_NAP = 0–0
+| match_LAZ_PAR = 0–0
+| match_LAZ_ROM = [[Derby della Capitale|a]]
+| match_LAZ_SAS = 
+| match_LAZ_TER = 
+
+| match_MIL_COM = 
+| match_MIL_FCC = 
+| match_MIL_FIO = 2–0
+| match_MIL_INT = [[Derby della Madonnina|0–3]]
+| match_MIL_JUV = [[Juventus FC–AC Milan rivalry|2–1]]
+| match_MIL_LAZ = 
+| match_MIL_NAP = 
+| match_MIL_PAR = 
+| match_MIL_ROM = 
+| match_MIL_SAS = 3–2
+| match_MIL_TER = 3–0
+
+| match_NAP_COM = 1–2
+| match_NAP_FCC = 
+| match_NAP_FIO = 
+| match_NAP_INT = 0–0
+| match_NAP_JUV = [[Juventus FC–SSC Napoli rivalry|a]]
+| match_NAP_LAZ = 
+| match_NAP_MIL = 3–3
+| match_NAP_PAR = 
+| match_NAP_ROM = [[Derby del Sole|a]]
+| match_NAP_SAS = 
+| match_NAP_TER = 
+
+| match_PAR_COM = 
+| match_PAR_FCC = 1–0
+| match_PAR_FIO = 1–2
+| match_PAR_INT = 
+| match_PAR_JUV = 
+| match_PAR_LAZ = 
+| match_PAR_MIL = 
+| match_PAR_NAP = 2–0
+| match_PAR_ROM = 
+| match_PAR_SAS = 
+| match_PAR_TER = 1–2
+
+| match_ROM_COM = 
+| match_ROM_FCC = 
+| match_ROM_FIO = 
+| match_ROM_INT = 0–4
+| match_ROM_JUV = 
+| match_ROM_LAZ = [[Derby della Capitale|3–1]]
+| match_ROM_MIL = 4–2
+| match_ROM_NAP = [[Derby del Sole|2–1]]
+| match_ROM_PAR = 6–5
+| match_ROM_SAS = 
+| match_ROM_TER = 
+
+| match_SAS_COM = 
+| match_SAS_FCC = 
+| match_SAS_FIO = 
+| match_SAS_INT = 
+| match_SAS_JUV = 
+| match_SAS_LAZ = 
+| match_SAS_MIL = 
+| match_SAS_NAP = 1–4
+| match_SAS_PAR = 0–0
+| match_SAS_ROM = 1–3
+| match_SAS_TER = 1–1
+
+| match_TER_COM = 1–1
+| match_TER_FCC = 1–2
+| match_TER_FIO = 0–4
+| match_TER_INT = 0–4
+| match_TER_JUV = 
+| match_TER_LAZ = 1–0
+| match_TER_MIL = 
+| match_TER_NAP = 
+| match_TER_PAR = 
+| match_TER_ROM = 
+| match_TER_SAS = 
+}}
+
+===Results by round===
+{{#invoke:sports rbr table|table|legendpos=b
+| team1 = [[Como 1907 (women)|Como 1907]]
+| pos1 = W/W/W/D/D/L/W/L//////////////
+| team2 = [[FC Como Women|FC Como]]
+| pos2 = W/L/D/D/W/L/L/L/L/////////////
+| team3 = [[ACF Fiorentina (women)|Fiorentina]]
+| pos3 = L/W/D/W/L/W/W/W/L/////////////
+| team4 = [[Inter Milan (women)|Inter Milan]]
+| pos4 = W/W/W/D/W/W/L/W/W/////////////
+| team5 = [[Juventus FC (women)|Juventus]]
+| pos5 = W/L/L/L/W/W/W/W/W/////////////
+| team6 = [[SS Lazio Women 2015|Lazio]]
+| pos6 = D/L/L/D/L/D/L/L//////////////
+| team7 = [[AC Milan Women|Milan]]
+| pos7 = L/W/L/W/L/L/D/W/W/////////////
+| team8 = [[Napoli Women|Napoli]]
+| pos8 = L/L/W/D/L/D/D/L//////////////
+| team9 = [[Parma Calcio 2022|Parma]]
+| pos9 = D/L/L/L/D/W/L/W//////////////
+| team10 = [[AS Roma (women)|Roma]]
+| pos10 = W/W/W/W/W/W/W/W/L/////////////
+| team11 = [[US Sassuolo Calcio (women)|Sassuolo]]
+| pos11 = L/L/L/D/D/L/D/L//////////////
+| team12 = [[Ternana Women|Ternana]]
+| pos12 = L/W/W/L/D/L/D/L//////////////
+
+<!-- -->
+|color_W=green2|text_W=Win
+|color_D=yellow2|text_D=Draw
+|color_L=red2|text_L=Loss
+|color_P=gray|text_P=Postponed
+| update = 12 December 2026
+| source = [https://www.soccerway.com/italy/serie-a-women/#/zPOvOZPF/standings/overall/ Soccerway]
+}}
+
+==Season statistics==
+
+===Top scorers===
+{| class="wikitable" style="text-align:center"
+|-
+! Rank
+! Player
+! Club
+! Goals<ref name="sw">{{Cite web|url=https://www.soccerway.com/italy/serie-a-women/standings/zPOvOZPF/standings/overall/|title=Serie A Women|publisher=[[Soccerway]]}}</ref><ref name="ss">{{Cite web|url=https://www.sofascore.com/football/tournament/italy/serie-a-femminile/10640#id:99072,tab:stats|title=Serie A Women (Italy, 26/27) – Stats|publisher=[[Sofascore]]}}</ref>
+|-
+| 1
+| align="left" | {{flagicon|ITA}} [[Manuela Giugliano]]
+| align="left" | [[AS Roma (women)|Roma]]
+| 9
+|-
+| 2
+| align="left" | {{flagicon|ESP}} [[Alba Redondo]]
+| align="left" | [[Juventus FC (women)|Juventus]]
+| 7
+|-
+| rowspan="4" | 3
+| align="left" | {{flagicon|MLT}} [[Haley Bugeja]]
+| align="left" | [[Inter Milan (women)|Inter Milan]]
+| rowspan="4" | 6
+|-
+| align="left" | {{flagicon|SCO}} [[Christy Grimshaw]]
+| align="left" | [[AC Milan Women|Milan]]
+|-
+| align="left" | {{flagicon|HTI}} [[Brittany Raphino]]
+| align="left" | [[Inter Milan (women)|Inter Milan]]
+|-
+| align="left" | {{flagicon|BEL}} [[Tessa Wullaert]]
+| align="left" | [[Como 1907 (women)|Como 1907]]
+|-
+| rowspan="2" | 8
+| align="left" | {{flagicon|ITA}} [[Agnese Bonfantini]]
+| align="left" | [[Como 1907 (women)|Como 1907]]
+| rowspan="2" | 5
+|-
+| align="left" | {{flagicon|ITA}} [[Gaia Distefano]]
+| align="left" | [[Parma Calcio 2022|Parma]]
+|-
+| rowspan="5" | 10
+| align="left" | {{flagicon|ITA}} [[Giada Pellegrino Cimò]]
+| align="left" | [[AS Roma (women)|Roma]]
+| rowspan="5" | 4
+|-
+| align="left" | {{flagicon|SCO}} [[Lana Clelland]]
+| align="left" | [[US Sassuolo Calcio (women)|Sassuolo]]
+|-
+| align="left" | {{flagicon|SUR}} [[Chanté Dompig]]
+| align="left" | [[Napoli Women|Napoli]]
+|-
+| align="left" | {{flagicon|ITA}} [[Alayah Pilgrim]]
+| align="left" | [[AS Roma (women)|Roma]]
+|-
+| align="left" | {{flagicon|DEN}} [[Amaiur Sarriegi]]
+| align="left" | [[Juventus FC (women)|Juventus]]
+|}
+
+====Hat-tricks====
+{| class="wikitable"
+|-
+! Player !! For !! Against !! style="text-align:center"| Result !! Date
+|-
+| {{flagicon|SUR}} [[Chanté Dompig]]
+| [[Napoli Women|Napoli]]
+| [[US Sassuolo Calcio (women)|Sassuolo]]
+| 4–1 ({{tooltip|A|Away}})
+| 17 October 2026
+|-
+| {{flagicon|ESP}} [[Amaiur Sarriegi]]
+| [[Juventus FC (women)|Juventus]]
+| [[SS Lazio Women 2015|Lazio]]
+| 5–1 ({{tooltip|A|Away}})
+| 22 November 2026
+|}
+
+===Clean sheets===
+{| class="wikitable" style="text-align:center"
+|-
+! Rank
+! Player
+! Club
+! Clean sheets<ref name="ss"/>
+|-
+| 1
+| align="left" | {{flagicon|ISL}} [[Cecilía Rán Rúnarsdóttir]]
+| align="left" | [[Inter Milan (women)|Inter Milan]]
+| 8
+|-
+| 2
+| align="left" | {{flagicon|ROU}} [[Camelia Ceasar]]
+| align="left" | [[Parma Calcio 2022|Parma]]
+| 4
+|-
+| rowspan="6" | 3
+| align="left" | {{flagicon|SUI}} {{ill|Noemi Benz|de||it}}
+| align="left" | [[US Sassuolo Calcio (women)|Sassuolo]]
+| rowspan="6" | 2
+|-
+| align="left" | {{flagicon|ESP}} {{ill|Sandra Estévez|ar|ساندرا إستيفيث}}
+| align="left" | [[AC Milan Women|Milan]]
+|-
+| align="left" | {{flagicon|ITA}} [[Astrid Gilardi]]
+| align="left" | [[FC Como Women|FC Como]]
+|-
+| align="left" | {{flagicon|NOR}} [[Cecilie Fiskerstrand]]
+| [[ACF Fiorentina (women)|Fiorentina]]
+|-
+| align="left" | {{flagicon|USA}} [[Leah Freeman]]
+| align="left" | [[SS Lazio Women 2015|Lazio]]
+|-
+| align="left" | {{flagicon|FIN}} [[Sofia Manner]]
+| align="left" | [[Napoli Women|Napoli]]
+|-
+| rowspan="5" | 9
+| align="left" | {{flagicon|ITA}} [[Rachele Baldi]]
+| align="left" | [[AS Roma (women)|Roma]]
+| rowspan="5" | 1
+|-
+| align="left" | {{flagicon|SRB}} [[Sara Cetinja]]
+| align="left" | [[SS Lazio Women 2015|Lazio]]
+|-
+| align="left" | {{flagicon|ITA}} [[Gloria Ciccioli]]
+| align="left" | [[Ternana Women|Ternana]]
+|-
+| align="left" | {{flagicon|ITA}} [[Francesca Durante]]
+| align="left" | [[Como 1907 (women)|Como 1907]]
+|-
+| align="left" | {{flagicon|SWE}} {{ill|Angel Mukasa|it||sv}}
+| align="left" | [[SS Lazio Women 2015|Lazio]]
+|}
+
+===Discipline===
+
+====Player====
+* Most yellow cards: '''3'''
+** {{flagicon|ITA}} [[Valentina Bergamaschi]] ([[AS Roma (women)|Roma]])
+** {{flagicon|ITA}} {{ill|Antonietta Castiello|it}} ([[SS Lazio Women 2015|Lazio]])
+** {{flagicon|CHI}} [[Millaray Cortés]] ([[ACF Fiorentina (women)|Fiorentina]])
+** {{flagicon|ESP}} [[Paloma Lázaro]] ([[Ternana Women|Ternana]])
+** {{flagicon|DEN}} [[Agnete Marcussen]] ([[FC Como Women|FC Como]])
+** {{flagicon|ITA}} [[Aurora De Rita]] ([[Como 1907 (women)|Como 1907]])
+** {{flagicon|ITA}} {{ill|Manuela Sciabica|it}} ([[SS Lazio Women 2015|Lazio]])
+** {{flagicon|ITA}} {{ill|Martina Zanoli|it}} ([[SS Lazio Women 2015|Lazio]])
+
+* Most red cards: '''1'''
+** {{flagicon|ITA}} [[Rachele Baldi]] ([[AS Roma (women)|Roma]])
+** {{flagicon|ESP}} {{ill|Sandra Estévez|ar|ساندرا إستيفيث}} ([[AC Milan Women|Milan]])
+** {{flagicon|SWE}} [[Freja Olofsson]] ([[Como 1907 (women)|Como 1907]])
+** {{flagicon|FRA}} [[Clarisse Le Bihan]] ([[Inter Milan (women)|Inter Milan]])
+** {{flagicon|ITA}} [[Bianca Vergani]] ([[AS Roma (women)|Roma]])
+
+====Club====
+* Most yellow cards: '''16'''
+** [[SS Lazio Women 2015|Lazio]]
+
+* Most red cards: '''2'''
+** [[AS Roma (women)|Roma]]
+
+* Fewest yellow cards: '''4'''
+** [[Como 1907 (women)|Como 1907]]
+** [[AC Milan Women|Milan]]
+** [[Parma Calcio 2022|Parma]]
+** [[AS Roma (women)|Roma]]
+
+* Fewest red cards: '''0'''
+
+==Awards==
+
+===Seasonal awards===
+
+==References==
+{{Reflist}}
+
+==External links==
+* [https://www.soccerway.com/italy/serie-a-women/ Season] at [[Soccerway]]
+
+{{Serie A (women) seasons}}
+{{2026–27 in Italian football}}
+{{2026–27 in European women's football (UEFA)}}
+
+{{DEFAULTSORT:Serie A (women)}}
+[[Category:Serie A (women's football) seasons|2026–27]]
+[[Category:2026–27 in Italian women's football leagues|1]]
+[[Category:2026–27 in European women's top-tier association football leagues|Italy]]
