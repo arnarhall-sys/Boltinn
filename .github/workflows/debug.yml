@@ -11,10 +11,12 @@ jobs:
       - run: |
           set +e; exec > data/net-debug.txt 2>&1
           UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 Safari/605.1.15"
-          for U in "https://www.figc.it/it/femminile/serie-a-femminile/calendario-e-risultati/" "https://www.figc.it/it/femminile/serie-a-femminile/classifica/" "https://www.figc.it/it/femminile/"; do
-            echo "== $U"; curl -sL -A "$UA" -o /tmp/p.html -w "%{http_code} %{size_download} %{url_effective}\n" "$U"; grep -o 'href="[^"]*serie-a[^"]*"' /tmp/p.html | sort -u | head -15; grep -o '<title>[^<]*' /tmp/p.html
+          curl -sL -A "$UA" -o /tmp/p.html "https://www.figc.it/it/serie-a-women/competizioni"; grep -o 'href="[^"]*\(calend\|classif\|risult\)[^"]*"' /tmp/p.html | sort -u | head -20
+          for U in "https://www.figc.it/it/serie-a-women/competizioni/serie-a-women/calendario-e-risultati" "https://www.figc.it/it/serie-a-women/competizioni/serie-a-women/classifica"; do
+            echo "== $U"; curl -sL -A "$UA" -o /tmp/q.html -w "%{http_code} %{size_download}\n" "$U"; grep -o 'class="[^"]*\(squad\|team\|risult\|score\|giornata\|classifica\)[^"]*"' /tmp/q.html | sort | uniq -c | sort -rn | head -12
+            python3 -c "
+          import re;s=open('/tmp/q.html').read();i=s.find('Juventus');print(re.sub(r'\s+',' ',s[max(0,i-1500):i+1500]))" | head -c 3000; echo
           done
-          echo "== wiki table"; curl -s "https://en.wikipedia.org/w/api.php?action=parse&page=2026%E2%80%9327_Serie_A_(women)&prop=sections&format=json" | jq -c '[.parse.sections[]|.line]'
           true
       - run: |
           git config user.name boltinn-bot; git config user.email boltinn-bot@users.noreply.github.com
