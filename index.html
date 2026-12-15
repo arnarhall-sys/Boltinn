@@ -1054,12 +1054,12 @@ function playerBasic(pid,name){
       photo:a.headshot?.href||'',birth:a.displayBirthPlace||[a.birthPlace?.city,a.birthPlace?.country].filter(Boolean).join(', ')}
   })();
 }
-async function playerWiki(name){
-  const k='w:'+name;if(PC[k])return PC[k];
+async function playerWiki(name,wt){
+  const k='w:'+(wt||name);if(PC[k])return PC[k];
   return PC[k]=(async()=>{
     const nm=norm(name),lastN=nm.split(' ').slice(-1)[0];
-    const s=await get(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(name+' footballer')}&srlimit=5&format=json&origin=*`,604800000);
-    const hits=(s.query?.search||[]).filter(x=>norm(x.title).includes(lastN));
+    const s=wt?{}:await get(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(name+' footballer')}&srlimit=5&format=json&origin=*`,604800000);
+    const hits=wt?[{title:wt}]:(s.query?.search||[]).filter(x=>norm(x.title).includes(lastN));
     for(const hit of hits.slice(0,3)){
       const pp=await get(`https://en.wikipedia.org/w/api.php?action=query&prop=pageprops|pageimages&ppprop=wikibase_item&pithumbsize=500&titles=${encodeURIComponent(hit.title)}&format=json&origin=*`,604800000);
       const pg=Object.values(pp.query?.pages||{})[0];const q=pg?.pageprops?.wikibase_item;if(!q)continue;
@@ -1068,13 +1068,16 @@ async function playerWiki(name){
       const isFb=(C.P106||[]).some(c=>c.mainsnak?.datavalue?.value?.id==='Q937857');if(!isFb)continue;
       const yr=t=>t?+String(t).slice(1,5):null;
       const car=(C.P54||[]).map(c=>{const Q=c.qualifiers||{};const v=x=>x?.[0]?.datavalue?.value;return{q:c.mainsnak?.datavalue?.value?.id,from:yr(v(Q.P580)?.time),to:yr(v(Q.P582)?.time),apps:v(Q.P1350)?.amount?+v(Q.P1350).amount:null,goals:v(Q.P1351)?.amount?+v(Q.P1351).amount:null,loan:(Q.P1642||[]).length>0}}).filter(x=>x.q);
-      const ids=[...new Set(car.map(c=>c.q))].slice(0,45);let lab={};
+      const cv=pp=>(C[pp]||[]).map(c=>c.mainsnak?.datavalue?.value);const posQ=cv('P413').map(v=>v?.id).filter(Boolean),natQ=cv('P1532').concat(cv('P27')).map(v=>v?.id).filter(Boolean);
+      const dobT=cv('P569')[0]?.time,hgt=cv('P2048')[0];
+      const ids=[...new Set([...posQ.slice(0,2),...natQ.slice(0,1),...car.map(c=>c.q)])].slice(0,48);let lab={};
       if(ids.length){const L=await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${ids.join('|')}&props=labels&languages=is|en&format=json&origin=*`,604800000);for(const id in L.entities||{}){const l=L.entities[id].labels||{};lab[id]=(l.is||l.en)?.value||id}}
       car.forEach(c=>c.name=lab[c.q]||c.q);
       const lang=ent.sitelinks?.iswiki?'is':'en',title=ent.sitelinks?.[lang+'wiki']?.title||hit.title;
       let ext='';try{const sm=await get(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`,604800000);ext=sm.extract||''}catch(e){}
       const p18=C.P18?.[0]?.mainsnak?.datavalue?.value;
-      return{photo:pg.thumbnail?.source||(p18?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p18)}?width=500`:''),career:car.sort((a,b)=>(a.from||0)-(b.from||0)),ext,lang,url:`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`};
+      const cm=hgt?(String(hgt.unit).endsWith('Q11573')?Math.round(+hgt.amount*100):String(hgt.unit).endsWith('Q174728')?Math.round(+hgt.amount):null):null;
+      return{dob:dobT?new Date(String(dobT).slice(1,11)):null,cm,pos:posQ.map(q=>lab[q]).filter(Boolean)[0]||'',nat:natQ.map(q=>lab[q]).filter(Boolean)[0]||'',photo:pg.thumbnail?.source||(p18?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(p18)}?width=500`:''),career:car.sort((a,b)=>(a.from||0)-(b.from||0)),ext,lang,url:`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title)}`};
     }
     return null;
   })().catch(()=>null);
@@ -1085,7 +1088,7 @@ function fplFind(b){const F=window.FPL;if(!F?.elements)return null;const full=no
   return F.elements.find(e=>norm(e.first_name+' '+e.second_name)===full)||F.elements.find(e=>norm(e.web_name)===lastN&&tm&&(tm.includes(tn2(e.team))||norm(FPLTEAM[tm]||'')===tn2(e.team)))||null}
 function playerPhoto(b){const k='ph:'+(b.pid||b.name);if(PC[k])return PC[k];
   return PC[k]=(async()=>{if(b.photo)return b.photo;try{await loadFpl();const e=fplFind(b);if(e?.code)return `https://resources.premierleague.com/premierleague/photos/players/250x250/p${e.code}.png`}catch(x){}
-    const w=await playerWiki(b.full||b.name);return w?.photo||''})()}
+    const w=await playerWiki(b.full||b.name,b.wt);return w?.photo||''})()}
 function fillPhoto(box,b){playerPhoto(b).then(u=>{if(!u||!box.isConnected)return;const im=new Image();im.alt='';im.onload=()=>{box.querySelector('img')?.remove();box.prepend(im);box.classList.add('has')};im.src=u})}
 const initials=n=>String(n||'?').split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
 function photoHtml(b,cls){return `<div class="${cls}"><span>${esc(initials(b.name))}</span></div>`}
@@ -1121,7 +1124,8 @@ async function openPlayer(el){
   track('player');const pid=el.dataset.pid,name=el.dataset.pn,role=el.dataset.pr||'';
   const card=pcard.querySelector('.pcard');pcard.classList.add('on');document.documentElement.style.overflow='hidden';
   card.innerHTML='<div class="spin" style="margin:60px auto"></div>';
-  const [b,ov]=await Promise.all([playerBasic(pid,name),pid?get(V3+'athletes/'+pid+'/overview',3600000).catch(()=>null):null]);
+  const [b0,ov]=await Promise.all([playerBasic(pid,name),pid?get(V3+'athletes/'+pid+'/overview',3600000).catch(()=>null):null]);
+  const b={...b0,wt:el.dataset.pw||'',jersey:b0.jersey||el.dataset.no||'',team:b0.team||el.dataset.pt||''};
   let [x,y]=el.dataset.px?[+el.dataset.px,+el.dataset.py]:posXY(b.pos);
   const roleTxt=role||b.posIs||'';
   const facts=[['Staða',roleTxt],['Aldur',b.age?`${b.age} ára`:''],['Fæddur',b.dob?`${b.dob.getDate()}. ${MON[b.dob.getMonth()]} ${b.dob.getFullYear()}`:''],['Hæð',b.cm?`${b.cm} cm`:''],['Þjóðerni',NAT_IS[b.nat]||b.nat],['Fæðingarstaður',b.birth]].filter(f=>f[1]);
@@ -1139,7 +1143,11 @@ async function openPlayer(el){
    <div class="pclinks">${pid?`<a href="https://www.espn.com/soccer/player/_/id/${esc(pid)}" target="_blank" rel="noopener">ESPN ↗</a>`:''}</div></div>`;
   fillPhoto(card.querySelector('.pcph'),b);
   const fb=$('#pcfol');if(fb)fb.onclick=()=>{toggleFolPl(b);const on=isFolPl(b.pid);fb.classList.toggle('on',on);fb.textContent=on?'★ Þú fylgist með':'☆ Fylgjast með leikmanni';if(tab==='uppahald'&&!sheet.classList.contains('open'))render()};
-  const w=await playerWiki(b.full||name);const box=$('#pcwiki');if(!box||!pcard.classList.contains('on'))return;
+  const w=await playerWiki(b.full||name,el.dataset.pw);const box=$('#pcwiki');if(!box||!pcard.classList.contains('on'))return;
+  if(w&&(!b.dob||!b.cm||!b.nat||!roleTxt)){const dob=b.dob||w.dob;const age=b.age||(dob?Math.floor((Date.now()-dob)/3.15576e10):null);
+    const P_IS={'goalkeeper':'Markvörður','defender':'Varnarmaður','midfielder':'Miðjumaður','forward':'Sóknarmaður','centre-back':'Miðvörður','full-back':'Bakvörður','winger':'Kantmaður','striker':'Framherji'};
+    const f2=[['Staða',roleTxt||P_IS[(w.pos||'').toLowerCase()]||w.pos],['Aldur',age?`${age} ára`:''],['Fædd(ur)',dob?`${dob.getDate()}. ${MON[dob.getMonth()]} ${dob.getFullYear()}`:''],['Hæð',(b.cm||w.cm)?`${b.cm||w.cm} cm`:''],['Þjóðerni',NAT_IS[b.nat]||b.nat||w.nat],['Fæðingarstaður',b.birth]].filter(f=>f[1]);
+    const fx=card.querySelector('.pcfacts>div');if(fx)fx.innerHTML=f2.map(([k,v])=>`<div class="pf"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}
   if(!w){box.innerHTML='<h5>Ferill</h5><p class="note">Ferill fannst ekki á Wikipedia.</p>';return}
   const car=w.career.filter(c=>c.from||c.to);
   box.innerHTML=(car.length?`<h5>Ferill</h5><div class="pcar">${car.map(c=>`<div class="${c.to?'':'now'}"><span class="yr">${esc(c.from||'?')}–${esc(c.to||'')}</span><span>${esc(c.name)}${c.loan?' <small>(lán)</small>':''}</span><span class="sub">${c.apps!=null?esc(c.apps)+' leikir':''}${c.goals!=null?' · '+esc(c.goals)+' mörk':''}</span></div>`).join('')}</div>`:'')
@@ -1274,14 +1282,34 @@ async function itawLeague(L,isub){
     const tabs=`<div class="tabs">${[['tafla','Staðan'],['urslit','Úrslit'],['mork','Markahæstar']].map(([k,v])=>`<button data-wsub="${k}" class="${sub===k?'on':''}">${v}</button>`).join('')}</div>`;
     let body='';
     if(sub==='tafla'){const zc=i=>i===0?'#1b8e3e':i<3?'#7cc48d':i===D.table.length-1?'#c0392b':'';
-      body=`<section class="lg"><div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th class="hide-s">S</th><th class="hide-s">J</th><th class="hide-s">T</th><th class="hide-s">Mörk</th><th>+/-</th><th>St</th></tr></thead><tbody>${D.table.map((t,i)=>`<tr><td>${zc(i)?`<span class="zone" style="background:${zc(i)}"></span>`:''}${t.pos}</td><td><div class="tcell">${wBadge(wNm(t.name))}<span>${esc(wNm(t.name))}</span></div></td><td>${t.p}</td><td class="hide-s">${t.w}</td><td class="hide-s">${t.d}</td><td class="hide-s">${t.l}</td><td class="hide-s">${t.gf}:${t.ga}</td><td>${t.gf-t.ga>0?'+':''}${t.gf-t.ga}</td><td><b>${t.pts}</b></td></tr>`).join('')}</tbody></table></div></section>
+      body=`<section class="lg"><div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th class="hide-s">S</th><th class="hide-s">J</th><th class="hide-s">T</th><th class="hide-s">Mörk</th><th>+/-</th><th>St</th></tr></thead><tbody>${D.table.map((t,i)=>`<tr data-wteam="${esc(t.code)}" style="cursor:pointer"><td>${zc(i)?`<span class="zone" style="background:${zc(i)}"></span>`:''}${t.pos}</td><td><div class="tcell">${wBadge(wNm(t.name))}<span>${esc(wNm(t.name))}</span></div></td><td>${t.p}</td><td class="hide-s">${t.w}</td><td class="hide-s">${t.d}</td><td class="hide-s">${t.l}</td><td class="hide-s">${t.gf}:${t.ga}</td><td>${t.gf-t.ga>0?'+':''}${t.gf-t.ga}</td><td><b>${t.pts}</b></td></tr>`).join('')}</tbody></table></div></section>
       <p class="note"><span class="zone" style="background:#1b8e3e"></span> Meistaradeild Evrópu &nbsp; <span class="zone" style="background:#7cc48d"></span> Forkeppni Meistaradeildar &nbsp; <span class="zone" style="background:#c0392b"></span> Fellur í Serie B<br>${esc(String(D.remaining))} leikir eftir af tímabilinu.</p>`}
     if(sub==='urslit'){const byTeam={};D.results.forEach(r=>{(byTeam[r.h]??=[]).push(r)});
       body=`<p class="note" style="margin-top:0">Öll úrslit tímabilsins, raðað eftir heimaliði. Wikipedia birtir ekki dagsetningar leikja.</p>`+D.table.map(t=>{const rs=byTeam[t.code]||[];if(!rs.length)return'';return `<div class="grp">${esc(wNm(t.name))} heima</div><section class="lg">${rs.map(r=>{const [a,b]=r.s.split('–').map(Number);return `<div class="wres"><span class="${a>b?'win':''}">${esc(N(r.h))}</span><b>${esc(r.s.replace('–',' – '))}</b><span class="${b>a?'win':''}">${esc(N(r.a))}</span></div>`}).join('')}</section>`}).join('')}
     if(sub==='mork')body=`<section class="lg">${D.scorers.map(s=>`<div class="row"><b class="num" style="width:24px;color:var(--mute)">${esc(s.rank)}</b><div><div>${esc(s.name)}</div><div class="sub">${esc(wNm(s.club))}${s.flag?' · '+esc(s.flag):''}</div></div><b class="num" style="margin-left:auto;font-size:20px">${esc(s.g)}</b><span class="sub">mörk</span></div>`).join('')}</section>`;
     sbody.innerHTML=tabs+body+`<p class="note">Heimild: <a href="${esc(D.url)}" target="_blank" rel="noopener">Wikipedia</a> (uppfært ${esc(D.updated)}), sem byggir á Soccerway. Næstu leikir og beinar útsendingar: <a href="https://www.figc.it/it/serie-a-women" target="_blank" rel="noopener">FIGC ↗</a> · Leikir sýndir á RaiSport/RaiPlay og DAZN.</p>`;
     sbody.querySelectorAll('[data-wsub]').forEach(b=>b.onclick=()=>{sub=b.dataset.wsub;navSub(sub);draw()});
+    sbody.querySelectorAll('[data-wteam]').forEach(r=>r.onclick=()=>openWTeam(r.dataset.wteam));
   };draw();
+}
+function openWTeam(code,isub){nav('wteam',[code],isub);track('team');
+  openSheet('',async()=>{const D=await loadItaw();if(!D)return;const T=D.table.find(t=>t.code===code);const tm=D.teams?.[code]||{squad:[]};const nm=wNm(D.names[code]||code);
+    $('#sttl').textContent=nm;let sub=isub||'hopur';
+    const res=D.results.filter(r=>r.h===code||r.a===code);
+    const form=res.map(r=>{const [a,b]=r.s.split('–').map(Number);const my=r.h===code?a:b,op=r.h===code?b:a;return my>op?'S':my<op?'T':'J'});
+    const draw=()=>{
+      const tabs=`<div class="tabs">${[['hopur','Hópurinn'],['urslit','Úrslit'],['mork','Markahæstar']].map(([k,v])=>`<button data-wts="${k}" class="${sub===k?'on':''}">${v}</button>`).join('')}</div>`;
+      let body='';
+      if(sub==='hopur'){const G={GK:'Markverðir',DF:'Varnarmenn',MF:'Miðjumenn',FW:'Sóknarmenn'};
+        body=tm.squad.length?Object.entries(G).map(([k,v])=>{const ps=tm.squad.filter(p=>p.pos===k);return ps.length?`<div class="grp">${v}</div><section class="lg">${ps.map(p=>`<div class="row" data-pn="${esc(p.name)}" data-pw="${esc(p.wt)}" data-pt="${esc(nm)}" data-no="${esc(p.no)}" data-pr="${esc({GK:'Markvörður',DF:'Varnarmaður',MF:'Miðjumaður',FW:'Sóknarmaður'}[k])}"><b style="width:26px;color:var(--mute);text-align:right">${esc(p.no)}</b><div><div>${esc(p.name)}${p.cap?' <span class="sub">(fyrirliði)</span>':''}</div><div class="sub">${esc(p.nat)}</div></div></div>`).join('')}</section>`:''}).join(''):'<div class="empty">Leikmannahópur fannst ekki.</div>'}
+      if(sub==='urslit')body=`<section class="lg">${res.map(r=>{const [a,b]=r.s.split('–').map(Number);return `<div class="wres"><span class="${a>b?'win':''}">${esc(wNm(D.names[r.h]||r.h))}</span><b>${esc(r.s.replace('–',' – '))}</b><span class="${b>a?'win':''}">${esc(wNm(D.names[r.a]||r.a))}</span></div>`}).join('')||'<div class="empty">Engin úrslit enn.</div>'}</section><p class="note">Wikipedia birtir ekki dagsetningar leikja, svo röðin er ekki tímaröð.</p>`;
+      if(sub==='mork'){const sc=D.scorers.filter(s=>wNm(s.club)===nm||s.club===D.names[code]);body=`<section class="lg">${sc.map(s=>`<div class="row" data-pn="${esc(s.name)}" data-pt="${esc(nm)}"><div><div>${esc(s.name)}</div><div class="sub">${esc(s.rank)}. sæti í deildinni</div></div><b class="num" style="margin-left:auto;font-size:20px">${esc(s.g)}</b><span class="sub">mörk</span></div>`).join('')||'<div class="empty">Engin úr liðinu á lista yfir markahæstu leikmenn.</div>'}</section>`}
+      sbody.innerHTML=`<div class="row" style="padding:4px 2px 10px;border:0">${wBadge(nm)}<div><div style="font-weight:700;font-size:20px">${esc(nm)}</div><div class="sub">${T?`${T.pos}. sæti · ${T.pts} stig · ${T.w}S ${T.d}J ${T.l}T`:''}</div>${tm.coach?`<div class="sub">Þjálfari: <b>${esc(tm.coach)}</b></div>`:''}</div></div>`
+        +(form.length?`<div class="frm" style="margin:0 0 12px">${form.map(f=>`<button class="${f}">${f}</button>`).join('')}</div>`:'')+tabs+body
+        +`<p class="note">Heimild: Wikipedia${tm.title?` (<a href="https://en.wikipedia.org/wiki/${encodeURIComponent(tm.title.replace(/ /g,'_'))}" target="_blank" rel="noopener">${esc(tm.title)}</a>)`:''}. Uppstillingar einstakra leikja eru ekki aðgengilegar fyrir þessa deild.</p>`;
+      sbody.querySelectorAll('[data-wts]').forEach(b=>b.onclick=()=>{sub=b.dataset.wts;navSub(sub);draw()});
+    };draw();
+  });
 }
 
 // ---------- Samstilling milli tækja (sími ↔ tölva) ----------
@@ -1586,7 +1614,7 @@ function restoreNav(){
   if(['leikir','deildir','island','uppahald'].includes(n.tab)){tab=n.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));dayrow.style.display=tab==='leikir'?'':'none'}
   if(typeof n.day==='number'&&new Date(n.t).toDateString()===new Date().toDateString())day=n.day;
   const st=(n.stack||[]).filter(Boolean);
-  const F={pods:openPods,match:openMatch,team:openTeam,league:openLeague,islmatch:openIslMatch,islteam:openIslTeam,search:openSearch,stats:openStats};
+  const F={wteam:openWTeam,pods:openPods,match:openMatch,team:openTeam,league:openLeague,islmatch:openIslMatch,islteam:openIslTeam,search:openSearch,stats:openStats};
   st.forEach((d,i)=>{const f=F[d.k];if(!f)return;_restoring=i<st.length-1;try{f(...(d.a||[]),d.sub)}catch(e){}});_restoring=false;
   if(n.ss||n.ws){let k=0;const tryS=()=>{if(n.ss&&sheet.classList.contains('open')&&sheet.scrollHeight>n.ss+200){sheet.scrollTop=n.ss}else if(n.ws&&!st.length&&document.body.scrollHeight>n.ws+200){window.scrollTo(0,n.ws)}else if(k++<20)setTimeout(tryS,250)};setTimeout(tryS,300)}
   return st.length>0;

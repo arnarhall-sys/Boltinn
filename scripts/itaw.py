@@ -26,6 +26,7 @@ def link_text(s):
 tbl = section("League table")
 P = lambda k: {m.group(1): m.group(2).strip() for m in re.finditer(r"\|\s*" + k + r"_([A-Z0-9]+)\s*=\s*([^|\n]*)", tbl)}
 names = {k: link_text(v) for k, v in re.findall(r"\|\s*name_([A-Z0-9]+)\s*=\s*(\[\[[^\]]*\]\]|[^|\n]*)", tbl)}
+targets = {k: v for k, v in re.findall(r"\|\s*name_([A-Z0-9]+)\s*=\s*\[\[([^|\]]+)", tbl)}
 order = [x.strip() for x in re.search(r"team_order\s*=\s*([^\n|]*)", tbl).group(1).split(",") if x.strip()]
 W, D, L, GF, GA = P("win"), P("draw"), P("loss"), P("gf"), P("ga")
 adj = P("adjust_points")
@@ -56,7 +57,25 @@ for row in sc.split("|-")[1:]:
         scorers.append({"rank": rank, "name": link_text(cells[0]), "club": link_text(cells[1]), "g": goals, "flag": flag})
     if "|}" in row: break
 
+# Lið: þjálfari og leikmannahópur af Wikipedia-síðu hvers liðs ({{Fs player}})
+POS = {"GK": "Markvörður", "DF": "Varnarmaður", "MF": "Miðjumaður", "FW": "Sóknarmaður"}
+teams = {}
+for c, t in targets.items():
+    try:
+        w = raw(t)
+        mg = re.search(r"\|\s*(?:manager|head_coach|coach)\s*=\s*([^\n]*)", w)
+        sq = re.search(r"===\s*Current squad\s*===(.*?)(?:\n===?[^=]|\Z)", w, re.S)
+        squad = []
+        for m in re.finditer(r"\{\{\s*[Ff]s player\s*\|([^\n]*)\}\}", sq.group(1) if sq else ""):
+            f = dict((a.split("=", 1)[0].strip(), a.split("=", 1)[1].strip()) for a in re.split(r"\|(?![^\[]*\]\])", m.group(1)) if "=" in a)
+            nm = f.get("name", "")
+            wt = (re.search(r"\[\[([^|\]]+)", nm) or [None, ""])[1]
+            squad.append({"no": f.get("no", ""), "pos": f.get("pos", ""), "nat": f.get("nat", ""), "name": link_text(nm), "wt": wt, "cap": "captain" in f.get("other", "").lower()})
+        teams[c] = {"title": t, "coach": link_text(mg.group(1)) if mg else "", "squad": squad}
+    except Exception as e:
+        print("lið", c, e, file=sys.stderr)
+
 out = {"title": title, "updated": upd, "url": "https://en.wikipedia.org/wiki/" + urllib.parse.quote(title.replace(" ", "_")),
-       "names": names, "table": table, "results": results, "remaining": len(remaining), "scorers": scorers[:15]}
+       "names": names, "table": table, "results": results, "remaining": len(remaining), "scorers": scorers[:40], "teams": teams}
 open(sys.argv[1] + "/itaw.js", "w").write("window.ITAW=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print(f"ITAW: {len(table)} lið, {len(results)} úrslit, {len(scorers)} markaskorarar, uppfært {upd}", file=sys.stderr)
