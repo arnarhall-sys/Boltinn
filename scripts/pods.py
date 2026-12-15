@@ -17,6 +17,8 @@ PODS = [
      "links": {"fotbolti.net": "https://fotbolti.net", "Apple Podcasts": "https://podcasts.apple.com/podcast/id1094854161"}},
     {"id": "bestasaetid", "name": "Besta sætið", "host": "Vísir / Sýn", "search": "Besta sætið", "artist": "", "country": "is",
      "links": {"Vísir": "https://www.visir.is/k/bestasaetid"}},
+    {"id": "gullkastid", "name": "Gullkastið", "host": "Kop.is – Liverpool", "search": "Gullkastið", "artist": "", "country": "is",
+     "links": {"Kop.is": "https://www.kop.is"}},
     # Erlend (ensk) – RSS-slóð fundin í gegnum Apple Podcasts leitina
     {"id": "therestisfootball", "name": "The Rest Is Football", "host": "Gary Lineker, Alan Shearer, Micah Richards", "search": "The Rest Is Football", "artist": "Goalhanger", "en": True},
     {"id": "footballweekly", "name": "Football Weekly", "host": "The Guardian", "search": "Football Weekly Guardian", "artist": "Guardian", "en": True},
