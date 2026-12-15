@@ -158,6 +158,7 @@ body.hasplayer main,body.hasplayer .sheet{padding-bottom:150px}body.sheeton #mpl
 .radio{margin:10px 0 4px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);display:flex;flex-wrap:wrap;gap:8px;align-items:center}.radio>span{font-weight:600;font-size:14px;margin-right:4px}.radio a{font-size:13px;padding:5px 11px;border-radius:999px;background:rgba(90,180,110,.14);border:1px solid var(--acc);color:var(--acc2);text-decoration:none}.radio a small{opacity:.75}.radio .sub{flex-basis:100%;font-size:11px}
 .wbadge{flex:none;width:22px;height:22px;border-radius:50%;display:inline-grid;place-items:center;font:700 9px sans-serif;color:#fff}.tcell{display:flex;align-items:center;gap:8px}
 .wres{display:grid;grid-template-columns:1fr 64px 1fr;gap:8px;align-items:center;padding:9px 14px;border-top:1px solid var(--line);font-size:14px}.wres span:first-child{text-align:right}.wres b{text-align:center;font-variant-numeric:tabular-nums}.wres .win{font-weight:700}
+.syncb{padding:14px}.syncb b{font-size:15px}.syncb p{margin:6px 0 10px}.syncb code{font:700 15px ui-monospace,monospace;color:var(--acc2);letter-spacing:.5px}.syncact{display:flex;gap:8px;flex-wrap:wrap}.syncact button{font:inherit;font-size:14px;padding:8px 14px;border-radius:999px;border:0;background:var(--acc);color:#0d1210;font-weight:600;cursor:pointer}.syncact button.ghost{background:none;border:1px solid var(--line);color:inherit;font-weight:400}.syncb.on{border-color:rgba(90,180,110,.5)}
 .epvid{margin-top:8px;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--acc);background:rgba(90,180,110,.12);color:var(--acc2);cursor:pointer}.epvid:hover{background:rgba(90,180,110,.25)}
 .vwrap{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}.vwrap.on{display:flex}
 .vbox{width:min(1100px,100%)}.vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#fff}.vhead b{flex:1;font-size:15px;line-height:1.3}.vx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:17px;cursor:pointer}
@@ -301,7 +302,7 @@ const NAT_W=['fifa.wworldq.uefa','uefa.weuro','fifa.wwc','fifa.friendly.w']; // 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const img=u=>u&&/^https:\/\//.test(u)?`<img src="${esc(u)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:'<img alt="" style="visibility:hidden">';
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('boltinn.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('boltinn.'+k,JSON.stringify(v))}catch(e){}}};
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('boltinn.'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('boltinn.'+k,JSON.stringify(v))}catch(e){}if(k==='favs'){try{localStorage.setItem('boltinn.favsU',String(Date.now()))}catch(e){}}if((k==='favs'||k==='podpos')&&window.syncSoon)syncSoon()}};
 const DOW=['sun','mán','þri','mið','fim','fös','lau'],MON=['jan','feb','mar','apr','maí','jún','júl','ágú','sep','okt','nóv','des'];
 const ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
 const hm=d=>d.toLocaleTimeString('is-IS',{hour:'2-digit',minute:'2-digit'});
@@ -1158,7 +1159,7 @@ function setSleep(min){clearInterval(sleepT);sleepAt=0;sleepEnd=false;audio.volu
 audio.addEventListener('ended',()=>{if(sleepEnd){sleepEnd=false;drawPlayer()}});
 const sleepLbl=()=>sleepEnd?'Til enda':sleepAt?fmtDur((sleepAt-Date.now())/1000):'';
 const podPos=()=>store.get('podpos',{});
-function savePos(){if(!curEp)return;const P=podPos();P[curEp.e.id]={t:Math.floor(audio.currentTime),d:Math.floor(audio.duration||curEp.e.dur||0)};const ks=Object.keys(P);if(ks.length>200)delete P[ks[0]];store.set('podpos',P)}
+function savePos(){if(!curEp)return;const P=podPos();P[curEp.e.id]={t:Math.floor(audio.currentTime),d:Math.floor(audio.duration||curEp.e.dur||0),u:Date.now()};const ks=Object.keys(P);if(ks.length>200)delete P[ks[0]];store.set('podpos',P)}
 let _spT=0;audio.addEventListener('timeupdate',()=>{drawPlayer(true);if(Date.now()-_spT>5000){_spT=Date.now();savePos()}});
 ['play','pause','ended','loadedmetadata'].forEach(ev=>audio.addEventListener(ev,()=>{savePos();drawPlayer();document.querySelectorAll('[data-ep]').forEach(markEp)}));
 // Spólunarstika: ýta hvar sem er eða draga (mús og fingur)
@@ -1203,7 +1204,7 @@ function markEp(row){const id=row.dataset.ep,P=podPos()[id],playing=curEp?.e.id=
 const vwrap=document.createElement('div');vwrap.className='vwrap';vwrap.innerHTML='<div class="vbox"><div class="vhead"><b></b><button class="vx" aria-label="Loka">✕</button></div><video controls playsinline webkit-playsinline preload="metadata"></video><div class="vnote sub"></div></div>';document.body.appendChild(vwrap);
 const vid=vwrap.querySelector('video');let vEp=null,hlsObj=null;
 function loadHlsJs(){return window.Hls?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
-function saveVidPos(){if(!vEp)return;const P=podPos();P[vEp.e.id]={t:Math.floor(vid.currentTime),d:Math.floor(vid.duration||vEp.e.dur||0)};store.set('podpos',P)}
+function saveVidPos(){if(!vEp)return;const P=podPos();P[vEp.e.id]={t:Math.floor(vid.currentTime),d:Math.floor(vid.duration||vEp.e.dur||0),u:Date.now()};store.set('podpos',P)}
 vid.addEventListener('timeupdate',()=>{if(Date.now()-_spT>5000){_spT=Date.now();saveVidPos()}});
 async function watchEp(pod,e){
   track('podvideo');if(curEp&&!audio.paused){savePos();userPause()}
@@ -1228,16 +1229,16 @@ vwrap.addEventListener('click',e=>{if(e.target===vwrap||e.target.closest('.vx'))
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vwrap.classList.contains('on'))closeVideo()});
 function openPods(){nav('pods',[]);track('pods');
   openSheet('Hlaðvörp',async()=>{$('#sttl').textContent='Hlaðvörp';sbody.innerHTML='<div class="spin"></div>';
-    const pods=await loadPods();
+    await syncNow();const pods=await loadPods();
     if(!pods?.length){sbody.innerHTML='<div class="empty">Hlaðvörpin eru ekki komin inn enn. Prófaðu aftur eftir smástund.</div>';return}
     const sel=store.get('podsel',pods[0].id),cur=pods.find(p=>p.id===sel)||pods[0];
-    const tabBtn=p=>`<button data-podsel="${esc(p.id)}" class="${p.id===cur.id?'on':''}"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span>${p.eps[0]&&calDays(p.eps[0].d)>=-1?'<i class="podnew"></i>':''}</button>`;
+    const tabBtn=p=>`<button data-podsel="${esc(p.id)}" class="${p.id===cur.id?'on':''}"><img src="${esc(p.img)}" alt=""><span>${esc(p.name)}</span>${p.eps[0]&&calDays(p.eps[0].d)>=-2&&!(podPos()[p.eps[0].id]?.t>0)?'<i class="podnew" title="Nýr þáttur sem þú átt eftir að hlusta á"></i>':''}</button>`;
     const isl=pods.filter(p=>!p.en),en=pods.filter(p=>p.en);
     const tabs=pods.length>1?`<div class="podtabs">${isl.map(tabBtn).join('')}${en.length?`<span class="podsep">Erlend</span>`+en.map(tabBtn).join(''):''}</div>`:'';
     sbody.innerHTML=tabs+[cur].map(pod=>`<section class="lg podc"><div class="podh"><img src="${esc(pod.img)}" alt=""><div><b>${esc(pod.name)}</b><div class="sub">${esc(pod.host||'')}</div><div class="podl">${Object.entries(pod.links||{}).map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join('')}</div></div></div>
       ${pod.eps.slice(0,40).map(e=>{const dt=e.d?new Date(e.d):null;return `<div class="ep" data-ep="${esc(e.id)}" data-pod="${esc(pod.id)}"><button class="epplay" aria-label="Spila">▶</button><div class="epm"><b>${esc(e.t)}</b><span class="sub">${dt?esc(dayWord(dt)):''}${e.dur?' · '+esc(durTxt(e.dur)):''}</span>${e.desc?`<p>${esc(e.desc)}</p>`:''}<div class="epbar"><i class="eppr"></i></div>${e.video?`<button class="epvid" data-vid="${esc(e.id)}">📺 Horfa</button>`:''}</div></div>`}).join('')}</section>`).join('')
-      +'<p class="note">Þættirnir eru sóttir sjálfkrafa úr opnum RSS-straumi hlaðvarpsins á 30 mínútna fresti. Appið man hvar þú hættir í hverjum þætti.</p>';
-    sbody.querySelectorAll('[data-ep]').forEach(markEp);
+      +syncBox()+'<p class="note">Þættirnir eru sóttir sjálfkrafa úr opnum RSS-straumi hlaðvarpsins á 30 mínútna fresti. Appið man hvar þú hættir í hverjum þætti.</p>';
+    sbody.querySelectorAll('[data-ep]').forEach(markEp);wireSync(()=>sheetStack[sheetStack.length-1]());
     sbody.querySelectorAll('[data-podsel]').forEach(b=>b.onclick=()=>{store.set('podsel',b.dataset.podsel);sheetStack[sheetStack.length-1]();sheet.scrollTop=0});
     sbody.querySelectorAll('[data-vid]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();const row=b.closest('.ep');const pod=pods.find(p=>p.id===row.dataset.pod),ep=pod?.eps.find(x=>x.id===row.dataset.ep);if(ep)watchEp(pod,ep)}));
     sbody.querySelectorAll('.ep').forEach(row=>row.addEventListener('click',e=>{if(e.target.closest('a'))return;const pod=pods.find(p=>p.id===row.dataset.pod),ep=pod?.eps.find(x=>x.id===row.dataset.ep);if(ep)playEp(pod,ep)}));
@@ -1270,6 +1271,45 @@ async function itawLeague(L,isub){
     sbody.innerHTML=tabs+body+`<p class="note">Heimild: <a href="${esc(D.url)}" target="_blank" rel="noopener">Wikipedia</a> (uppfært ${esc(D.updated)}), sem byggir á Soccerway. Næstu leikir og beinar útsendingar: <a href="https://www.figc.it/it/serie-a-women" target="_blank" rel="noopener">FIGC ↗</a> · Leikir sýndir á RaiSport/RaiPlay og DAZN.</p>`;
     sbody.querySelectorAll('[data-wsub]').forEach(b=>b.onclick=()=>{sub=b.dataset.wsub;navSub(sub);draw()});
   };draw();
+}
+
+// ---------- Samstilling milli tækja (sími ↔ tölva) ----------
+// Hlustunarstaða í hlaðvörpum og Mín lið geymd undir leynikóða á textdb.online. Engar persónuupplýsingar.
+const SYNC_URL='https://textdb.online/';
+const syncKey=()=>store.get('synckey',null);
+const syncCode=k=>k?k.replace(/^boltinn-/,'').toUpperCase().match(/.{1,4}/g).join('-'):'';
+function newKey(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';const r=crypto.getRandomValues(new Uint8Array(16));r.forEach(x=>s+=a[x%a.length]);return 'boltinn-'+s}
+function localSnap(){return{v:1,pos:podPos(),favs:store.get('favs',[]),favsU:+(localStorage.getItem('boltinn.favsU')||0)}}
+function mergeSnap(R){if(!R||typeof R!=='object')return false;let changed=false;
+  const P=podPos();for(const [id,x] of Object.entries(R.pos||{})){const m=P[id];if(!m||(x.u||0)>(m.u||0)){P[id]=x;changed=true}}
+  if(changed)try{localStorage.setItem('boltinn.podpos',JSON.stringify(P))}catch(e){}
+  const lu=+(localStorage.getItem('boltinn.favsU')||0);if(Array.isArray(R.favs)&&(R.favsU||0)>lu){favs=R.favs;try{localStorage.setItem('boltinn.favs',JSON.stringify(R.favs));localStorage.setItem('boltinn.favsU',String(R.favsU))}catch(e){}changed=true}
+  return changed}
+function needsPush(R){const L=localSnap();if(!R)return true;if((L.favsU||0)>(R.favsU||0))return true;for(const [id,x] of Object.entries(L.pos)){const r=R.pos?.[id];if(!r||(x.u||0)>(r.u||0))return true}return false}
+let syncBusy=false,syncT=null,lastSync=0;
+async function syncNow(){const k=syncKey();if(!k||syncBusy)return;syncBusy=true;
+  try{const r=await fetch(SYNC_URL+k+'?t='+Date.now(),{cache:'no-store'});let R=null;if(r.ok){const t=await r.text();try{R=t?JSON.parse(t):null}catch(e){}}
+    const ch=mergeSnap(R);
+    if(needsPush(R)){const body=new URLSearchParams({value:JSON.stringify(localSnap())});await fetch(SYNC_URL+'update/?key='+encodeURIComponent(k),{method:'POST',body})}
+    lastSync=Date.now();
+    if(ch){document.querySelectorAll('[data-ep]').forEach(markEp);if(!sheet.classList.contains('open'))render()}
+  }catch(e){}finally{syncBusy=false}}
+window.syncSoon=()=>{if(!syncKey())return;clearTimeout(syncT);syncT=setTimeout(syncNow,3000)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow();else if(syncKey()){savePos&&curEp&&savePos();syncNow()}});
+setInterval(()=>{if(syncKey()&&curEp&&!audio.paused)syncNow()},60000);
+{const q=new URLSearchParams(location.search).get('sync');if(q&&/^[a-z0-9-]{8,40}$/i.test(q)){store.set('synckey','boltinn-'+q.replace(/-/g,'').toLowerCase());history.replaceState(null,'',location.pathname+location.hash)}}
+setTimeout(syncNow,1500);
+function syncBox(){const k=syncKey();
+  if(!k)return `<section class="lg syncb"><b>🔄 Samstilla síma og tölvu</b><p class="sub">Þá man tölvan hvað þú hlustaðir á í símanum (og öfugt), og Mín lið verða eins á báðum.</p><div class="syncact"><button id="syncNew">Búa til samstillingarkóða</button><button id="syncJoin" class="ghost">Ég er með kóða</button></div></section>`;
+  const link=location.origin+location.pathname+'?sync='+syncCode(k);
+  return `<section class="lg syncb on"><b>🔄 Samstilling virk</b><p class="sub">Kóðinn þinn: <code>${esc(syncCode(k))}</code>. Opnaðu hlekkinn í hinu tækinu (eða sláðu inn kóðann) til að tengja það.</p><div class="syncact"><button id="syncShare">Deila hlekk</button><button id="syncNowB" class="ghost">Samstilla núna</button><button id="syncOff" class="ghost">Aftengja</button></div><p class="sub" id="syncInfo">${lastSync?'Síðast samstillt '+hm(new Date(lastSync)):''}</p></section>`}
+function wireSync(rerender){
+  const q=id=>document.getElementById(id);
+  q('syncNew')&&(q('syncNew').onclick=async()=>{store.set('synckey',newKey());await syncNow();rerender()});
+  q('syncJoin')&&(q('syncJoin').onclick=async()=>{const c=prompt('Sláðu inn samstillingarkóðann úr hinu tækinu (t.d. AB12-CD34-…):');if(!c)return;const k='boltinn-'+c.replace(/[^a-z0-9]/gi,'').toLowerCase();if(k.length<14)return alert('Kóðinn virðist ekki réttur.');store.set('synckey',k);await syncNow();rerender()});
+  q('syncShare')&&(q('syncShare').onclick=async()=>{const link=location.origin+location.pathname+'?sync='+syncCode(syncKey());try{if(navigator.share)await navigator.share({title:'Boltinn – samstilling',url:link});else{await navigator.clipboard.writeText(link);q('syncInfo').textContent='Hlekkur afritaður: '+link}}catch(e){}});
+  q('syncNowB')&&(q('syncNowB').onclick=async()=>{q('syncInfo').textContent='Samstilli…';await syncNow();rerender()});
+  q('syncOff')&&(q('syncOff').onclick=()=>{if(confirm('Aftengja samstillingu á þessu tæki? Gögnin á tækinu haldast.')){localStorage.removeItem('boltinn.synckey');rerender()}});
 }
 // ---------- Saga viðureigna (síðustu 10 tímabil, allar keppnir í sama landi) ----------
 const h2hCache={};
