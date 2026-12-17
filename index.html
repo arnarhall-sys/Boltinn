@@ -164,6 +164,7 @@ body.hasplayer main,body.hasplayer .sheet{padding-bottom:150px}body.sheeton #mpl
 .pp[data-fol] i{box-shadow:0 0 0 3px #d8b649,0 2px 6px rgba(0,0,0,.3)}.pp[data-fol] span::before{content:'★ ';color:#d8b649}
 .pcfol{display:block;width:100%;margin:0 0 14px;padding:10px;border-radius:12px;border:1px solid #d8b649;background:none;color:#d8b649;font:inherit;font-weight:600;cursor:pointer}.pcfol.on{background:#d8b649;color:#0d1210}
 .fplr{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line)}.fplr:first-child{border-top:0}.fpli{flex:1;min-width:0}.fpli b{font-size:16px}.fpnb{margin-top:6px;font:inherit;font-size:13px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:inherit;cursor:pointer;text-align:left}
+.m .mtv{grid-column:1/-1;justify-self:center;font-size:11px;color:var(--mute);margin-top:-2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.m .mtv.none{opacity:.7}
 .epvid{margin-top:8px;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--acc);background:rgba(90,180,110,.12);color:var(--acc2);cursor:pointer}.epvid:hover{background:rgba(90,180,110,.25)}
 .vwrap{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}.vwrap.on{display:flex}
 .vbox{width:min(1100px,100%)}.vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#fff}.vhead b{flex:1;font-size:15px;line-height:1.3}.vx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:17px;cursor:pointer}
@@ -348,7 +349,7 @@ function matchRow(ev,lg){
   const st=s.pre?`${d.getDate()}. ${MON[d.getMonth()]}`:s.txt;
   return `<button class="m" data-ev="${esc(ev.id)}" data-lg="${esc(lg)}"><span class="st ${s.live?'live':''}">${s.live?'<i class="pulse"></i>':''}${esc(st)}</span>
   <span class="t h ${H.winner?'w':''}"><span>${esc(tn(H.team))}</span>${img(logo(H.team))}</span>${sc}
-  <span class="t ${A.winner?'w':''}">${img(logo(A.team))}<span>${esc(tn(A.team))}</span></span></button>`;
+  <span class="t ${A.winner?'w':''}">${img(logo(A.team))}<span>${esc(tn(A.team))}</span></span>${!s.done?matchTv(ev,lg):''}</button>`;
 }
 // ---------- Íslensk gögn (sótt af ræsiforriti Mac-appsins í data/isl.js) ----------
 function islData(){return window.ISL_DATA||null}
@@ -392,7 +393,7 @@ async function renderLeikir(){
     evs.forEach(e=>{if(e.competitions?.[0]?.competitors?.some(c=>favIds.has(c.team?.id)))favEvents.push([e,l.id])});
     live+=evs.filter(e=>(e.status?.type?.state)==='in').length;
     const lgLogo=j.leagues?.[0]?.logos?.[0]?.href;if(lgLogo&&!lgLogos[l.id]){const ls=j.leagues[0].logos;lgLogos[l.id]={def:ls.find(x=>(x.rel||[]).includes('default'))?.href||lgLogo,dark:ls.find(x=>(x.rel||[]).includes('dark'))?.href};store.set('lglogos',lgLogos)}
-    html+=`<section class="lg"><button class="lgh" data-league="${esc(l.id)}">${img(lgLogo)}<span>${folLg.includes(l.id)?'<span class="folst">★</span> ':''}${esc(l.n)}${tvFor(l.id)?`<span class="tvrow">${tvChips(l.id,1)}</span>`:''}</span><span class="c">${esc(l.g)} ›</span></button>${evs.map(e=>matchRow(e,l.id)).join('')}</section>`;
+    html+=`<section class="lg"><button class="lgh" data-league="${esc(l.id)}">${img(lgLogo)}<span>${folLg.includes(l.id)?'<span class="folst">★</span> ':''}${esc(l.n)}</span><span class="c">${esc(l.g)} ›</span></button>${evs.map(e=>matchRow(e,l.id)).join('')}</section>`;
   }
   if(isl?.matches){const evs=isl.matches.filter(m=>ymd(idate(m))===key).sort((x,y)=>idate(x)-idate(y));const by={};evs.forEach(m=>(by[m.lg||m.comp]??=[]).push(m));for(const k in by)html=`<section class="lg"><button class="lgh" data-league="${esc(by[k][0].lg||'')}">${LEAGUES.find(l=>l.id===k)?lgBadge(LEAGUES.find(l=>l.id===k),24):''}${esc(LEAGUES.find(l=>l.id===k)?.n||by[k][0].comp)}<span class="c">Ísland ›</span></button>${by[k].map(islRow).join('')}</section>`+html}
   const islFav=(isl?.matches||[]).filter(m=>ymd(idate(m))===key&&favs.some(f=>f.isl&&(f.name===m.home||f.name===m.away)));
@@ -439,13 +440,13 @@ function flagSvg(g){const c={eng:'<rect width="30" height="20" fill="#fff"/><rec
 function renderDeildir(){
   const groups={};LEAGUES.forEach(l=>(groups[l.g]??=[]).push(l));
   const draw=()=>{const mine=LEAGUES.filter(l=>folLg.includes(l.id));view.innerHTML=(mine.length?`<div class="grp gh">★ Deildir sem ég fylgist með</div><div class="lgrid">${mine.map(l=>`<button class="lcard fol" data-league="${esc(l.id)}">${lgBadge(l,44)}<span class="ln">${esc(l.n)}</span><span class="lt">${esc(l.g)}</span></button>`).join('')}</div>`:'')+Object.entries(groups).map(([g,ls])=>`<div class="grp gh">${flagSvg(g)}${esc(g)}</div><div class="lgrid">${ls.map(l=>`<button class="lcard" data-league="${esc(l.id)}">${lgBadge(l,44)}<span class="ln">${esc(l.n)}</span><span class="lt">${l.cup?'Bikar':'Deild'}${tvFor(l.id)?' · 📺':''}</span></button>`).join('')}</div>`).join('')
-  +`<div class="grp">Sjónvarpsstöðvar fyrir</div><div class="chips">${Object.entries(TVC).map(([k,v])=>`<button class="chip ${k===tvCountry?'on':''}" data-tvc="${k}">${v}</button>`).join('')}</div><p class="note" style="margin-top:-6px">Sýnir hvar leikirnir eru í sjónvarpi í því landi. Byggt á sýningarrétti tímabilsins 2026/27 og gildir fyrir keppnina í heild, ekki hvern leik.</p>`
+  +`<div class="grp">Sjónvarpsstöðvar fyrir</div><div class="chips">${`<button class="chip ${tvAuto?'on':''}" data-tvc="auto">📍 Sjálfvirkt${tzCountry()?' ('+TVC[tzCountry()]+')':''}</button>`+Object.entries(TVC).map(([k,v])=>`<button class="chip ${!tvAuto&&k===tvCountry?'on':''}" data-tvc="${k}">${v}</button>`).join('')}</div><p class="note" style="margin-top:-6px">Sýnir við hvern leik hvar hann er í sjónvarpi í landinu sem þú ert í, fundið út frá tímabelti tækisins. Byggt á sýningarrétti tímabilsins 2026/27 fyrir hverja keppni; einstakir leikir geta verið á annarri stöð.</p>`
   +`<button class="cta" style="background:var(--card);color:var(--ink);border:1px solid var(--line)" id="statsbtn">📊 Notkun appsins</button>`
   +`<div class="grp">Sýna á leikjaskjá</div><section class="lg">${ESPN_LG.map(l=>`<label class="row"><input type="checkbox" data-hide="${esc(l.id)}" ${hiddenLg.includes(l.id)?'':'checked'} style="width:20px;height:20px;accent-color:var(--acc)"> ${esc(l.n)}<span class="sub" style="margin-left:auto">${esc(l.g)}</span></label>`).join('')}</section>`;
   };
   draw();stamp();fetchLgLogos().then(ch=>{if(ch&&tab==='deildir')draw()});
 }
-view.addEventListener('click',e=>{const b=e.target.closest('[data-tvc]');if(!b)return;tvCountry=b.dataset.tvc;store.set('tv',tvCountry);renderDeildir()});
+view.addEventListener('click',e=>{const b=e.target.closest('[data-tvc]');if(!b)return;if(b.dataset.tvc==='auto'){store.set('tvman',false);tvAuto=true;tvCountry=tzCountry()||store.get('tv','IS')}else{tvCountry=b.dataset.tvc;store.set('tv',tvCountry);store.set('tvman',true);tvAuto=false}renderDeildir()});
 view.addEventListener('change',e=>{const id=e.target.dataset?.hide;if(!id)return;hiddenLg=e.target.checked?hiddenLg.filter(x=>x!==id):[...hiddenLg,id];store.set('hidden',hiddenLg)});
 // ---------- Ísland ----------
 let natSex=store.get('natsex','m');
@@ -480,17 +481,35 @@ async function renderIsland(){
 // Sýningarréttur 2026/27. Heimildir: livesoccertv.com, calcioefinanza.it, money.it, techradar.com, 90min.com (nóv. 2026)
 const TV={
  IS:{'eng.1':'Sýn Sport','eng.2':'Viaplay','eng.fa':'Viaplay','uefa.champions':'Sýn Sport · Viaplay','uefa.europa':'Sýn Sport · Viaplay','uefa.europa.conf':'Sýn Sport','ita.1':'Sýn Sport','esp.1':'Livey','ger.1':'Viaplay','isl.1':'Sýn Sport','uefa.nations':'Sýn Sport','uefa.euroq':'Sýn Sport','fifa.worldq.uefa':'Sýn Sport','fifa.wworldq.uefa':'RÚV','uefa.weuro':'RÚV','fifa.wwc':'RÚV'},
- IT:{'eng.1':'Sky Sport · NOW','eng.fa':'DAZN · Eurosport','uefa.champions':'Sky Sport · NOW · Prime Video (stórleikur miðvikudags)','uefa.europa':'Sky Sport · NOW','uefa.europa.conf':'Sky Sport · NOW','ita.1':'DAZN · Sky Sport (3 leikir í umferð)','ita.coppa_italia':'Mediaset (Canale 5 / Italia 1)','esp.1':'DAZN','esp.copa_del_rey':'DAZN','ger.1':'Sky Sport · NOW','fra.1':'Ligue 1+'}
+ IT:{'eng.league_cup':'—','eng.1':'Sky Sport · NOW','eng.fa':'DAZN · Eurosport','uefa.champions':'Sky Sport · NOW · Prime Video (stórleikur miðvikudags)','uefa.europa':'Sky Sport · NOW','uefa.europa.conf':'Sky Sport · NOW','ita.1':'DAZN · Sky Sport (3 leikir í umferð)','ita.coppa_italia':'Mediaset (Canale 5 / Italia 1)','esp.1':'DAZN','esp.copa_del_rey':'DAZN','ger.1':'Sky Sport · NOW','fra.1':'Ligue 1+'}
 };
 const CH={'Sýn Sport':['https://www.syn.is','#e30613'],'Viaplay':['https://viaplay.is','#1c1c3a'],'Sky Sport':['https://sport.sky.it','#0b2a6b'],'NOW':['https://www.nowtv.it','#00a19a'],'DAZN':['https://www.dazn.com','#0c161c'],'Prime Video':['https://www.primevideo.com','#1399ff'],'Mediaset':['https://www.mediasetinfinity.mediaset.it','#1e3a8a'],'Eurosport':['https://www.eurosport.it','#141b4d'],'Livey':[null,'#333'],'Ligue 1+':[null,'#091c3e']};
-const TVC={IS:'Ísland',IT:'Ítalía'};
-let tvCountry=store.get('tv',null)||((Intl.DateTimeFormat().resolvedOptions().timeZone||'')==='Europe/Rome'?'IT':'IS');
-const tvFor=lg=>TV[tvCountry]?.[lg]||null;
+// Fleiri lönd (gróft yfirlit yfir aðalrétthafa 2026/27; einstakir leikir geta verið annars staðar). '—' = enginn sýnir keppnina í landinu.
+Object.assign(TV,{
+ UK:{'eng.1':'Sky Sports · TNT Sports','eng.2':'Sky Sports','eng.league_cup':'Sky Sports','eng.fa':'BBC · TNT Sports','uefa.champions':'TNT Sports · Prime Video (einn leikur á þriðjudögum)','uefa.europa':'TNT Sports','uefa.europa.conf':'TNT Sports','ger.1':'Sky Sports','ita.1':'TNT Sports'},
+ US:{'eng.1':'NBC · Peacock','eng.2':'CBS Sports · Paramount+','eng.league_cup':'beIN Sports','eng.fa':'ESPN+','uefa.champions':'CBS · Paramount+','uefa.europa':'CBS Sports · Paramount+','uefa.europa.conf':'Paramount+','ita.1':'CBS Sports · Paramount+','esp.1':'ESPN+','esp.copa_del_rey':'ESPN+','ger.1':'ESPN+','ger.dfb_pokal':'ESPN+','fra.1':'beIN Sports'},
+ ES:{'esp.1':'DAZN · Movistar+','esp.copa_del_rey':'Movistar+ · RTVE','uefa.champions':'Movistar+','uefa.europa':'Movistar+'},
+ DE:{'ger.1':'Sky · DAZN','ger.dfb_pokal':'Sky · ARD/ZDF (valdir leikir)','eng.1':'Sky','uefa.champions':'DAZN · Prime Video','esp.1':'DAZN','ita.1':'DAZN'},
+ FR:{'fra.1':'Ligue 1+ · beIN Sports (einn leikur í umferð)','fra.coupe_de_france':'France TV · beIN Sports','eng.1':'Canal+','uefa.champions':'Canal+','ita.1':'beIN Sports','esp.1':'beIN Sports','ger.1':'beIN Sports'}
+});
+Object.assign(CH,{'Sky Sports':['https://www.skysports.com','#d6001c'],'TNT Sports':['https://www.tntsports.co.uk','#111'],'BBC':['https://www.bbc.co.uk/iplayer','#000'],'NBC':['https://www.nbcsports.com/soccer','#5a2d82'],'Peacock':['https://www.peacocktv.com','#000'],'CBS':['https://www.cbssports.com/soccer','#033f8f'],'CBS Sports':['https://www.cbssports.com/soccer','#033f8f'],'Paramount+':['https://www.paramountplus.com','#0064ff'],'beIN Sports':['https://www.beinsports.com','#5b2c83'],'ESPN+':['https://plus.espn.com','#c8102e'],'Movistar+':['https://www.movistarplus.es','#019df4'],'RTVE':['https://www.rtve.es/play','#d00'],'Sky':['https://www.sky.de','#0b2a6b'],'ARD/ZDF':['https://www.sportschau.de','#00498c'],'Canal+':['https://www.canalplus.com','#000'],'France TV':['https://www.france.tv/sport','#0b2f6b'],'Ligue 1+':['https://www.ligue1plus.fr','#0d1d4b']});
+const TVC={IS:'Ísland',IT:'Ítalía',UK:'Bretland',US:'Bandaríkin',ES:'Spánn',DE:'Þýskaland',FR:'Frakkland'};
+const TVD={IS:'á Íslandi',IT:'á Ítalíu',UK:'í Bretlandi',US:'í Bandaríkjunum',ES:'á Spáni',DE:'í Þýskalandi',FR:'í Frakklandi'};
+// Land fundið út frá tímabelti tækisins (breytist sjálfkrafa á ferðalögum nema land hafi verið valið handvirkt)
+function tzCountry(){const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+  const M={'Atlantic/Reykjavik':'IS','Europe/Rome':'IT','Europe/Vatican':'IT','Europe/San_Marino':'IT','Europe/London':'UK','Europe/Belfast':'UK','Europe/Madrid':'ES','Atlantic/Canary':'ES','Europe/Berlin':'DE','Europe/Paris':'FR','Europe/Monaco':'FR'};
+  if(M[z])return M[z];if(/^America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Indiana|Boise)/.test(z)||z.startsWith('US/'))return'US';return null}
+let tvAuto=!store.get('tvman',false);let tvCountry=(tvAuto&&tzCountry())||store.get('tv',null)||tzCountry()||'IS';
+const tvFor=lg=>{const t=TV[tvCountry]?.[lg];return t&&t!=='—'?t:null};
+const tvNone=lg=>TV[tvCountry]?.[lg]==='—';
+// Á hverjum leik: stöð fyrir landið þitt (Bandaríkin: nákvæmar upplýsingar ESPN um leikinn sjálfan)
+function matchTv(ev,lg){let t=null;if(tvCountry==='US'){const b=ev.competitions?.[0]?.geoBroadcasts||[];const n=[...new Set(b.map(x=>x.media?.shortName).filter(Boolean))];if(n.length)t=n.join(' · ')}
+  t=t||tvFor(lg);if(t)return `<span class="mtv">📺 ${esc(t.replace(/\s*\([^)]*\)/g,''))}</span>`;if(tvNone(lg))return `<span class="mtv none">📺 Ekki sýnt ${esc(TVD[tvCountry]||'')}</span>`;return''}
 function tvChips(lg,small){const t=tvFor(lg);if(!t)return'';
   return t.split(' · ').map(part=>{const m=part.match(/^([^(]+?)\s*(\(.*\))?$/);const name=m[1].trim(),note=m[2]||'';const c=CH[name]||[null,'#444'];
     const inner=`<b>${esc(name)}</b>${note?` <small>${esc(note)}</small>`:''}`;
     return c[0]?`<a class="tvch${small?' s':''}" href="${esc(c[0])}" target="_blank" rel="noopener" style="--c:${c[1]}" onclick="event.stopPropagation()">${inner}</a>`:`<span class="tvch${small?' s':''}" style="--c:${c[1]}">${inner}</span>`}).join('')}
-const tvLine=lg=>tvFor(lg)?`<div class="tvl">📺 ${tvChips(lg)}<small>${esc(TVC[tvCountry])}</small></div>`:'';
+const tvLine=lg=>tvFor(lg)?`<div class="tvl">📺 ${tvChips(lg)}<small>${esc(TVC[tvCountry])}</small></div>`:tvNone(lg)?`<div class="tvl">📺 <small>Engin sjónvarpsstöð ${esc(TVD[tvCountry])} sýnir þessa keppni.</small></div>`:'';
 
 // ---------- Notkunarmæling (nafnlaus, engar vafrakökur, engar persónuupplýsingar) ----------
 // Telur bara fjölda: heimsóknir, tæki á dag/viku og hversu oft eiginleikar eru notaðir. Teljari: abacus.jasoncameron.dev
