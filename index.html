@@ -165,6 +165,10 @@ body.hasplayer main,body.hasplayer .sheet{padding-bottom:150px}body.sheeton #mpl
 .pcfol{display:block;width:100%;margin:0 0 14px;padding:10px;border-radius:12px;border:1px solid #d8b649;background:none;color:#d8b649;font:inherit;font-weight:600;cursor:pointer}.pcfol.on{background:#d8b649;color:#0d1210}
 .fplr{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-top:1px solid var(--line)}.fplr:first-child{border-top:0}.fpli{flex:1;min-width:0}.fpli b{font-size:16px}.fpnb{margin-top:6px;font:inherit;font-size:13px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card2);color:inherit;cursor:pointer;text-align:left}
 .m .mtv{grid-column:1/-1;justify-self:center;font-size:11px;color:var(--mute);margin-top:-2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.m .mtv.none{opacity:.7}
+.unf{margin-left:auto;flex:none;width:36px;height:36px;border-radius:50%;border:1px solid rgba(216,182,73,.5);background:none;color:#d8b649;font-size:17px;cursor:pointer}.unf:hover{background:rgba(192,57,43,.15);border-color:#c0392b;color:#e57368}.unf:hover::after{content:'';}
+.fplr .unf{align-self:center}.lchip{display:inline-flex;align-items:center;gap:0;padding:0!important;overflow:hidden}.lchip button{background:none;border:0;color:inherit;font:inherit;padding:6px 6px 6px 12px;cursor:pointer}.lchip .lx{padding:6px 10px 6px 6px;color:var(--mute)}.lchip .lx:hover{color:#e57368}
+.toast{position:fixed;left:50%;bottom:calc(var(--navh,62px) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:99;background:#f4f6f5;color:#0d1210;padding:10px 12px 10px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;gap:12px;align-items:center;font-size:14px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 24px)}.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.toast button{border:0;background:none;color:#1b7a36;font:inherit;font-weight:700;cursor:pointer;padding:4px 6px}
+body.hasplayer .toast{bottom:calc(var(--navh,62px) + 110px + env(safe-area-inset-bottom))}
 .epvid{margin-top:8px;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--acc);background:rgba(90,180,110,.12);color:var(--acc2);cursor:pointer}.epvid:hover{background:rgba(90,180,110,.25)}
 .vwrap{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}.vwrap.on{display:flex}
 .vbox{width:min(1100px,100%)}.vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#fff}.vhead b{flex:1;font-size:15px;line-height:1.3}.vx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:17px;cursor:pointer}
@@ -622,7 +626,7 @@ async function teamCard(f){
 async function renderUppahald(){
   const folH=await followedHtml();
   if(!favs.length){view.innerHTML=folH+`<div class="empty" style="padding-top:28px">Veldu liðin sem þú fylgist með. Leikir þeirra birtast efst, með næstu leikjum, úrslitum, stöðu og meiðslum hér.</div><button class="cta" id="pickbtn">Velja liðin mín</button>`;$('#pickbtn').onclick=openPicker;stamp();fillFollowed();return}
-  view.innerHTML=favs.map((f,i)=>`<section class="tc"><div class="tch">${img(f.logo)}<div><b>${esc(f.name)}</b><div class="sub" id="th${i}">…</div></div>${f.isl?`<button class="go" data-islteam="${esc(f.name)}" data-lg="${esc(f.lg)}" style="margin-left:auto;padding:10px;color:var(--mute)">›</button>`:`<button class="go" data-team="${esc(f.id)}" data-lg="${esc(f.lg)}" style="margin-left:auto;padding:10px;color:var(--mute)">›</button>`}</div><div id="tb${i}"><div class="spin" style="margin:16px auto"></div></div></section>`).join('')+`<button class="cta" id="pickbtn">+ Breyta liðunum mínum</button>`;
+  view.innerHTML=favs.map((f,i)=>`<section class="tc"><div class="tch">${img(f.logo)}<div><b>${esc(f.name)}</b><div class="sub" id="th${i}">…</div></div><button class="unf" data-unf="team" data-k="${esc(f.id)}" title="Hætta að fylgjast með ${esc(f.name)}" aria-label="Hætta að fylgjast með ${esc(f.name)}">★</button>${f.isl?`<button class="go" data-islteam="${esc(f.name)}" data-lg="${esc(f.lg)}" style="padding:10px;color:var(--mute)">›</button>`:`<button class="go" data-team="${esc(f.id)}" data-lg="${esc(f.lg)}" style="padding:10px;color:var(--mute)">›</button>`}</div><div id="tb${i}"><div class="spin" style="margin:16px auto"></div></div></section>`).join('')+`<button class="cta" id="pickbtn">+ Breyta liðunum mínum</button>`;
   if(folH){const pk=$('#pickbtn');(pk||view.lastChild).insertAdjacentHTML(pk?'beforebegin':'afterend',folH);fillFollowed()}
   $('#pickbtn').onclick=openPicker;stamp();
   favs.forEach(async(f,i)=>{(f.isl&&islCoach(f.name,f.lg)?Promise.resolve(islCoach(f.name,f.lg)):teamManager(f.name,f.isl?['is','en']:['en'])).then(m=>{const th=$('#th'+i);if(m&&th)if(!m.none)th.insertAdjacentHTML('afterend',`<div class="sub">${m.isl?'Þjálfari':'Stjóri'}: ${esc(m.name)}</div>`)}).catch(()=>{});try{const c=await teamCard(f);const th=$('#th'+i),tb=$('#tb'+i);if(!tb)return;th.textContent=c.head;
@@ -1131,9 +1135,9 @@ if(matchMedia('(hover:hover)').matches){
 }
 // Smellt eða haldið inni (sími) → fullt spjald
 let lpT=null,lpFired=false;
-document.addEventListener('touchstart',e=>{const el=e.target.closest('[data-pn]');if(!el)return;lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;navigator.vibrate?.(15);openPlayer(el)},450)},{passive:true});
+document.addEventListener('touchstart',e=>{const el=e.target.closest('[data-pn]');if(!el||e.target.closest('[data-unf]'))return;lpFired=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpFired=true;navigator.vibrate?.(15);openPlayer(el)},450)},{passive:true});
 ['touchend','touchmove','touchcancel'].forEach(t=>document.addEventListener(t,()=>clearTimeout(lpT),{passive:true}));
-document.addEventListener('click',e=>{const el=e.target.closest('[data-pn]');if(!el||!el.dataset.pn||(e.target.closest('[data-ev],a')&&el.contains(e.target.closest('[data-ev],a'))))return;e.preventDefault();e.stopPropagation();if(lpFired){lpFired=false;return}hidePop();openPlayer(el)},true);
+document.addEventListener('click',e=>{const el=e.target.closest('[data-pn]');if(!el||!el.dataset.pn||e.target.closest('[data-unf]')||(e.target.closest('[data-ev],a')&&el.contains(e.target.closest('[data-ev],a'))))return;e.preventDefault();e.stopPropagation();if(lpFired){lpFired=false;return}hidePop();openPlayer(el)},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-pn]')&&matchMedia('(hover:none)').matches)e.preventDefault()});
 const pcard=document.createElement('div');pcard.className='pcwrap';pcard.innerHTML='<div class="pcard" role="dialog" aria-modal="true"></div>';document.body.appendChild(pcard);
 pcard.addEventListener('click',e=>{if(e.target===pcard||e.target.closest('.pcx'))closePlayer()});
@@ -1372,14 +1376,23 @@ function wireSync(rerender){
 }
 
 // ---------- Fylgjast með deildum og leikmönnum ----------
+// Hætta að fylgjast með (lið, leikmanni eða deild) beint úr Mín lið, með möguleika á að afturkalla
+const toast=document.createElement('div');toast.className='toast';document.body.appendChild(toast);let toastT=null;
+function showToast(msg,undo){toast.innerHTML=`<span>${esc(msg)}</span>${undo?'<button>Afturkalla</button>':''}`;toast.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toast.classList.remove('on'),6000);
+  const b=toast.querySelector('button');if(b)b.onclick=()=>{undo();toast.classList.remove('on')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-unf]');if(!b)return;e.preventDefault();e.stopPropagation();const k=b.dataset.k,kind=b.dataset.unf;
+  if(kind==='team'){const i=favs.findIndex(f=>String(f.id)===k);if(i<0)return;const old=favs[i];favs=favs.filter((_,j)=>j!==i);store.set('favs',favs);render();showToast(`Hætt að fylgjast með ${old.name}`,()=>{favs.splice(Math.min(i,favs.length),0,old);store.set('favs',favs);render()})}
+  if(kind==='player'){const i=folPl.findIndex(p=>String(p.pid)===k);if(i<0)return;const old=folPl[i];folPl=folPl.filter((_,j)=>j!==i);store.set('folpl',folPl);render();showToast(`Hætt að fylgjast með ${old.name}`,()=>{folPl.splice(Math.min(i,folPl.length),0,old);store.set('folpl',folPl);render()})}
+  if(kind==='league'){const nm=LEAGUES.find(l=>l.id===k)?.n||k;folLg=folLg.filter(x=>x!==k);store.set('follg',folLg);render();showToast(`Hætt að fylgjast með ${nm}`,()=>{folLg=[...folLg,k];store.set('follg',folLg);render()})}
+},true);
 function setFollowBtn(){const b=$('#sfol');if(!b)return;const t=navStack[navStack.length-1];
   if(t?.k==='league'){const on=folLg.includes(t.a[0]);b.hidden=false;b.className='sfol'+(on?' on':'');b.innerHTML=on?'★ <span>Fylgist með</span>':'☆ <span>Fylgjast með</span>';b.title=on?'Hætta að fylgjast með deildinni':'Fylgjast með deildinni'}else b.hidden=true}
 const isFolPl=pid=>folPl.some(p=>String(p.pid)===String(pid));
 function toggleFolPl(b){if(!b.pid)return;if(isFolPl(b.pid))folPl=folPl.filter(p=>String(p.pid)!==String(b.pid));else{folPl=[...folPl,{pid:b.pid,name:b.name,full:b.full,team:b.team,teamId:b.teamId||'',lg:window._ctxLg||'eng.1',pos:b.posIs||''}];track('folpl')}store.set('folpl',folPl);document.querySelectorAll('.pp[data-pid]').forEach(el=>isFolPl(el.dataset.pid)?el.setAttribute('data-fol','1'):el.removeAttribute('data-fol'))}
 async function followedHtml(){
   let html='';
-  if(folPl.length){html+=`<div class="grp">⭐ Leikmenn sem ég fylgist með</div><section class="lg">${folPl.map((p,i)=>`<div class="fplr" data-pid="${esc(p.pid)}" data-pn="${esc(p.name)}" data-pt="${esc(p.team)}"><div class="pph" id="fph${i}"><span>${esc(initials(p.name))}</span></div><div class="fpli"><b>${esc(p.name)}</b><div class="sub">${esc(p.team)}${p.pos?' · '+esc(p.pos):''}</div><div class="sub" id="fps${i}"></div><div class="fpnx" id="fpn${i}"></div></div></div>`).join('')}</section>`}
-  if(folLg.length){const ls=LEAGUES.filter(l=>folLg.includes(l.id));html+=`<div class="grp">★ Deildir sem ég fylgist með</div><div class="chips">${ls.map(l=>`<button class="chip" data-league="${esc(l.id)}">${esc(l.n)}</button>`).join('')}</div>`}
+  if(folPl.length){html+=`<div class="grp">⭐ Leikmenn sem ég fylgist með</div><section class="lg">${folPl.map((p,i)=>`<div class="fplr" data-pid="${esc(p.pid)}" data-pn="${esc(p.name)}" data-pt="${esc(p.team)}"><div class="pph" id="fph${i}"><span>${esc(initials(p.name))}</span></div><div class="fpli"><b>${esc(p.name)}</b><div class="sub">${esc(p.team)}${p.pos?' · '+esc(p.pos):''}</div><div class="sub" id="fps${i}"></div><div class="fpnx" id="fpn${i}"></div></div><button class="unf" data-unf="player" data-k="${esc(p.pid)}" title="Hætta að fylgjast með ${esc(p.name)}" aria-label="Hætta að fylgjast með ${esc(p.name)}">★</button></div>`).join('')}</section>`}
+  if(folLg.length){const ls=LEAGUES.filter(l=>folLg.includes(l.id));html+=`<div class="grp">★ Deildir sem ég fylgist með</div><div class="chips">${ls.map(l=>`<span class="chip lchip"><button data-league="${esc(l.id)}">${esc(l.n)}</button><button class="lx" data-unf="league" data-k="${esc(l.id)}" title="Hætta að fylgjast með ${esc(l.n)}" aria-label="Hætta að fylgjast með ${esc(l.n)}">✕</button></span>`).join('')}</div>`}
   return html}
 function fillFollowed(){
   folPl.forEach(async(p,i)=>{
