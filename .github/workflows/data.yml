@@ -38,7 +38,11 @@ jobs:
       - name: Tákn
         run: pip install -q pillow && python3 scripts/icons.py
       - name: Útgáfa
-        run: echo "{\"v\":\"$(sha1sum index.html | cut -c1-10)\"}" > version.json
+        run: |
+          V=$(sha1sum index.html | cut -c1-10)
+          echo "{\"v\":\"$V\"}" > version.json
+          # Útgáfunúmerið stimplað inn í síðuna sjálfa (aðeins í útgefna eintakinu) svo hún viti hvort hún sé úrelt
+          sed -i "s/__BUILD__/$V/" index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: '.' }
