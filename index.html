@@ -169,6 +169,13 @@ body.hasplayer main,body.hasplayer .sheet{padding-bottom:150px}body.sheeton #mpl
 .fplr .unf{align-self:center}.lchip{display:inline-flex;align-items:center;gap:0;padding:0!important;overflow:hidden}.lchip button{background:none;border:0;color:inherit;font:inherit;padding:6px 6px 6px 12px;cursor:pointer}.lchip .lx{padding:6px 10px 6px 6px;color:var(--mute)}.lchip .lx:hover{color:#e57368}
 .toast{position:fixed;left:50%;bottom:calc(var(--navh,62px) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:99;background:#f4f6f5;color:#0d1210;padding:10px 12px 10px 16px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;gap:12px;align-items:center;font-size:14px;opacity:0;pointer-events:none;transition:.2s;max-width:calc(100% - 24px)}.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}.toast button{border:0;background:none;color:#1b7a36;font:inherit;font-weight:700;cursor:pointer;padding:4px 6px}
 body.hasplayer .toast{bottom:calc(var(--navh,62px) + 110px + env(safe-area-inset-bottom))}
+.dpitch{border-radius:18px;overflow:hidden;background:repeating-linear-gradient(180deg,#2f6b42 0 44px,#2a613c 44px 88px);border:1px solid rgba(255,255,255,.12);padding:0 6px 10px;margin-bottom:6px}
+.dphead{display:flex;justify-content:space-between;gap:8px;padding:10px 8px;color:#fff;font-size:14px;font-weight:600}.dphead b{color:#f1d77a}
+.dprow{display:flex;justify-content:space-evenly;gap:4px;padding:6px 0}.dp{width:76px;text-align:center;color:#fff;cursor:pointer;min-width:0}
+.dph{position:relative;width:52px;height:52px;margin:0 auto 3px;border-radius:50%;background:rgba(255,255,255,.16);overflow:hidden}.dph img{width:100%;height:100%;object-fit:cover;object-position:top}
+.dpc.v{background:#cfd8d3}.dpp{display:block;font-size:10px;color:#e9f1ec;margin-top:2px}.dpbench{color:#e9f1ec;font-size:12px;padding:8px 8px 0;border-top:1px dashed rgba(255,255,255,.25);margin-top:6px}.dpbench span{font-weight:700}.dpitch.pred{background:repeating-linear-gradient(180deg,#24506a 0 44px,#204a62 44px 88px)}
+.dpc{position:absolute;right:0;top:0;width:18px;height:18px;border-radius:50%;background:#f1d77a;color:#0d1210;font:700 11px/18px sans-serif;font-style:normal}
+.dp b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(13,18,16,.75);border-radius:6px 6px 0 0;padding:2px 3px}.dpt{display:block;font-size:11px;background:#f4f6f5;color:#0d1210;border-radius:0 0 6px 6px;padding:1px 3px}.dpt strong{color:#1b7a36}
 .epvid{margin-top:8px;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--acc);background:rgba(90,180,110,.12);color:var(--acc2);cursor:pointer}.epvid:hover{background:rgba(90,180,110,.25)}
 .vwrap{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}.vwrap.on{display:flex}
 .vbox{width:min(1100px,100%)}.vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#fff}.vhead b{flex:1;font-size:15px;line-height:1.3}.vx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:17px;cursor:pointer}
@@ -692,7 +699,8 @@ function openLeague(id,isub){nav('league',[id],isub);
         const f=await loadFpl();const el=(f?.elements||[]).filter(e=>e.total_points!=null&&e.status!=='u');
         if(!el.length){lb.innerHTML='<div class="empty">Fantasy-gögn ekki tiltæk núna.</div>';return}
         const by=(fn,n)=>[...el].sort(fn).slice(0,n);
-        lb.innerHTML=`<div class="grp">Heitustu leikmenn deildarinnar (form)</div><section class="lg">${fplTable(by((a,b)=>parseFloat(b.form)-parseFloat(a.form),15),1,f)}</section><div class="grp">Flest stig á tímabilinu</div><section class="lg">${fplTable(by((a,b)=>b.total_points-a.total_points,10),1,f)}</section><div class="grp">Mest valdir</div><section class="lg">${fplTable(by((a,b)=>parseFloat(b.selected_by_percent)-parseFloat(a.selected_by_percent),10),1,f)}</section><p class="note">Gögn úr Fantasy Premier League. MV markvörður, VM varnarmaður, MM miðjumaður, SM sóknarmaður. · <a href="https://fantasy.premierleague.com" target="_blank" rel="noopener" style="color:var(--acc2)">Opna Fantasy Premier League ↗</a></p>`;
+        const dt=await dreamTeamHtml(f).catch(()=>'');
+        lb.innerHTML=dt+`<div class="grp">Heitustu leikmenn deildarinnar (form)</div><section class="lg">${fplTable(by((a,b)=>parseFloat(b.form)-parseFloat(a.form),15),1,f)}</section><div class="grp">Flest stig á tímabilinu</div><section class="lg">${fplTable(by((a,b)=>b.total_points-a.total_points,10),1,f)}</section><div class="grp">Mest valdir</div><section class="lg">${fplTable(by((a,b)=>parseFloat(b.selected_by_percent)-parseFloat(a.selected_by_percent),10),1,f)}</section><p class="note">Gögn úr Fantasy Premier League. MV markvörður, VM varnarmaður, MM miðjumaður, SM sóknarmaður. · <a href="https://fantasy.premierleague.com" target="_blank" rel="noopener" style="color:var(--acc2)">Opna Fantasy Premier League ↗</a></p>`;
       }else if(sub==='frettir'){
         const n=await get(API+id+'/news?limit=25',600000);
         lb.innerHTML=`<section class="lg news">${(n.articles||[]).map(a=>{const u=a.links?.web?.href;return `<a ${u&&/^https:/.test(u)?`href="${esc(u)}" target="_blank" rel="noopener"`:''}><div><h3>${esc(a.headline)}</h3><p>${esc(a.description||'')}</p></div></a>`}).join('')||'<div class="empty">Engar fréttir.</div>'}</section><p class="note">Fréttir á ensku frá ESPN.</p>`;
@@ -1402,6 +1410,75 @@ function fillFollowed(){
     try{const evs=await teamAllEvents(tid,p.lg);const now=Date.now();const nx=evs.filter(e=>new Date(e.date)>now-2*36e5).sort((a,b)=>new Date(a.date)-new Date(b.date))[0];const el=$('#fpn'+i);
       if(el&&nx){const cs=nx.competitions[0].competitors,op=cs.find(c=>String(c.team?.id)!==String(tid));const d=new Date(nx.date);el.innerHTML=`<button class="fpnb" data-ev="${esc(nx.id)}" data-lg="${esc(nx._lg||p.lg)}">${st(nx)==='in'?'<b style="color:var(--live)">Spilar núna</b>':`Næsti leikur: <b>${esc(dayWord(d))} kl. ${hm(d)}</b>`} · gegn ${esc(tn(op?.team))}</button>`}}catch(e){}
   })}
+
+// ---------- Fantasy: besta lið umferðarinnar (lifandi stig úr data/fplgw.js, uppfært á 15 mín. fresti) ----------
+let fplgwP=null;
+function loadFplGw(){if(fplgwP)return fplgwP;fplgwP=new Promise(res=>{if(window.FPLGW)return res(window.FPLGW);const s=document.createElement('script');s.src='data/fplgw.js?'+Math.floor(Date.now()/300000);s.onload=()=>res(window.FPLGW||null);s.onerror=()=>res(null);setTimeout(()=>res(window.FPLGW||null),8000);document.head.appendChild(s)});return fplgwP}
+// Hæsta mögulega heildarstig með löglegri uppstillingu: 1 markvörður, 3–5 varnarmenn, 2–5 miðjumenn, 1–3 sóknarmenn
+function bestXI(list){const by=t=>list.filter(p=>p.t===t).sort((a,b)=>b.pts-a.pts||b.min-a.min);const G=by(1),D=by(2),M=by(3),F=by(4);let best=null;
+  for(let d=3;d<=5;d++)for(let m=2;m<=5;m++){const f=10-d-m;if(f<1||f>3||D.length<d||M.length<m||F.length<f||!G.length)continue;
+    const xi=[G.slice(0,1),D.slice(0,d),M.slice(0,m),F.slice(0,f)];const s=xi.flat().reduce((a,p)=>a+p.pts,0);if(!best||s>best.s)best={s,xi,form:`${d}-${m}-${f}`}}
+  return best}
+function dreamPitch(best,F,label){const tn2=id=>(F.teams.find(t=>t.id===id)||{}).short_name||'';
+  const cap=best.xi.flat().reduce((a,p)=>p.pts>a.pts?p:a,{pts:-99});
+  const chip=p=>`<div class="dp" data-pn="${esc(p.first_name+' '+p.second_name)}" data-pt="${esc((F.teams.find(t=>t.id===p.team)||{}).name||'')}"><div class="dph"><img src="https://resources.premierleague.com/premierleague/photos/players/110x140/p${p.code}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${p===cap?'<i class="dpc">C</i>':''}</div><b>${esc(p.web_name)}</b><span class="dpt">${esc(tn2(p.team))} · <strong>${p.pts}</strong></span></div>`;
+  return `<div class="dpitch"><div class="dphead"><span>${esc(label)}</span><span>${best.form} · <b>${best.s}</b> stig</span></div>${[...best.xi].reverse().map(r=>`<div class="dprow">${r.map(chip).join('')}</div>`).join('')}</div>`}
+async function dreamTeamHtml(F){
+  const W=await loadFplGw();let out='';
+  if(W){const list=F.elements.filter(e=>W.pts[e.id]).map(e=>{const s=W.pts[e.id];return{...e,t:e.element_type,pts:s[0],min:s[1]}});
+    const b=bestXI(list);const done=W.fixtures.filter(f=>f.done).length,live=W.fixtures.filter(f=>f.started&&!f.done).length,tot=W.fixtures.length;
+    const gwName=String(W.name).replace(/Gameweek/,'Umferð');
+    if(b)out+=dreamPitch(b,F,`⭐ Lið umferðarinnar – ${gwName}`)+`<p class="note" style="margin-top:6px">${W.finished?'Umferðinni er lokið.':`${done} af ${tot} leikjum lokið${live?` · ${live} í gangi`:''}. Liðið breytist eftir því sem leikirnir klárast.`} Stig úr Fantasy Premier League, þar með talin bónusstig. C = stigahæsti leikmaðurinn.</p>`;
+    else out+=`<div class="empty">${esc(gwName)} er ekki hafin. Lið umferðarinnar birtist þegar fyrstu leikirnir eru búnir.</div>`}
+  out+=predictHtml(F,W);
+  const season=bestXI(F.elements.filter(e=>e.status!=='u').map(e=>({...e,t:e.element_type,pts:e.total_points||0,min:e.minutes||0})));
+  if(season)out+=dreamPitch(season,F,'🏆 Lið tímabilsins hingað til');
+  return out}
+
+// ---------- Fantasy: spá um besta liðið fyrir næstu umferð ----------
+// Mat á hvern leikmann = (45% vænt stig FPL + 30% form + 25% stig í leik) × líkur á að spila × spilatími × erfiðleiki mótherja (fjöldi leikja í umferðinni)
+// Reglur: 15 manna hópur fyrir 100 m£, mest 3 frá sama félagi, uppstilling 1-3..5-2..5-1..3.
+function predictNext(F,W){const N=W?.next;if(!N)return null;
+  const gwPlayed=Math.max(1,(N.gw||2)-1);const fx={};
+  N.fixtures.forEach(f=>{(fx[f.h]??=[]).push({op:f.a,home:1,d:f.hd});(fx[f.a]??=[]).push({op:f.h,home:0,d:f.ad})});
+  const dfac=d=>1.25-0.125*((d||3)-1);
+  const P=F.elements.map(e=>{const games=fx[e.team]||[];
+    const ch=e.chance_of_playing_next_round;const avail=ch!=null?ch/100:(e.status==='a'?1:e.status==='d'?0.5:0);
+    const rel=Math.min(1,(e.minutes||0)/(gwPlayed*90*0.7));
+    const base=0.45*(+e.ep_next||0)+0.3*(+e.form||0)+0.25*(+e.points_per_game||0);
+    const sc=base*avail*(0.35+0.65*rel)*games.reduce((a,g)=>a+dfac(g.d),0);
+    return{...e,t:e.element_type,sc,cost:e.now_cost,games}}).filter(p=>p.sc>0||p.games.length);
+  const pickXI=(d,m,f,budget)=>{const need={1:1,2:d,3:m,4:f},cnt={},team={};let xi=[],cost=0;
+    const sorted=[...P].filter(p=>p.sc>0).sort((a,b)=>b.sc-a.sc);
+    for(const p of sorted){if((cnt[p.t]||0)>=need[p.t]||(team[p.team]||0)>=3)continue;xi.push(p);cnt[p.t]=(cnt[p.t]||0)+1;team[p.team]=(team[p.team]||0)+1;cost+=p.cost}
+    if(xi.length<11)return null;
+    // Of dýrt: skipta þeim leikmanni út sem tapar minnstu mati fyrir hvert sparað pund
+    let guard=0;while(cost>budget&&guard++<200){let bestSw=null;
+      for(const out of xi){for(const inn of P){if(inn.t!==out.t||xi.includes(inn)||inn.cost>=out.cost||inn.sc<=0)continue;const tc=(team[inn.team]||0)-(inn.team===out.team?1:0);if(tc>=3)continue;
+        const r=(out.sc-inn.sc)/(out.cost-inn.cost);if(!bestSw||r<bestSw.r)bestSw={r,out,inn}}}
+      if(!bestSw)return null;const {out,inn}=bestSw;xi[xi.indexOf(out)]=inn;team[out.team]--;team[inn.team]=(team[inn.team]||0)+1;cost+=inn.cost-out.cost}
+    if(cost>budget)return null;return{xi,cost,team}};
+  let best=null;
+  for(let d=3;d<=5;d++)for(let m=2;m<=5;m++){const f=10-d-m;if(f<1||f>3)continue;
+    // Ódýrasti mögulegi varamannabekkur fyrir þessa uppstillingu
+    const benchNeed={1:1,2:5-d,3:5-m,4:3-f};const bench=[];
+    for(const t of [1,2,3,4]){bench.push(...P.filter(p=>p.t===t&&p.status!=='u').sort((a,b)=>a.cost-b.cost||b.sc-a.sc).slice(0,benchNeed[t]))}
+    const bc=bench.reduce((a,p)=>a+p.cost,0);const r=pickXI(d,m,f,1000-bc);if(!r)continue;
+    const s=r.xi.reduce((a,p)=>a+p.sc,0);if(!best||s>best.s)best={s,xi:r.xi,cost:r.cost,bench,bc,form:`${d}-${m}-${f}`}}
+  if(!best)return null;
+  // Bekkurinn endurreiknaður: ekki sömu menn og í byrjunarliði og mest 3 frá hverju félagi
+  {const tc={};best.xi.forEach(p=>tc[p.team]=(tc[p.team]||0)+1);const [d,m,f]=best.form.split('-').map(Number);const need={1:1,2:5-d,3:5-m,4:3-f};const bench=[];
+   for(const t of [1,2,3,4]){for(const p of P.filter(p=>p.t===t&&p.status!=='u'&&!best.xi.includes(p)).sort((a,b)=>a.cost-b.cost||b.sc-a.sc)){if(bench.filter(x=>x.t===t).length>=need[t])break;if((tc[p.team]||0)>=3)continue;bench.push(p);tc[p.team]=(tc[p.team]||0)+1}}
+   best.bench=bench;best.bc=bench.reduce((a,p)=>a+p.cost,0)}
+  const rows=[1,2,3,4].map(t=>best.xi.filter(p=>p.t===t).sort((a,b)=>b.sc-a.sc));
+  const byS=[...best.xi].sort((a,b)=>b.sc-a.sc);return{...best,rows,cap:byS[0],vc:byS[1],N}}
+function predictHtml(F,W){const R=predictNext(F,W);if(!R)return'';const T=id=>F.teams.find(t=>t.id===id)||{};
+  const opp=p=>p.games.length?p.games.map(g=>`${T(g.op).short_name||''} (${g.home?'h':'ú'})`).join(', '):'Enginn leikur';
+  const chip=p=>`<div class="dp" data-pn="${esc(p.first_name+' '+p.second_name)}" data-pt="${esc(T(p.team).name||'')}"><div class="dph"><img src="https://resources.premierleague.com/premierleague/photos/players/110x140/p${p.code}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">${p===R.cap?'<i class="dpc">C</i>':p===R.vc?'<i class="dpc v">V</i>':''}</div><b>${esc(p.web_name)}</b><span class="dpt">${esc(opp(p))}</span><span class="dpp">£${(p.cost/10).toFixed(1)} · ${p.sc.toFixed(1)}</span></div>`;
+  const dl=R.N.deadline?new Date(R.N.deadline):null;
+  return `<div class="dpitch pred"><div class="dphead"><span>🔮 Spá: besta liðið fyrir ${esc(String(R.N.name).replace(/Gameweek/,'umferð'))}</span><span>${R.form}</span></div>${[...R.rows].reverse().map(r=>`<div class="dprow">${r.map(chip).join('')}</div>`).join('')}
+    <div class="dpbench"><span>Bekkur:</span> ${R.bench.map(p=>`${esc(p.web_name)} <small>£${(p.cost/10).toFixed(1)}</small>`).join(' · ')}</div></div>
+    <p class="note" style="margin-top:6px">Heildarverð 15 manna hóps: <b>£${((R.cost+R.bc)/10).toFixed(1)}m</b> af £100m${dl?` · Lokafrestur: ${esc(dayWord(dl))} kl. ${hm(dl)}`:''}.<br>Talan við hvern leikmann er spáð stig. Hún tekur mið af væntum stigum FPL, formi, meðalstigum, líkum á að spila (meiðsli og bönn), spilatíma, erfiðleika mótherja og tvöföldum eða auðum umferðum. Mest 3 frá sama félagi. C = fyrirliði, V = varafyrirliði. Þetta er reiknuð spá, ekki trygging.</p>`}
 // ---------- Saga viðureigna (síðustu 10 tímabil, allar keppnir í sama landi) ----------
 const h2hCache={};
 async function pool(tasks,n=6){const out=[];let i=0;await Promise.all([...Array(n)].map(async()=>{while(i<tasks.length){const k=i++;try{out[k]=await tasks[k]()}catch(e){out[k]=null}}}));return out}
