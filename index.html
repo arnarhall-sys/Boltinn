@@ -178,6 +178,9 @@ body.hasplayer .toast{bottom:calc(var(--navh,62px) + 110px + env(safe-area-inset
 .dp b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(13,18,16,.75);border-radius:6px 6px 0 0;padding:2px 3px}.dpt{display:block;font-size:11px;background:#f4f6f5;color:#0d1210;border-radius:0 0 6px 6px;padding:1px 3px}.dpt strong{color:#1b7a36}
 .fplcard{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin:4px 0 14px;padding:14px 16px;border-radius:16px;border:1px solid rgba(160,90,200,.45);background:linear-gradient(120deg,rgba(55,0,60,.55),rgba(20,60,40,.5));color:inherit;font:inherit;cursor:pointer}.fplcard b{display:block;font-size:17px}.fplcard small{display:block;color:var(--mute);font-size:12px;margin-top:2px}.fpli{font-size:26px}.fplcard .go{margin-left:auto;font-size:22px;color:var(--mute)}
 .fpllink{margin-left:8px;font:inherit;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid rgba(160,90,200,.6);background:rgba(55,0,60,.35);color:#e3c8f2;cursor:pointer;vertical-align:1px}
+.livebar{display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12px;color:var(--live);font-weight:600}.ldot{width:8px;height:8px;border-radius:50%;background:var(--live);animation:lp 1.4s infinite}@keyframes lp{50%{opacity:.3}}
+tr.lrow td{background:rgba(229,57,53,.07)}.lsc{margin-left:6px;font-size:11px;font-weight:700;color:#fff;background:var(--live);border-radius:6px;padding:1px 5px;font-variant-numeric:tabular-nums}.mvu{color:#3fb35f;font-size:9px;margin-left:3px}.mvd{color:#e5534b;font-size:9px;margin-left:3px}
+tr.hl td{background:rgba(90,180,110,.14)}
 .epvid{margin-top:8px;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--acc);background:rgba(90,180,110,.12);color:var(--acc2);cursor:pointer}.epvid:hover{background:rgba(90,180,110,.25)}
 .vwrap{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}.vwrap.on{display:flex}
 .vbox{width:min(1100px,100%)}.vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#fff}.vhead b{flex:1;font-size:15px;line-height:1.3}.vx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:17px;cursor:pointer}
@@ -656,8 +659,22 @@ async function nextFavStrip(){
 }
 // ---------- Stöðutafla ----------
 function stat(e,n){return e.stats?.find(s=>s.name===n)?.displayValue??''}
-function tableHtml(entries,zones){
+// Staða leiks (pre/in/post); staðbundin 'st' í einstökum föllum skyggja á þessa
+function st(e){return e?.competitions?.[0]?.status?.type?.state||e?.status?.type?.state}
+// Lifandi staða: leikir í gangi reiknaðir inn í töfluna jafnóðum (stig, markatala, röð)
+async function liveMap(lg){const m={};try{const j=await get(API+lg+'/scoreboard',30000);(j.events||[]).forEach(e=>{const c=e.competitions?.[0];if(st(e)!=='in')return;const cs=c.competitors||[];if(cs.length!==2)return;
+  cs.forEach((x,i)=>{const o=cs[1-i];m[x.team?.id]={gf:+scoreVal(x.score)||0,ga:+scoreVal(o.score)||0,op:tn(o.team),clock:status(c,e).txt}})})}catch(e){}return m}
+const num=(e,n)=>+(e.stats?.find(s=>s.name===n)?.value??stat(e,n))||0;
+function applyLive(entries,live){if(!live||!Object.keys(live).length)return null;
+  const base=[...entries].sort((a,b)=>num(a,'rank')-num(b,'rank'));
+  const rows=base.map((e,i)=>{const L=live[e.team?.id];const r={e,rank0:num(e,'rank')||i+1,gp:num(e,'gamesPlayed'),w:num(e,'wins'),d:num(e,'ties'),l:num(e,'losses'),gf:num(e,'pointsFor'),ga:num(e,'pointsAgainst'),pts:num(e,'points'),L};
+    if(!r.gf&&!r.ga){r.gd=num(e,'pointDifferential')}else r.gd=r.gf-r.ga;
+    if(L){r.gp++;r.gf+=L.gf;r.ga+=L.ga;r.gd+=L.gf-L.ga;if(L.gf>L.ga){r.w++;r.pts+=3}else if(L.gf<L.ga)r.l++;else{r.d++;r.pts+=1}}return r});
+  const r0=Math.min(...rows.map(r=>r.rank0));rows.sort((a,b)=>b.pts-a.pts||b.gd-a.gd||b.gf-a.gf||a.rank0-b.rank0);rows.forEach((r,i)=>r.rank=r0+i);return rows}
+function tableHtml(entries,zones,live){
   const favIds=new Set(favs.map(f=>f.id));
+  const LR=applyLive(entries,live);
+  if(LR)return `<div class="livebar"><span class="ldot"></span>Lifandi staða: ${(n=>n===1?"1 leikur í gangi reiknaður":n+" leikir í gangi reiknaðir")(LR.filter(r=>r.L).length/2|0)} inn · uppfærist á 30 sek. fresti</div><div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th class="hide-s">S</th><th class="hide-s">J</th><th class="hide-s">T</th><th>+/-</th><th>St</th></tr></thead><tbody>${LR.map(r=>{const e=r.e,col=e.note?.color,mv=r.rank0-r.rank;return `<tr class="${favIds.has(e.team?.id)?'fav':''} ${r.L?'lrow':''}" data-team="${esc(e.team?.id)}"><td>${col&&/^#?[0-9a-f]{6}$/i.test(col)?`<span class="zone" style="background:#${esc(col.replace('#',''))}"></span>`:''}${r.rank}${mv>0?'<span class="mvu">▲</span>':mv<0?'<span class="mvd">▼</span>':''}</td><td><span class="tn">${img(logo(e.team))}${esc(tn(e.team))}${r.L?`<span class="lsc" title="${esc(r.L.clock)} gegn ${esc(r.L.op)}">${r.L.gf}–${r.L.ga}</span>`:''}</span></td><td>${r.gp}</td><td class="hide-s">${r.w}</td><td class="hide-s">${r.d}</td><td class="hide-s">${r.l}</td><td>${r.gd>0?'+':''}${r.gd}</td><td class="p">${r.pts}</td></tr>`}).join('')}</tbody></table></div>`;
   const rows=[...entries].sort((a,b)=>(+stat(a,'rank')||0)-(+stat(b,'rank')||0));
   return `<div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th class="hide-s">S</th><th class="hide-s">J</th><th class="hide-s">T</th><th>+/-</th><th>St</th></tr></thead><tbody>${rows.map((e,i)=>{const col=e.note?.color;return `<tr class="${favIds.has(e.team?.id)?'fav':''}" data-team="${esc(e.team?.id)}"><td>${col&&/^#?[0-9a-f]{6}$/i.test(col)?`<span class="zone" style="background:#${esc(col.replace('#',''))}"></span>`:''}${esc(stat(e,'rank')||i+1)}</td><td><span class="tn">${img(logo(e.team))}${esc(tn(e.team))}</span></td><td>${esc(stat(e,'gamesPlayed'))}</td><td class="hide-s">${esc(stat(e,'wins'))}</td><td class="hide-s">${esc(stat(e,'ties'))}</td><td class="hide-s">${esc(stat(e,'losses'))}</td><td>${esc(stat(e,'pointDifferential'))}</td><td class="p">${esc(stat(e,'points'))}</td></tr>`}).join('')}</tbody></table></div>`;
 }
@@ -694,10 +711,11 @@ function openLeague(id,isub){nav('league',[id],isub);
       sbody.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;navSub(sub);draw()});
       const lb=$('#lbody');
       if(sub==='tafla'){
-        const st=await get(API2+id+'/standings',300000);
+        const [st,live]=await Promise.all([get(API2+id+'/standings',120000),liveMap(id)]);
         const groups=st.children?.length?st.children:[{name:'',standings:st.standings}];
         const g=groups.filter(c=>c.standings?.entries?.length);
-        lb.innerHTML=g.length?g.map(c=>`<section class="lg">${c.name&&g.length>1?`<div class="lgh">${esc(c.name)}</div>`:''}${tableHtml(c.standings.entries)}</section>`).join('')+legend(g):'<div class="err">Engin stöðutafla fyrir þessa keppni. Sjá Leiki og Úrslit.</div>';
+        if(Object.keys(live).length){clearTimeout(window._liveT);const tok=navStack[navStack.length-1];window._liveT=setTimeout(()=>{if(sub==='tafla'&&navStack[navStack.length-1]===tok&&sheet.classList.contains('open'))draw()},30000)}
+        lb.innerHTML=g.length?g.map(c=>`<section class="lg">${c.name&&g.length>1?`<div class="lgh">${esc(c.name)}</div>`:''}${tableHtml(c.standings.entries,null,live)}</section>`).join('')+legend(g):'<div class="err">Engin stöðutafla fyrir þessa keppni. Sjá Leiki og Úrslit.</div>';
       }else if(sub==='fantasy'){
         const f=await loadFpl();const el=(f?.elements||[]).filter(e=>e.total_points!=null&&e.status!=='u');
         if(!el.length){lb.innerHTML='<div class="empty">Fantasy-gögn ekki tiltæk núna.</div>';return}
@@ -939,13 +957,14 @@ function openMatch(id,lg,isub){nav('match',[id,lg],isub);window._ctxLg=lg;
         body='<div id="lineups"><div class="spin"></div></div>';
       }else{
         const h2=j.headToHeadGames?.[0]?.events||[];const st=j.standings?.groups?.[0]?.standings?.entries;
-        body=(st?.length?`<div class="grp">Staðan í deildinni</div><section class="lg"><div class="scroll"><table><thead><tr><th>#</th><th>Lið</th><th>L</th><th>St</th></tr></thead><tbody>${st.map((e,i)=>`<tr class="${[H.team?.id,A.team?.id].includes(e.id)?'fav':''}" data-team="${esc(e.id)}" data-lg="${esc(lg)}" style="cursor:pointer"><td>${i+1}</td><td>${esc(e.team)}</td><td>${esc(e.stats?.find(x=>x.name==='gamesPlayed')?.displayValue??'')}</td><td class="p">${esc(e.stats?.find(x=>x.name==='points')?.displayValue??'')}</td></tr>`).join('')}</tbody></table></div></section>`:'')
+        body=`<div id="mstand"><div class="spin"></div></div>`
         +(h2.length?`<div class="grp">Fyrri viðureignir</div><section class="lg">${h2.slice(0,8).map(e=>`<div class="row"><span class="sub">${esc(new Date(e.gameDate).toLocaleDateString('is-IS'))}</span><span style="margin-left:auto">${esc(e.homeTeamScore??'')}–${esc(e.awayTeamScore??'')}</span><span class="sub">${esc(e.atVs==='@'?'úti':'heima')} gegn ${esc(e.opponent?.displayName||'')}</span></div>`).join('')}</section>`:'')||'<div class="empty">Engar upplýsingar.</div>';
       }
       sbody.innerHTML=`<div class="hero"><div class="tm" data-team="${esc(H.team?.id)}" data-lg="${esc(lg)}">${img(logo(H.team))}${esc(tn(H.team))}</div><div><div class="big num">${s.pre?esc(hm(d)):`${esc(scoreVal(H.score)||0)}<span style="opacity:.5"> - </span>${esc(scoreVal(A.score)||0)}`}</div><div class="hs ${s.live?'live':''}">${s.live?'<i class="pulse"></i>':''}${esc(s.pre?dlabel(d):s.txt)}</div></div><div class="tm" data-team="${esc(A.team?.id)}" data-lg="${esc(lg)}">${img(logo(A.team))}${esc(tn(A.team))}</div></div>
       <div class="meta">${esc(L?.n||'')}${venue?' · '+esc(venue):''}</div>${s.done?highlightsBtn(tn(H.team),tn(A.team),d):tvLine(lg)+((s.live||(d-Date.now()<2*36e5))?radioLine(lg,H.team?.displayName,A.team?.displayName):'')}
       <div class="tabs">${[['lysing','Lýsing'],['gangur','Atvik'],['tolfr','Tölfræði'],['lid','Liðin'],['meira','Staðan']].map(([k,v])=>`<button data-msub="${k}" class="${k===sub?'on':''}">${v}</button>`).join('')}</div>${body}`;
       sbody.querySelectorAll('[data-msub]').forEach(b=>b.onclick=()=>{sub=b.dataset.msub;navSub(sub);draw()});
+      if(sub==='meira')(async()=>{const box=$('#mstand');if(!box)return;try{const [S,live]=await Promise.all([get(API2+lg+'/standings',120000),liveMap(lg)]);const gs=(S.children?.length?S.children:[{standings:S.standings}]).filter(c=>c.standings?.entries?.length);const g=gs.find(c=>c.standings.entries.some(e=>[H.team?.id,A.team?.id].includes(e.team?.id)))||gs[0];if(!document.body.contains(box))return;box.innerHTML=g?`<div class="grp">Staðan í deildinni</div><section class="lg mst" data-hl="${esc(H.team?.id)},${esc(A.team?.id)}">${tableHtml(g.standings.entries,null,live)}</section>`:'';box.querySelectorAll('tr[data-team]').forEach(tr=>{if([H.team?.id,A.team?.id].includes(tr.dataset.team))tr.classList.add('hl')})}catch(e){box.innerHTML=''}})();
       if(sub==='lid')renderLineups(j,H,A,lg,comp,s,()=>sub==='lid'&&window._mTok===token);
       if(sub==='tolfr')renderH2H('h2h',H,A,lg);
       const tb=$('#ttsbtn');if(tb)tb.onclick=()=>{if(TTS.on){stopTTS();draw();return}
