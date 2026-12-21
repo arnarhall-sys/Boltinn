@@ -1,0 +1,22 @@
+== eng.1 401879202:pre
+[{"t":"CHE","n":20,"st":11,"bench":9,"b1":["João Pedro","Geovany Quenda","Valentín Barco"]},{"t":"AVL","n":20,"st":11,"bench":9,"b1":["Aaron Wan-Bissaka","Marco Bizot","Emiliano Buendía"]}]
+== eng.1 401878739:post
+[{"t":"BHA","n":20,"st":11,"bench":9,"b1":["Yasin Ayari","Mats Wieffer","Georginio Rutter"]},{"t":"IPS","n":20,"st":11,"bench":9,"b1":["Fatawu Issahaku","Marcelino Núñez","Anis Mehmeti"]}]
+== eng.1 401879198:post
+[{"t":"NFO","n":20,"st":11,"bench":9,"b1":["Grady Mcdonnell","Igor Jesus","Callum Hudson-Odoi"]},{"t":"EVE","n":20,"st":11,"bench":9,"b1":["Jack Grealish","Braiden Graham","Jake O'Brien"]}]
+== eng.1 401878738:post
+[{"t":"SUN","n":20,"st":11,"bench":9,"b1":["Jenson Arron Jones","Melker Ellborg","Jack Whittaker"]},{"t":"CRY","n":19,"st":11,"bench":8,"b1":["Will Hughes","Remi Matthews","Dwight McNeil"]}]
+== ita.1 401874836:post
+[{"t":"FIO","n":21,"st":11,"bench":10,"b1":["Luca Ranieri","Franco Mastantuono","Joao Victor"]},{"t":"BOL","n":23,"st":11,"bench":12,"b1":["Massimo Pessina","Martin Vitík","Torbjørn Heggem"]}]
+== ita.1 401874785:post
+[{"t":"TOR","n":23,"st":11,"bench":12,"b1":["Diego Mascardi","Niccolò Fortini","Emirhan Ilkhan"]},{"t":"CAG","n":24,"st":11,"bench":13,"b1":["Jacopo Fazzini","Alieu Fadera","Yanis Massolin"]}]
+== ita.1 401875118:post
+[{"t":"VEN","n":25,"st":11,"bench":14,"b1":["Armel Bella-Kotchap","Andrea Adorante","Lorenzo Berardi"]},{"t":"MON","n":24,"st":11,"bench":13,"b1":["Saba Goglichidze","Patrick Cutrone","Dany Mota"]}]
+== esp.1 401882765:pre
+[{"t":"ATH","n":23,"st":11,"bench":12,"b1":["Mikel Jauregizar","Álex Padilla","Johaneko Louis Jean"]},{"t":"BET","n":22,"st":11,"bench":11,"b1":["Manu González","Diego Conde","Ángel Ortiz"]}]
+== esp.1 401882759:post
+[{"t":"RAY","n":22,"st":11,"bench":11,"b1":["Fran Pérez","Alexandre Alemão","Iván Balliu"]},{"t":"MCF","n":23,"st":11,"bench":12,"b1":["Einar Galilea","Juan Cruz","Adrián López Molina"]}]
+== esp.1 401882764:post
+[{"t":"CEL","n":23,"st":11,"bench":12,"b1":["Javi Galán","Miguel Román","Williot Swedberg"]},{"t":"ATM","n":21,"st":11,"bench":10,"b1":["Daniel Martinez","Obed Vargas","Salvi Esquivel"]}]
+== esp.1 401882766:post
+[{"t":"ALA","n":22,"st":11,"bench":11,"b1":["Aitor Mañas","Rúben Montero","Grégoire Swiderski"]},{"t":"ELC","n":23,"st":11,"bench":12,"b1":["Grady Diangana","Ali Houary","Alejandro Iturbe"]}]
