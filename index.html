@@ -183,6 +183,7 @@ tr.lrow td{background:rgba(229,57,53,.07)}.lsc{margin-left:6px;font-size:11px;fo
 .mvu{color:#3fb35f;font-size:9px;margin-left:3px}.mvd{color:#e5534b;font-size:9px;margin-left:3px}
 tr.hl td{background:rgba(90,180,110,.14)}
 .pnl{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(127,127,127,.4);text-underline-offset:2px}.pnl:hover{color:var(--acc2);text-decoration-color:currentColor}
+.benchg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 8px;padding:0 4px}.benchg .pl{border-top:1px solid var(--line)}
 .epvid{margin-top:8px;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--acc);background:rgba(90,180,110,.12);color:var(--acc2);cursor:pointer}.epvid:hover{background:rgba(90,180,110,.25)}
 .vwrap{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}.vwrap.on{display:flex}
 .vbox{width:min(1100px,100%)}.vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#fff}.vhead b{flex:1;font-size:15px;line-height:1.3}.vx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:17px;cursor:pointer}
@@ -1722,7 +1723,9 @@ async function predicted(teamId,teamName,lg,beforeDate){
   (abs||[]).forEach(a=>{if(!out.some(o=>norm(o.name)===a.full||norm(o.name).endsWith(' '+a.last)))out.push(a)});
   reds.forEach(id=>{const nm=pool.get(id)?.p?.athlete?.displayName;if(nm&&!out.some(o=>o.name===nm))out.push({kind:'sus',what:'Leikbann',txt:'Rautt spjald í síðasta leik',name:nm})});
   const opp=past[base.i].e.competitions[0].competitors.find(c=>c.team?.id!==teamId)?.team;
-  return{starters:xi,formation:base.formation,out,opp:tn(opp),date:past[base.i].d,comp:LEAGUES.find(l=>l.id===past[base.i].c)?.n||'',hasInj:!!abs};
+  // Líklegir varamenn: leikmenn úr nýlegum hópum sem eru heilir og ekki í byrjunarliðinu, flestir leikir fyrst
+  const bench=[...pool.values()].filter(o=>!used.has(o.p.athlete?.id)&&!xi.some(x=>x.athlete?.id===o.p.athlete?.id)&&!unavailable(o.p.athlete?.id)).sort((x,y)=>(y.apps-x.apps)||(y.starts-x.starts)).slice(0,9).map(o=>({...o.p,starter:false,subbedIn:false,_rt:null}));
+  return{starters:xi,bench,formation:base.formation,out,opp:tn(opp),date:past[base.i].d,comp:LEAGUES.find(l=>l.id===past[base.i].c)?.n||'',hasInj:!!abs};
 }
 function outHtml(out,hasInj){
   if(!out?.length)return hasInj?'<p class="note" style="padding:8px 14px 0">Engin þekkt meiðsli eða leikbönn.</p>':'';
@@ -1738,7 +1741,7 @@ async function renderLineups(j,H,A,lg,comp,s,stillHere){
       const RT=s.pre?null:playerRatings(j,H,A);const SM=subsMap(j),GM=goalsMap(j);const wr=p=>{let q=RT?.get(p.athlete?.id)?{...p,_rt:RT.get(p.athlete.id).v}:{...p};const nm=p.athlete?.displayName;if(GM.has(p.athlete?.id))q._g=GM.get(p.athlete.id);if(SM.out.has(nm))q._out=SM.out.get(nm);if(SM.inn.has(nm))q._in=SM.inn.get(nm);else if(p.subbedIn)q._in={min:'',other:''};return q};
       return{T,conf:1,formation:r.formation,starters:st.map(wr),bench:pl.filter(p=>!p.starter).map(wr),out:abs,hasInj:!!abs,rated:!!RT}}
     if(!s.pre)return{T,none:1};
-    try{const p=await predicted(T.team?.id,T.team?.displayName,lg,new Date(comp.date));return p?{T,pred:p,formation:p.formation,starters:p.starters,out:p.out,hasInj:p.hasInj}:{T,none:1}}catch(e){return{T,none:1}}
+    try{const p=await predicted(T.team?.id,T.team?.displayName,lg,new Date(comp.date));return p?{T,pred:p,formation:p.formation,starters:p.starters,bench:p.bench,out:p.out,hasInj:p.hasInj}:{T,none:1}}catch(e){return{T,none:1}}
   }));
   if(!stillHere()||!document.body.contains(box))return;
   const anyConf=parts.some(p=>p.conf);
@@ -1749,7 +1752,7 @@ async function renderLineups(j,H,A,lg,comp,s,stillHere){
     const repl=p.starters.filter(x=>x._repl);
     const src=p.pred?`<p class="note" style="padding:8px 14px 0">Byggt á byrjunarliðinu gegn ${esc(p.pred.opp)} ${esc(dlabel(p.pred.date))} (${esc(p.pred.comp)})${repl.length?', '+repl.map(x=>`${esc(x.athlete?.displayName)} inn fyrir ${esc(x._repl)}`).join(', '):''}. ${p.hasInj?'Tekið er tillit til meiðsla og leikbanna.':'Leikbönn vegna rauðra spjalda eru tekin með, en meiðslagögn ná ekki yfir þessa keppni.'} Uppfærist sjálfkrafa þegar liðið er tilkynnt.</p>`:'';
     const li=x=>`<div class="pl" style="align-items:center" data-pid="${esc(x.athlete?.id||'')}" data-pn="${esc(x.athlete?.displayName||'')}"><b>${esc(x.jersey||'')}</b><span>${esc(x.athlete?.displayName||'')}${goalBadge(x._g,'glb')}${x._in?subIn(x._in.min):x.subbedIn?subIn(''):''}${x._in?.other?`<br><small style="color:var(--mute)">inn fyrir ${esc(x._in.other)}</small>`:''}</span>${x._rt?`<span style="margin-left:auto">${rtHtml(x._rt)}</span>`:''}</div>`;
-    return `<section class="lg"><h4>${esc(tn(p.T.team))}<small>${esc(form)}</small></h4><div style="padding:0 10px">${badge}${pitchHtml(p.starters,p.formation)}</div>${src}${p.bench?.length?`<div class="grp" style="margin:12px 14px 4px">Varamenn</div>${p.bench.map(li).join('')}`:''}${p.conf&&!p.out?'':outHtml(p.out,p.hasInj)}<div style="height:10px"></div></section>`}).join('')}</div>`;
+    return `<section class="lg"><h4>${esc(tn(p.T.team))}<small>${esc(form)}</small></h4><div style="padding:0 10px">${badge}${pitchHtml(p.starters,p.formation)}</div>${src}${p.bench?.length?`<div class="grp" style="margin:12px 14px 4px">${p.conf?'Varamenn':'Líklegir varamenn'} (${p.bench.length})</div><div class="benchg">${p.bench.map(li).join('')}</div>`:''}${p.conf&&!p.out?'':outHtml(p.out,p.hasInj)}<div style="height:10px"></div></section>`}).join('')}</div>`;
   if(parts.some(p=>p.rated))box.insertAdjacentHTML('beforeend','<p class="note">Einkunnir eru Boltinn-einkunnir, reiknaðar út frá tölfræði ESPN (mörk, stoðsendingar, skot, markvörslur, spjöld, brot og úrslit). Þær eru ekki einkunnir FotMob eða Sofascore.</p>');
   if(s.pre&&!anyConf){clearTimeout(window._luT);window._luT=setTimeout(async()=>{if(!stillHere()||!sheet.classList.contains('open'))return;const eid=j.header?.id||comp.id;cache.delete(API+lg+'/summary?event='+eid);try{const nj=await get(API+lg+'/summary?event='+eid,0);if(stillHere())renderLineups(nj,H,A,lg,comp,s,stillHere)}catch(e){}},120000)}
 }
