@@ -413,13 +413,14 @@ async function renderLeikir(){
     evs.forEach(e=>{if(e.competitions?.[0]?.competitors?.some(c=>favIds.has(c.team?.id)))favEvents.push([e,l.id])});
     live+=evs.filter(e=>(e.status?.type?.state)==='in').length;
     const lgLogo=j.leagues?.[0]?.logos?.[0]?.href;if(lgLogo&&!lgLogos[l.id]){const ls=j.leagues[0].logos;lgLogos[l.id]={def:ls.find(x=>(x.rel||[]).includes('default'))?.href||lgLogo,dark:ls.find(x=>(x.rel||[]).includes('dark'))?.href};store.set('lglogos',lgLogos)}
-    html+=`<section class="lg"><button class="lgh" data-league="${esc(l.id)}">${img(lgLogo)}<span>${folLg.includes(l.id)?'<span class="folst">★</span> ':''}${esc(l.n)}${l.id==='eng.1'?' <button class="fpllink" data-fpl="1">⭐ Fantasy ›</button>':''}</span><span class="c">${esc(l.g)} ›</span></button>${evs.map(e=>matchRow(e,l.id)).join('')}</section>`;
+    html+=`<section class="lg"><button class="lgh" data-league="${esc(l.id)}">${img(lgLogo)}<span>${folLg.includes(l.id)?'<span class="folst">★</span> ':''}${esc(l.n)}${l.id==='eng.1'?' <span class="fpllink" role="button" tabindex="0" data-fpl="1">⭐ Fantasy ›</span>':''}</span><span class="c">${esc(l.g)} ›</span></button>${evs.map(e=>matchRow(e,l.id)).join('')}</section>`;
   }
   if(isl?.matches){const evs=isl.matches.filter(m=>ymd(idate(m))===key).sort((x,y)=>idate(x)-idate(y));const by={};evs.forEach(m=>(by[m.lg||m.comp]??=[]).push(m));for(const k in by)html=`<section class="lg"><button class="lgh" data-league="${esc(by[k][0].lg||'')}">${LEAGUES.find(l=>l.id===k)?lgBadge(LEAGUES.find(l=>l.id===k),24):''}${esc(LEAGUES.find(l=>l.id===k)?.n||by[k][0].comp)}<span class="c">Ísland ›</span></button>${by[k].map(islRow).join('')}</section>`+html}
   const islFav=(isl?.matches||[]).filter(m=>ymd(idate(m))===key&&favs.some(f=>f.isl&&(f.name===m.home||f.name===m.away)));
   if(favs.length&&day===0)html=`<div id="nextfav"></div>`+html;
   if(day!==0&&(favEvents.length||islFav.length))html=`<section class="lg"><div class="lgh">★ Liðin mín</div>${favEvents.map(([e,l])=>matchRow(e,l)).join('')}${islFav.map(islRow).join('')}</section>`+html;
-  view.innerHTML=html||`<div class="empty">Engir leikir ${day===0?'í dag':'þennan dag'} í völdum keppnum.</div>`;
+  if(!/<section/.test(html))html+=`<div class="empty">Engir leikir ${day===0?'í dag':'þennan dag'} í keppnunum sem appið fylgist með.<br><small>Flettu með örvunum eða strjúktu til að sjá aðra daga.</small></div>`;
+  view.innerHTML=html;
   if($('#nextfav'))nextFavStrip().then(x=>{const el=$('#nextfav');if(el)el.innerHTML=x}).catch(()=>{});
   stamp();clearTimeout(timer);if(live&&tab==='leikir')timer=setTimeout(()=>{if(tab==='leikir'){render()}},30000);
 }
