@@ -313,13 +313,13 @@ const API='https://site.api.espn.com/apis/site/v2/sports/soccer/';
 const API2='https://site.api.espn.com/apis/v2/sports/soccer/';
 const LEAGUES=[
  {g:'England',id:'eng.1',n:'Premier League'},{g:'England',id:'eng.2',n:'Championship'},{g:'England',id:'eng.3',n:'League One'},{g:'England',id:'eng.4',n:'League Two'},
- {g:'England',id:'eng.fa',n:'FA bikarinn',cup:1},{g:'England',id:'eng.league_cup',n:'Deildabikarinn (Carabao)',cup:1},{g:'England',id:'eng.trophy',n:'EFL Trophy',cup:1},
+ {g:'England',id:'eng.fa',n:'FA bikarinn',cup:1},{g:'England',id:'eng.league_cup',n:'Deildabikarinn (Carabao)',cup:1},{g:'England',id:'eng.charity',n:'Samfélagsskjöldurinn',cup:1},{g:'England',id:'eng.w.1',n:'WSL (konur)'},{g:'England',id:'eng.trophy',n:'EFL Trophy',cup:1},
  {g:'Ísland',id:'isl.1',n:'Besta deild karla',isl:1},{g:'Ísland',id:'isl.w1',n:'Besta deild kvenna',isl:1},{g:'Ísland',id:'isl.2',n:'Lengjudeild karla',isl:1},{g:'Ísland',id:'isl.w2',n:'Lengjudeild kvenna',isl:1},{g:'Ísland',id:'isl.cup',n:'Mjólkurbikar karla',isl:1,cup:1},{g:'Ísland',id:'isl.wcup',n:'Mjólkurbikar kvenna',isl:1,cup:1},{g:'Ísland',id:'isl.lcup',n:'Lengjubikarinn',isl:1,cup:1},
- {g:'Evrópa',id:'uefa.champions',n:'Meistaradeildin',cup:1},{g:'Evrópa',id:'uefa.europa',n:'Evrópudeildin',cup:1},{g:'Evrópa',id:'uefa.europa.conf',n:'Sambandsdeildin',cup:1},
- {g:'Ítalía',id:'ita.1',n:'Serie A'},{g:'Ítalía',id:'itaw',n:'Serie A Women (konur)',ext:1},{g:'Ítalía',id:'ita.coppa_italia',n:'Coppa Italia',cup:1},
- {g:'Spánn',id:'esp.1',n:'La Liga'},{g:'Spánn',id:'esp.copa_del_rey',n:'Copa del Rey',cup:1},
- {g:'Þýskaland',id:'ger.1',n:'Bundesliga'},{g:'Þýskaland',id:'ger.dfb_pokal',n:'DFB-Pokal',cup:1},
- {g:'Frakkland',id:'fra.1',n:'Ligue 1'},{g:'Frakkland',id:'fra.coupe_de_france',n:'Coupe de France',cup:1},
+ {g:'Evrópa',id:'uefa.super_cup',n:'Ofurbikar UEFA',cup:1},{g:'Evrópa',id:'fifa.cwc',n:'HM félagsliða',cup:1},{g:'Evrópa',id:'uefa.champions',n:'Meistaradeildin',cup:1},{g:'Evrópa',id:'uefa.europa',n:'Evrópudeildin',cup:1},{g:'Evrópa',id:'uefa.europa.conf',n:'Sambandsdeildin',cup:1},
+ {g:'Ítalía',id:'ita.1',n:'Serie A'},{g:'Ítalía',id:'itaw',n:'Serie A Women (konur)',ext:1},{g:'Ítalía',id:'ita.2',n:'Serie B'},{g:'Ítalía',id:'ita.super_cup',n:'Supercoppa Italiana',cup:1},{g:'Ítalía',id:'ita.coppa_italia',n:'Coppa Italia',cup:1},
+ {g:'Spánn',id:'esp.1',n:'La Liga'},{g:'Spánn',id:'esp.2',n:'LaLiga 2'},{g:'Spánn',id:'esp.super_cup',n:'Supercopa de España',cup:1},{g:'Spánn',id:'esp.copa_del_rey',n:'Copa del Rey',cup:1},
+ {g:'Þýskaland',id:'ger.1',n:'Bundesliga'},{g:'Þýskaland',id:'ger.2',n:'2. Bundesliga'},{g:'Þýskaland',id:'ger.super_cup',n:'Ofurbikarinn (DFL-Supercup)',cup:1},{g:'Þýskaland',id:'ger.dfb_pokal',n:'DFB-Pokal',cup:1},
+ {g:'Frakkland',id:'fra.1',n:'Ligue 1'},{g:'Frakkland',id:'fra.2',n:'Ligue 2'},{g:'Frakkland',id:'fra.super_cup',n:'Trophée des Champions',cup:1},{g:'Frakkland',id:'fra.coupe_de_france',n:'Coupe de France',cup:1},
  {g:'Landslið',id:'uefa.nations',n:'Þjóðadeildin'},{g:'Landslið',id:'uefa.euroq',n:'Undankeppni EM'},{g:'Landslið',id:'fifa.worldq.uefa',n:'Undankeppni HM'},{g:'Landslið',id:'fifa.world',n:'HM',cup:1},{g:'Landslið',id:'uefa.euro',n:'EM',cup:1},{g:'Landslið',id:'fifa.friendly',n:'Vináttulandsleikir',cup:1},{g:'Landslið',id:'fifa.wworldq.uefa',n:'Undankeppni HM kvenna'},{g:'Landslið',id:'uefa.weuro',n:'EM kvenna',cup:1},{g:'Landslið',id:'fifa.wwc',n:'HM kvenna',cup:1},{g:'Landslið',id:'fifa.friendly.w',n:'Vináttulandsleikir kvenna',cup:1}
 ];
 const ESPN_LG=LEAGUES.filter(l=>!l.isl&&!l.ext);
@@ -501,7 +501,7 @@ async function renderIsland(){
 // Sýningarréttur 2026/27. Heimildir: livesoccertv.com, calcioefinanza.it, money.it, techradar.com, 90min.com (nóv. 2026)
 const TV={
  IS:{'eng.1':'Sýn Sport','eng.2':'Viaplay','eng.fa':'Viaplay','uefa.champions':'Sýn Sport · Viaplay','uefa.europa':'Sýn Sport · Viaplay','uefa.europa.conf':'Sýn Sport','ita.1':'Sýn Sport','esp.1':'Livey','ger.1':'Viaplay','isl.1':'Sýn Sport','uefa.nations':'Sýn Sport','uefa.euroq':'Sýn Sport','fifa.worldq.uefa':'Sýn Sport','fifa.wworldq.uefa':'RÚV','uefa.weuro':'RÚV','fifa.wwc':'RÚV'},
- IT:{'eng.league_cup':'—','eng.1':'Sky Sport · NOW','eng.fa':'DAZN · Eurosport','uefa.champions':'Sky Sport · NOW · Prime Video (stórleikur miðvikudags)','uefa.europa':'Sky Sport · NOW','uefa.europa.conf':'Sky Sport · NOW','ita.1':'DAZN · Sky Sport (3 leikir í umferð)','ita.coppa_italia':'Mediaset (Canale 5 / Italia 1)','esp.1':'DAZN','esp.copa_del_rey':'DAZN','ger.1':'Sky Sport · NOW','fra.1':'Ligue 1+'}
+ IT:{'ita.super_cup':'Mediaset (Canale 5)','eng.league_cup':'—','eng.1':'Sky Sport · NOW','eng.fa':'DAZN · Eurosport','uefa.champions':'Sky Sport · NOW · Prime Video (stórleikur miðvikudags)','uefa.europa':'Sky Sport · NOW','uefa.europa.conf':'Sky Sport · NOW','ita.1':'DAZN · Sky Sport (3 leikir í umferð)','ita.coppa_italia':'Mediaset (Canale 5 / Italia 1)','esp.1':'DAZN','esp.copa_del_rey':'DAZN','ger.1':'Sky Sport · NOW','fra.1':'Ligue 1+'}
 };
 const CH={'Sýn Sport':['https://www.syn.is','#e30613'],'Viaplay':['https://viaplay.is','#1c1c3a'],'Sky Sport':['https://sport.sky.it','#0b2a6b'],'NOW':['https://www.nowtv.it','#00a19a'],'DAZN':['https://www.dazn.com','#0c161c'],'Prime Video':['https://www.primevideo.com','#1399ff'],'Mediaset':['https://www.mediasetinfinity.mediaset.it','#1e3a8a'],'Eurosport':['https://www.eurosport.it','#141b4d'],'Livey':[null,'#333'],'Ligue 1+':[null,'#091c3e']};
 // Fleiri lönd (gróft yfirlit yfir aðalrétthafa 2026/27; einstakir leikir geta verið annars staðar). '—' = enginn sýnir keppnina í landinu.
