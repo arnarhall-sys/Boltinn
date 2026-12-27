@@ -184,6 +184,7 @@ tr.lrow td{background:rgba(229,57,53,.07)}.lsc{margin-left:6px;font-size:11px;fo
 tr.hl td{background:rgba(90,180,110,.14)}
 .pnl{cursor:pointer;text-decoration:underline;text-decoration-color:rgba(127,127,127,.4);text-underline-offset:2px}.pnl:hover{color:var(--acc2);text-decoration-color:currentColor}
 .benchg{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 8px;padding:0 4px}.benchg .pl{border-top:1px solid var(--line)}
+.vsl{flex:none;height:38px;border-radius:19px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:15px;padding:0 12px;cursor:pointer;font-variant-numeric:tabular-nums}.vsl.on{background:#2f8a4a}.vmenu{right:0;left:auto;top:44px;bottom:auto;z-index:3}
 .epvid{margin-top:8px;font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--acc);background:rgba(90,180,110,.12);color:var(--acc2);cursor:pointer}.epvid:hover{background:rgba(90,180,110,.25)}
 .vwrap{position:fixed;inset:0;z-index:95;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;padding:12px}.vwrap.on{display:flex}
 .vbox{width:min(1100px,100%)}.vhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;color:#fff}.vhead b{flex:1;font-size:15px;line-height:1.3}.vx{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:17px;cursor:pointer}
@@ -1229,9 +1230,14 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)tryResume(
 function userPause(){userPaused=true;interrupted=false;audio.pause()}
 // Svefnteljari: stöðvar spilun eftir valinn tíma eða í lok þáttar
 let sleepAt=0,sleepEnd=false,sleepT=null;
-function setSleep(min){clearInterval(sleepT);sleepAt=0;sleepEnd=false;audio.volume=1;
-  if(min==='end')sleepEnd=true;else if(min>0){sleepAt=Date.now()+min*6e4;sleepT=setInterval(()=>{const left=sleepAt-Date.now();if(left<=0){clearInterval(sleepT);sleepAt=0;userPause();audio.volume=1;drawPlayer()}else{if(left<10000)audio.volume=Math.max(0.05,left/10000);drawPlayer(true)}},1000)}
-  drawPlayer()}
+// Svefnteljarinn gildir alls staðar: hlaðvarpsspilarinn og myndbandsspilarinn (Horfa)
+const sleepMenuHtml=()=>`<div class="sub" style="padding:4px 10px 6px">Stöðva spilun eftir</div>${[[5,'5 mín.'],[15,'15 mín.'],[30,'30 mín.'],[45,'45 mín.'],[60,'1 klst.'],[90,'1½ klst.'],['end','Lok þáttar'],[0,'Slökkva á teljara']].map(([v,l])=>`<button data-sleep="${v}" class="${(v==='end'&&sleepEnd)?'on':''}">${l}</button>`).join('')}`;
+function sleepTick(){document.querySelectorAll('.mpsl,.vsll').forEach(el=>el.textContent=sleepLbl());document.querySelectorAll('.mpsleep,.vsl').forEach(b=>b.classList.toggle('on',!!(sleepAt||sleepEnd)))}
+function setSleep(min){clearInterval(sleepT);sleepAt=0;sleepEnd=false;audio.volume=1;try{vid.volume=1}catch(e){}
+  if(min==='end')sleepEnd=true;else if(min>0){sleepAt=Date.now()+min*6e4;sleepT=setInterval(()=>{const left=sleepAt-Date.now();
+    if(left<=0){clearInterval(sleepT);sleepAt=0;if(curEp&&!audio.paused)userPause();audio.volume=1;try{if(!vid.paused){saveVidPos();vid.pause()}vid.volume=1}catch(e){}drawPlayer();sleepTick();showToast('Svefnteljari: spilun stöðvuð')}
+    else{if(left<10000){const v=Math.max(0.05,left/10000);audio.volume=v;try{vid.volume=v}catch(e){}}drawPlayer(true);sleepTick()}},1000)}
+  drawPlayer();sleepTick();document.querySelectorAll('.mpmenu').forEach(m=>m.hidden=true)}
 audio.addEventListener('ended',()=>{if(sleepEnd){sleepEnd=false;drawPlayer()}});
 const sleepLbl=()=>sleepEnd?'Til enda':sleepAt?fmtDur((sleepAt-Date.now())/1000):'';
 const podPos=()=>store.get('podpos',{});
@@ -1262,7 +1268,7 @@ function drawPlayer(onlyTime){
   el.innerHTML=`<div class="mpbar" title="Dragðu eða ýttu til að spóla"><div class="mptrack"><i style="width:${d?t/d*100:0}%"></i><b style="left:${d?t/d*100:0}%"></b><span class="mptip"></span></div></div><div class="mpin"><img src="${esc(curEp.e.img||curEp.pod.img)}" alt=""><div class="mpinfo"><b>${esc(curEp.e.t)}</b><span><span class="mpt">${fmtDur(t)} / ${fmtDur(d)}</span> · ${esc(curEp.pod.name)}</span></div>
     <button data-mp="back" aria-label="Aftur um 15 sek.">↺<small>15</small></button><button data-mp="play" class="mpp" aria-label="${audio.paused?'Spila':'Stöðva'}">${audio.paused?'▶':'❚❚'}</button><button data-mp="fwd" aria-label="Áfram um 30 sek.">↻<small>30</small></button>
     <button data-mp="sleep" class="mpsleep ${sleepAt||sleepEnd?'on':''}" aria-label="Svefnteljari" title="Svefnteljari">☾<small class="mpsl">${esc(sleepLbl())}</small></button><button data-mp="rate" class="mprate" aria-label="Hraði">${audio.playbackRate}×</button><button data-mp="x" aria-label="Loka spilara">✕</button></div>
-    <div class="mpmenu" hidden><div class="sub" style="padding:4px 10px 6px">Stöðva spilun eftir</div>${[[5,'5 mín.'],[15,'15 mín.'],[30,'30 mín.'],[45,'45 mín.'],[60,'1 klst.'],['end','Lok þáttar'],[0,'Slökkva á teljara']].map(([v,l])=>`<button data-sleep="${v}" class="${(v==='end'&&sleepEnd)?'on':''}">${l}</button>`).join('')}</div>`;
+    <div class="mpmenu" hidden>${sleepMenuHtml()}</div>`;
 }
 $('#mplayer').addEventListener('click',e=>{const b=e.target.closest('[data-mp]'),bar=e.target.closest('.mpbar');
   if(bar)return;
@@ -1277,7 +1283,7 @@ function markEp(row){const id=row.dataset.ep,P=podPos()[id],playing=curEp?.e.id=
   row.querySelector('.epplay').textContent=playing?'❚❚':'▶';row.classList.toggle('on',curEp?.e.id===id);
   const pr=row.querySelector('.eppr');if(pr){const pc=P&&P.d?Math.min(100,P.t/P.d*100):0;pr.style.width=pc+'%';row.classList.toggle('heard',pc>95)}}
 // Myndbandsspilari fyrir þætti með myndbandi (HLS-streymi úr RSS). Safari spilar HLS beint, aðrir vafrar fá hls.js.
-const vwrap=document.createElement('div');vwrap.className='vwrap';vwrap.innerHTML='<div class="vbox"><div class="vhead"><b></b><button class="vx" aria-label="Loka">✕</button></div><video controls playsinline webkit-playsinline preload="metadata"></video><div class="vnote sub"></div></div>';document.body.appendChild(vwrap);
+const vwrap=document.createElement('div');vwrap.className='vwrap';vwrap.innerHTML='<div class="vbox"><div class="vhead"><b></b><span style="position:relative"><button class="vsl" aria-label="Svefnteljari" title="Svefnteljari">☾ <span class="vsll"></span></button><div class="mpmenu vmenu" hidden></div></span><button class="vx" aria-label="Loka">✕</button></div><video controls playsinline webkit-playsinline preload="metadata"></video><div class="vnote sub"></div></div>';document.body.appendChild(vwrap);
 const vid=vwrap.querySelector('video');let vEp=null,hlsObj=null;
 function loadHlsJs(){return window.Hls?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 function saveVidPos(){if(!vEp)return;const P=podPos();P[vEp.e.id]={t:Math.floor(vid.currentTime),d:Math.floor(vid.duration||vEp.e.dur||0),u:Date.now()};store.set('podpos',P)}
@@ -1301,7 +1307,8 @@ async function watchEp(pod,e){
   vid.addEventListener('loadedmetadata',function f(){vid.removeEventListener('loadedmetadata',f);if(start)vid.currentTime=start;vid.play().catch(()=>{})});
 }
 function closeVideo(){saveVidPos();vid.pause();if(hlsObj){hlsObj.destroy();hlsObj=null}vid.removeAttribute('src');vid.load();vEp=null;vwrap.classList.remove('on');document.documentElement.style.overflow='';document.querySelectorAll('[data-ep]').forEach(markEp)}
-vwrap.addEventListener('click',e=>{if(e.target===vwrap||e.target.closest('.vx'))closeVideo()});
+vwrap.addEventListener('click',e=>{const sv=e.target.closest('[data-sleep]');if(sv){setSleep(sv.dataset.sleep==='end'?'end':+sv.dataset.sleep);return}if(e.target.closest('.vsl')){const m=vwrap.querySelector('.vmenu');m.innerHTML=sleepMenuHtml();m.hidden=!m.hidden;return}if(e.target===vwrap||e.target.closest('.vx'))closeVideo()});
+vid.addEventListener('ended',()=>{if(sleepEnd){sleepEnd=false;sleepTick()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&vwrap.classList.contains('on'))closeVideo()});
 function openPods(){nav('pods',[]);track('pods');
   openSheet('Hlaðvörp',async()=>{$('#sttl').textContent='Hlaðvörp';sbody.innerHTML='<div class="spin"></div>';
